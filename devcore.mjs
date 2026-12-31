@@ -78,10 +78,10 @@ function filesIn(project, exclusions) {
 function plan({ records, truncated = false }, task, budgetBytes) {
   const filler = new Set(('the a an as at on in of or to for is and from with how do we this it fix bug check review ' +
     'из во на по за от до как он она это или что для при не мы нужно проверь проверить исправь').split(' '));
-  const terms = [...new Set(task.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [])].filter(x => x.length > 1);
+  const terms = [...new Set(task.toLowerCase().match(/[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/gu) || [])].filter(x => x.length > 1);
   const specific = terms.filter(word => !filler.has(word));
   const words = (specific.length ? specific : terms).slice(0, 16);
-  // Terms consist only of letters, numbers and underscores.
+  // Terms consist only of letters, numbers, underscores and interior hyphens.
   const exact = words.length && new RegExp('(?<![\\p{L}\\p{N}_])(?:' + words.join('|') + ')(?![\\p{L}\\p{N}_])','u');
   const sources = new Map();
   for (const file of records) {
@@ -96,7 +96,7 @@ function plan({ records, truncated = false }, task, budgetBytes) {
     if (words.some(w => text.includes(w))) { file.reasons.push('text match'); file.score += 4; }
     if (file.score && (exact.test(path) || exact.test(text))) file.score += 3;
     if (file.changed) { file.reasons.push('changed or new'); file.score += 2; }
-    if (!file.test) {
+    if (!file.test && !/\.(?:mdx?|txt|rst)$/.test(path)) {
       if (!sources.has(file.stem)) sources.set(file.stem, { all: new Set(), matches: new Set() });
       const entry = sources.get(file.stem);
       entry.all.add(file.scope);

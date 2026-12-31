@@ -185,3 +185,14 @@ test('test prefix conventions, short identifiers and specific symbols work with 
   assert.deepEqual(f.plan('AmountDue').files[0].path, 'src/total.py');
   assert.ok(f.plan('AmountDue').files.some(x => x.path === 'tests/test_total.py'));
 });
+
+test('PowerShell command names keep their verb and noun together', t => {
+  const f = fixture(t);
+  f.write('scripts/files.ps1','function Get-ProjectFiles {}');
+  f.write('unrelated.ps1','Get-Content data');
+  f.write('other.ps1','Set-ProjectFiles');
+  f.write('docs/guide.md','Reference for Set-ProjectFiles and Get-ProjectFiles');
+  f.write('tests/guide.test.js','check()');
+  f.commit();
+  assert.deepEqual(f.plan('Review Get-ProjectFiles').files.map(x => x.path), ['docs/guide.md','scripts/files.ps1']);
+});
