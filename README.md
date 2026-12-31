@@ -1,6 +1,50 @@
 # Albert DevCore and ADOS
 
-Free local development infrastructure for ATLAS, NAVIRA, and future projects.
+Find the code and tests relevant to a task in a local Git repository. DevCore
+builds a reading list from your changes, project instructions and matching
+files. ADOS adds checkpoints and verification for work that spans sessions.
+You can inspect the resulting Markdown yourself or use it with a coding assistant.
+
+## Try it locally
+
+From the repository root in **Windows PowerShell 5.1** with **Git for Windows**
+on PATH, review and run the [self-contained demo](scripts/devcore-demo.ps1).
+
+```powershell
+.\scripts\devcore-demo.ps1
+```
+
+The example asks DevCore to check `InvoiceTotal`. It runs the actual packet
+builder in a temporary Git repository. Of four example files, it should choose
+one implementation and its test, skip a byte-identical copy and leave out
+unrelated code. It also checks that ignored local notes stay out of the list.
+The demo removes the temporary project. No ChatGPT account, model, API key,
+Node.js, global skill installation or project registration is required.
+The byte count measures only the identical content skipped in this example.
+
+## Try a project of your own
+
+Start with a trusted Git checkout. Preview the changes first.
+
+```powershell
+.\devcore.ps1 adopt -ProjectPath "C:\path\to\repo" -DryRun
+```
+
+To build a reading list directly, replace both the path and the example task.
+
+```powershell
+.\devcore.ps1 packet -ProjectPath "C:\path\to\repo" -Task "Check InvoiceTotal"
+Get-Content "C:\path\to\repo\.ai\context\prompt-packet.generated.md"
+```
+
+`packet` writes local reports in `.ai\context` and appends missing ignore
+rules to Git's local exclude file. It does not send files to a model.
+Review reports before sharing. They can contain local paths, file names and
+commit metadata. Explicit project entry points, tracked files and changed
+files can still appear. Git ignore rules are not a confidentiality filter.
+Only run verification on code you trust, as project tests can execute code.
+
+[Report a problem or contribute](CONTRIBUTING.md) · [На русском](docs/QUICKSTART_RU.md)
 
 ## Principles
 
@@ -13,7 +57,11 @@ Free local development infrastructure for ATLAS, NAVIRA, and future projects.
 - generated memory and analytics remain local by default;
 - Windows PowerShell 5.1 compatibility is required.
 
-## DevCore commands
+## DevCore command reference
+
+The commands below are independent examples. Start with the demo above.
+`adopt` can modify a target project and its local registration. `local` uses
+an explicitly selected local model. Review the arguments before running either.
 
 ```powershell
 .\devcore.ps1 doctor
@@ -132,7 +180,7 @@ handoff in the existing task record. It does not run verification. `resume`
 reports branch, revision and worktree changes, including legacy unknown
 baselines, and keeps old evidence separate from the current verification state.
 
-The three owned skills share [behavior contract 1.1.0](docs/SKILL_BEHAVIOR_CONTRACT.md).
+The three owned skills share [behavior contract 1.2.0](docs/SKILL_BEHAVIOR_CONTRACT.md).
 Package metadata, exact file hashes and observed behavior are separate evidence.
 
 Use the [owned-skill update manager](docs/SKILL_UPDATES.md) to preview an upgrade

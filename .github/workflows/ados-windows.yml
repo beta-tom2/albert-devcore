@@ -11,6 +11,8 @@ on:
       - "template/**"
       - "skills/**"
       - ".gitattributes"
+      - "README.md"
+      - "docs/SKILL_BEHAVIOR_CONTRACT.md"
   push:
     branches: [main]
     paths:
@@ -21,6 +23,8 @@ on:
       - "template/**"
       - "skills/**"
       - ".gitattributes"
+      - "README.md"
+      - "docs/SKILL_BEHAVIOR_CONTRACT.md"
   workflow_dispatch:
 
 permissions:
@@ -64,6 +68,10 @@ jobs:
       - name: Verify manual execution routing
         shell: powershell
         run: .\tests\manual-route.ps1
+
+      - name: Check first-run example and skill documentation
+        shell: powershell
+        run: .\tests\devcore-first-run.ps1
 
       - name: Run ADOS smoke test
         shell: powershell

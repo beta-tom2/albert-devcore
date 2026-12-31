@@ -8,7 +8,7 @@ packages.
 ## Identity and authority
 
 [`skills/contract.json`](../skills/contract.json) is the shared repository contract.
-`schemaVersion: 1` describes its data shape; `contractVersion: 1.1.0` identifies the
+`schemaVersion: 1` describes its data shape; `contractVersion: 1.2.0` identifies the
 intended behavior. Neither value grants authority or proves successful execution.
 Repository and scoped rules, actual user authorization, and platform/safety rules
 remain authoritative. Skill selection leaves `MANUAL_ONLY` model/provider routing
@@ -23,7 +23,7 @@ Each installed core package carries `references/lineage.json`:
 | `adapter` | `codex` for these repository packages; another adapter identifies itself separately |
 | `contractVersion` | The intended shared behavior version |
 | `sourceRepository` | `beta-tom2/albert-devcore` |
-| `baselineSourceCommit` | The canonical revision before this update, `16932d0713a9e4723e1d3922ec0900107edc4694` |
+| `baselineSourceCommit` | The canonical revision before this update, `3546dc49ce97220920afee44eca8907c6dca6dba` |
 
 The baseline commit is deliberately not a claim that the updated artifact already
 existed at that commit. Exact installed bytes are identified by
@@ -52,6 +52,7 @@ project's root.
 | `missing-dependency` | An unavailable optional specialist permits a bounded native fallback, not automatic installation or invented usage. |
 | `durable-handoff` | Authorized work records the task, baseline, checks, blockers and next action in one canonical place. |
 | `capability-claims` | Installed metadata does not prove activation, adapter parity, an audit, synchronization, a server or a completed evaluation. |
+| `default-owned-project-bootstrap` | With standing authorization, preview adoption on the primary checkout of a new owned project. Preserve existing rules, skills and memory. Skip reviews and third-party checkouts. |
 
 ## Trigger parity and fallback
 
@@ -97,7 +98,9 @@ rules. It does not establish behavioral quality or cross-adapter equivalence.
 Matching contract versions establishes intended compatibility only. Matching names
 or catalog presence establishes still less. Report these levels separately.
 
-Initial bounded observations are stored separately in
+The ten scenarios and the initial observations target the earlier 1.1.0 contract.
+The current metadata check does not re-run those behavioral evaluations.
+The historical observations are stored in
 [`skill-routing-observations-20261104.json`](../tests/skill-routing-observations-20261104.json).
 That record includes the original isolated task material, root-checked file hashes
 and write scope, and separates worker-reported checks from independent evidence.

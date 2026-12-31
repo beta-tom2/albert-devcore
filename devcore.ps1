@@ -368,13 +368,29 @@ function Get-ChangedFiles {
     return @($items | Where-Object { $_ } | Sort-Object -Unique)
 }
 
+function Get-DevCoreProjectFiles {
+    param([string]$Root,[string[]]$Extensions,[int]$Limit,[long]$MaxBytes,[string]$Excluded)
+
+    # Ask Git which tracked and untracked paths belong to the worktree.
+    # -z preserves literal file names and avoids Git's quoted output.
+    $paths = (Invoke-DevCoreGit $Root @('ls-files','--cached','--others','--exclude-standard','-z')).output
+    $count = 0
+    foreach ($path in @($paths -split '\x00' | Sort-Object -Unique)) {
+        if (-not $path -or "/$path" -match $Excluded -or $Extensions -notcontains [IO.Path]::GetExtension($path)) { continue }
+        $file = Get-Item -LiteralPath (Join-Path $Root $path) -Force -ErrorAction SilentlyContinue
+        if (-not $file -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+        if ($file.Length -ge $MaxBytes) { continue }
+        $file
+        $count++
+        if ($count -ge $Limit) { break }
+    }
+}
+
 function Get-SourceFiles {
     param([string]$Root,[int]$Limit=300)
     $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.rs','.go','.java','.kt','.kts')
     $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor)[\\/]'
-    return @(Get-ChildItem -LiteralPath $Root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 300000 } |
-        Sort-Object FullName | Select-Object -First $Limit)
+    return @(Get-DevCoreProjectFiles $Root $extensions $Limit 300000 $excluded)
 }
 
 function New-ImportMap {
@@ -582,9 +598,9 @@ function Find-TaskFiles {
     try {
         if (-not $env:ADOS_DISABLE_RG -and (Test-CommandAvailable 'rg')) {
             foreach ($term in $Terms) {
-                $found = & rg -l --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --fixed-strings $term . 2>$null
+                $found = & rg -l --no-config --ignore-case --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --fixed-strings -- $term . 2>$null
                 foreach ($match in $found) {
-                    $clean = ([string]$match).TrimStart('.','\','/')
+                    $clean = ([string]$match) -replace '^\.[\\/]',''
                     if ($clean -and $results -notcontains $clean) { $results.Add($clean) }
                 }
             }
@@ -592,10 +608,7 @@ function Find-TaskFiles {
         else {
             $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.ps1','.psm1','.psd1','.rs','.go','.java','.kt','.kts','.cs','.sql','.md','.txt','.json','.yaml','.yml','.toml')
             $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor|target|bin|obj)[\\/]'
-            $files = @(Get-ChildItem -LiteralPath $Root -File -Recurse -ErrorAction SilentlyContinue |
-                Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 1000000 } |
-                Sort-Object FullName |
-                Select-Object -First 5000)
+            $files = @(Get-DevCoreProjectFiles $Root $extensions 5000 1000000 $excluded)
             foreach ($file in $files) {
                 foreach ($term in $Terms) {
                     if (Select-String -LiteralPath $file.FullName -Pattern $term -SimpleMatch -Quiet -ErrorAction SilentlyContinue) {
