@@ -1,11 +1,55 @@
-# Albert DevCore and ADOS
+![Albert DevCore](docs/devcore.webp)
 
-Find the code and tests relevant to a task in a local Git repository. DevCore
-builds a reading list from your changes, project instructions and matching
-files. ADOS adds checkpoints and verification for work that spans sessions.
-You can inspect the resulting Markdown yourself or use it with a coding assistant.
+# Albert DevCore
 
-## Try it locally
+[![Tests](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml/badge.svg?branch=main)](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml) · [MIT](LICENSE) · [Download](https://github.com/beta-tom2/albert-devcore/releases/latest) · [По-русски](docs/PORTABLE_RU.md)
+
+**Which files should I read before reviewing this change?** DevCore ranks
+local edits, matches a task against paths and source, and looks for tests
+with a matching name. Each pick shows a reason and a byte count. You can
+read the list yourself or use it to choose context for a coding assistant.
+
+## Try it in a terminal
+
+With Node.js 20+ installed, unpack the portable release or clone the repo.
+From its root, run the in-memory example. No install step, account or API key.
+
+```sh
+node devcore.mjs demo
+```
+
+![Terminal replay showing the invoice demo and a change review](docs/demo.gif)
+
+The demo selects the implementation and test (81 bytes together) and skips
+a 69-byte copy. Those are source bytes in a four-file fixture. Your results
+will depend on your project.
+
+## Use your own repository
+
+Replace `../my-project` with the root of a trusted local Git checkout.
+Use a symbol for a focused search, or review the changes since HEAD.
+
+```sh
+node devcore.mjs plan --project ../my-project --task InvoiceTotal
+node devcore.mjs plan --project ../my-project --changes --budget 8192
+node devcore.mjs plan --project ../my-project --changes --exclude fixtures --json
+```
+
+The portable command reads files locally. It prints relative paths, reasons
+and sizes, leaves the working tree alone and never calls a model. Review the
+paths before sharing. Check the suggested tests for actual coverage.
+
+| Goal | Start here |
+| --- | --- |
+| Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |
+| Save Markdown context, checkpoints or verification results on Windows | [PowerShell setup](#windows-toolkit) · [Русский](docs/QUICKSTART_RU.md) |
+| Report a missed file or contribute a test | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) |
+| Inspect the release | [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) |
+
+## Windows toolkit
+
+The full toolkit runs independently of the portable CLI. DevCore builds
+Markdown reading lists. ADOS adds checkpoints and verification across sessions.
 
 From the repository root in **Windows PowerShell 5.1** with **Git for Windows**
 on PATH, review and run the [self-contained demo](scripts/devcore-demo.ps1).
@@ -22,11 +66,12 @@ The demo removes the temporary project. No ChatGPT account, model, API key,
 Node.js, global skill installation or project registration is required.
 The byte count measures only the identical content skipped in this example.
 
-## Try a project of your own
+### Check an existing project
 
-Start with a trusted Git checkout. Preview the changes first.
+Check a trusted local checkout first. The second command previews adoption.
 
 ```powershell
+.\scripts\devcore-check.ps1 -ProjectPath "C:\path\to\repo"
 .\devcore.ps1 adopt -ProjectPath "C:\path\to\repo" -DryRun
 ```
 
@@ -45,6 +90,9 @@ files can still appear. Git ignore rules are not a confidentiality filter.
 Only run verification on code you trust, as project tests can execute code.
 
 [Report a problem or contribute](CONTRIBUTING.md) · [На русском](docs/QUICKSTART_RU.md)
+
+<details>
+<summary><strong>Full Windows command reference, automation and trust boundaries</strong></summary>
 
 ## Principles
 
@@ -337,3 +385,5 @@ The test creates an isolated Git fixture under `tests/.work/`, exercises the com
 Pull requests that touch ADOS code run the same parser and smoke checks on a standard Windows runner using Windows PowerShell 5.1. The workflow is deterministic, read-only outside its disposable fixture, and does not call a model or paid API.
 
 `rg` remains the preferred fast search path. When it is unavailable, prompt-packet candidate discovery falls back to bounded native PowerShell scanning, so a clean Windows machine can still run ADOS without installing another tool.
+
+</details>

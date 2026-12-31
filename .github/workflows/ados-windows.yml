@@ -1,4 +1,4 @@
-name: ADOS Windows PowerShell 5.1
+name: DevCore tests
 
 on:
   pull_request:
@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
+      - "devcore.mjs"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -18,6 +19,7 @@ on:
     paths:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
+      - "devcore.mjs"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -35,12 +37,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/portable.test.mjs
+
   powershell-51:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check local project readiness
+        shell: powershell
+        run: .\tests\devcore-check.ps1
+
+      - name: Verify exclusions, byte limits and incremental indexing
+        shell: powershell
+        run: .\tests\devcore-scope.ps1
 
       - name: Parse PowerShell files
         shell: powershell

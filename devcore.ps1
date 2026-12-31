@@ -7,6 +7,7 @@ param(
     [string]$Task = '',
     [string[]]$Files = @(),
     [string]$Model = 'qwen2.5-coder:7b',
+    [ValidateRange(1,2147483647)]
     [int]$ContextBudgetBytes = 160000,
     [string]$RegistryBasePath = '',
     [switch]$DryRun
@@ -368,23 +369,7 @@ function Get-ChangedFiles {
     return @($items | Where-Object { $_ } | Sort-Object -Unique)
 }
 
-function Get-DevCoreProjectFiles {
-    param([string]$Root,[string[]]$Extensions,[int]$Limit,[long]$MaxBytes,[string]$Excluded)
-
-    # Ask Git which tracked and untracked paths belong to the worktree.
-    # -z preserves literal file names and avoids Git's quoted output.
-    $paths = (Invoke-DevCoreGit $Root @('ls-files','--cached','--others','--exclude-standard','-z')).output
-    $count = 0
-    foreach ($path in @($paths -split '\x00' | Sort-Object -Unique)) {
-        if (-not $path -or "/$path" -match $Excluded -or $Extensions -notcontains [IO.Path]::GetExtension($path)) { continue }
-        $file = Get-Item -LiteralPath (Join-Path $Root $path) -Force -ErrorAction SilentlyContinue
-        if (-not $file -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
-        if ($file.Length -ge $MaxBytes) { continue }
-        $file
-        $count++
-        if ($count -ge $Limit) { break }
-    }
-}
+. (Join-Path $PSScriptRoot 'scripts\devcore-files.ps1')
 
 function Get-SourceFiles {
     param([string]$Root,[int]$Limit=300)
@@ -598,7 +583,7 @@ function Find-TaskFiles {
     try {
         if (-not $env:ADOS_DISABLE_RG -and (Test-CommandAvailable 'rg')) {
             foreach ($term in $Terms) {
-                $found = & rg -l --no-config --ignore-case --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --fixed-strings -- $term . 2>$null
+                $found = & rg -l --no-config --ignore-case --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --glob '!**/.env*' --glob '!**/*.{key,pem,pfx,p12}' --glob '!**/{credentials,secret,secrets}.*' --fixed-strings -- $term . 2>$null
                 foreach ($match in $found) {
                     $clean = ([string]$match) -replace '^\.[\\/]',''
                     if ($clean -and $results -notcontains $clean) { $results.Add($clean) }
@@ -650,6 +635,7 @@ function Invoke-Packet {
         $selected = New-Object Collections.Generic.List[string]
         $used = 0
         foreach ($item in ($baseFiles + $optionalBaseFiles + @($candidateFiles))) {
+            if ($baseFiles -notcontains $item -and -not (Test-DevCoreCandidatePath $item)) { continue }
             $full = Join-Path $root $item
             if (Test-Path -LiteralPath $full -PathType Leaf) {
                 $size = (Get-Item -LiteralPath $full).Length

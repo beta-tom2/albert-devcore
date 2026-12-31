@@ -119,14 +119,8 @@ function Get-AdosSourceFiles {
     $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.ps1','.psm1','.psd1','.rs','.go','.java','.kt','.kts','.cs','.sql')
     if ($IncludeDocs) { $extensions += @('.md','.txt','.json','.yaml','.yml','.toml') }
     $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor|target|bin|obj)[\\/]'
-    return @(Get-ChildItem -LiteralPath $Root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object {
-            $extensions -contains $_.Extension.ToLowerInvariant() -and
-            $_.FullName -notmatch $excluded -and
-            $_.Length -lt 1000000
-        } |
-        Sort-Object FullName |
-        Select-Object -First $Limit)
+    . (Join-Path $PSScriptRoot 'devcore-files.ps1')
+    return @(Get-DevCoreProjectFiles $Root $extensions $Limit 1000000 $excluded)
 }
 
 function Get-AdosTaskTerms {

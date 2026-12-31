@@ -11,7 +11,9 @@ param(
     [ValidateSet('auto','small','medium','large','protected')]
     [string]$ContextTier = 'auto',
     [int]$MaxFiles = 2000,
-    [switch]$Force
+    [switch]$Force,
+    [ValidateRange(1,2147483647)]
+    [int]$ContextBudgetBytes = [int]::MaxValue
 )
 
 $ErrorActionPreference = 'Stop'
@@ -103,6 +105,7 @@ function Invoke-AdosIncrementalIndex {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $indexPath = Join-Path $Root '.ai\index\hash-index.generated.json'
     $previous = Read-AdosJson $indexPath $null
+    $seen = @{}
     $previousMap = @{}
     if (-not $Rebuild -and $previous -and $previous.files) {
         foreach ($entry in @($previous.files)) { $previousMap[[string]$entry.path] = $entry }
@@ -117,6 +120,7 @@ function Invoke-AdosIncrementalIndex {
     foreach ($file in $files) {
         $relative = Get-AdosRelativePath $Root $file.FullName
         $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $seen[$relative] = $true
         $scanned++
         $totalBytes += $file.Length
         if ($previousMap.ContainsKey($relative) -and [string]$previousMap[$relative].hash -eq $hash) {
@@ -140,7 +144,7 @@ function Invoke-AdosIncrementalIndex {
 
     $removed = 0
     foreach ($oldPath in $previousMap.Keys) {
-        if (@($entries | Where-Object { [string]$_.path -eq $oldPath }).Count -eq 0) { $removed++ }
+        if (-not $seen.ContainsKey($oldPath)) { $removed++ }
     }
 
     $timer.Stop()
@@ -544,7 +548,7 @@ function Invoke-AdosElasticContext {
     if (-not $TestMap) { $TestMap = Invoke-AdosTestSymbolMap $Root $HashIndex $SymbolIndex }
 
     $tier = Get-AdosContextTier $TaskText $RequestedTier
-    $budget = Get-AdosContextBudget $tier
+    $budget = [Math]::Min([int](Get-AdosContextBudget $tier), $ContextBudgetBytes)
     $terms = @(Get-AdosTaskTerms $TaskText)
     $changed = @(Get-AdosChangedFiles $Root)
     $entrypoints = @(Get-AdosContextEntrypoints $Root)
@@ -630,8 +634,13 @@ function Invoke-AdosElasticContext {
     }
 
     $totalBytes = [long]$HashIndex.stats.totalBytes
+    # Compare like with like. Generated context is part of the budget, outside the indexed source set.
+    $sourceBytes = [long]0
+    foreach ($item in $selected) {
+        if ($baseScores.ContainsKey([string]$item.path)) { $sourceBytes += [long]$item.bytes }
+    }
     $reduction = 0
-    if ($totalBytes -gt 0) { $reduction = [math]::Round((1 - ($used / [double]$totalBytes)) * 100, 2) }
+    if ($totalBytes -gt 0) { $reduction = [math]::Round((1 - ($sourceBytes / [double]$totalBytes)) * 100, 2) }
     $payload = [ordered]@{
         schemaVersion = 1
         generated = (Get-Date -Format o)
@@ -640,6 +649,8 @@ function Invoke-AdosElasticContext {
         tier = $tier
         budgetBytes = $budget
         selectedBytes = $used
+        selectedSourceBytes = $sourceBytes
+        additionalContextBytes = $used - $sourceBytes
         repositorySourceBytes = $totalBytes
         estimatedReductionPercent = $reduction
         terms = @($terms)
@@ -653,7 +664,7 @@ function Invoke-AdosElasticContext {
     Write-AdosJson $jsonPath $payload 10
     $lines = @(
         '# ADOS elastic context','',"Generated: $($payload.generated)","Tier: $tier",
-        "Budget bytes: $budget","Selected bytes: $used","Estimated source reduction: $reduction%",'',
+        "Budget bytes: $budget","Selected bytes: $used","Indexed source bytes selected: $sourceBytes","Additional context bytes: $($used - $sourceBytes)","Indexed bytes omitted: $reduction%",'',
         '## Task','',$TaskText,'','## Selected files'
     )
     foreach ($item in $selected) { $lines += "- ``$($item.path)`` - $($item.bytes) bytes - $($item.reason)" }

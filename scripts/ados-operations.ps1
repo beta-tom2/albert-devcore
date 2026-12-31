@@ -18,7 +18,9 @@ param(
     [string]$ContextTier = 'auto',
     [int]$MaxFiles = 2000,
     [ValidateRange(2,365)]
-    [int]$HealthHistoryLimit = 90
+    [int]$HealthHistoryLimit = 90,
+    [ValidateRange(1,2147483647)]
+    [int]$ContextBudgetBytes = [int]::MaxValue
 )
 
 $ErrorActionPreference = 'Stop'
@@ -60,13 +62,13 @@ function Get-AdosProjectAdapter {
         $roots = @('src','tests','docs','scripts')
         $checks += @('simulation tests','risk-gate tests','audit checks')
     }
-    elseif ($repoName -match 'navira|masha-albert-health' -or ($hasExpo -and $hasSupabase)) {
-        $adapter = 'navira'
-        $detectedBy = if ($repoName -match 'navira|masha-albert-health') { 'repository name' } else { 'Expo and Supabase signals' }
+    elseif ($repoName -match 'navira' -or ($hasExpo -and $hasSupabase)) {
+        $adapter = if ($repoName -match 'navira') { 'navira' } else { 'expo-supabase' }
+        $detectedBy = if ($repoName -match 'navira') { 'repository name' } else { 'Expo and Supabase signals' }
         $tech = @('Expo','React Native','Supabase','EAS')
         $boundaries += @('Supabase RLS','SQL migrations','authentication','EAS production builds','notifications')
         $roots = @('app','src','components','services','supabase','tests')
-        $checks += @('typecheck','focused social-flow tests','Supabase security checks')
+        $checks += @('typecheck','focused application tests','Supabase security checks')
         $entrypoints += @(
             'docs/project-brain/README.md',
             'docs/project-brain/CURRENT_FOCUS.md',
@@ -382,14 +384,14 @@ function Invoke-AdosBenchmark {
     param([string]$Root, [string]$TaskText, [string]$Tier, [int]$Limit)
 
     if (-not $TaskText) { throw 'Task is required for benchmark.' }
-    & $Index all -ProjectPath $Root -Task $TaskText -ContextTier $Tier -MaxFiles $Limit
+    & $Index all -ProjectPath $Root -Task $TaskText -ContextTier $Tier -MaxFiles $Limit -ContextBudgetBytes $ContextBudgetBytes
     $first = Read-AdosJson (Join-Path $Root '.ai\index\hash-index.generated.json') $null
     & $Index index -ProjectPath $Root -MaxFiles $Limit
     $second = Read-AdosJson (Join-Path $Root '.ai\index\hash-index.generated.json') $null
     $elastic = Read-AdosJson (Join-Path $Root '.ai\context\elastic-context.generated.json') $null
     $terms = @(Get-AdosTaskTerms $TaskText)
 
-    $baselineBudget = 160000
+    $baselineBudget = [Math]::Min(160000,$ContextBudgetBytes)
     $baselineFiles = @()
     $baselineBytes = 0
     $baselineHits = 0
