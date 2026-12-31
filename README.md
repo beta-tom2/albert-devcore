@@ -2,7 +2,9 @@
 
 # Albert DevCore
 
-[![Tests](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml/badge.svg?branch=main)](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml) · [MIT](LICENSE) · [Download](https://github.com/beta-tom2/albert-devcore/releases/latest) · [По-русски](docs/PORTABLE_RU.md)
+[![Tests](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml/badge.svg?branch=main)](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml) · [MIT](LICENSE) · [Download](https://github.com/beta-tom2/albert-devcore/releases/latest) · [Русский](docs/START_RU.md)
+
+**[Настройки для ChatGPT и Codex](docs/START_RU.md)** · [Три примера работы](docs/START_RU.md#примеры) · [Программа для Git](docs/PORTABLE_RU.md)
 
 **Which files should I read before reviewing this change?** DevCore ranks
 local edits, matches a task against paths and source, and looks for tests
@@ -11,7 +13,7 @@ read the list yourself or use it to choose context for a coding assistant.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack the portable release or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-portable-0.5.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -23,6 +25,49 @@ node devcore.mjs demo
 The demo selects the implementation and test (81 bytes together) and skips
 a 69-byte copy. Those are source bytes in a four-file fixture. Your results
 will depend on your project.
+
+<details>
+<summary><strong>View three terminal examples</strong> · search, review and byte limits</summary>
+
+### 1. Find the implementation
+
+The demo looks for `InvoiceTotal`. Its name appears in the source, while
+the test has a matching file name. The planner skips an identical copy.
+
+![Invoice lookup selects two files and skips a duplicate](docs/screens/lookup.png)
+
+### 2. Spot a test outside the diff
+
+In a six-file sample shop, Git shows one modified file. DevCore suggests
+a second file to read, the existing cart test. Check what it actually covers.
+
+![A changed shopping cart and its unchanged test](docs/screens/changes.png)
+
+### 3. See what the budget leaves out
+
+Set the limit to 100 bytes. The 64-byte implementation fits. The 76-byte
+test no longer fits, so the planner flags the result as partial.
+
+![One candidate exceeds the remaining budget](docs/screens/budget.png)
+
+These panels use real CLI output from sample projects. The colors and
+summary captions are for presentation.
+
+</details>
+
+## ChatGPT instructions and Codex skills
+
+The [Russian starter guide](docs/START_RU.md) includes a short block to
+paste into a ChatGPT project and an example for testing it. It adapts the
+review principles for chat. It does not install software or grant file access.
+
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.sha256)).
+Review the three folders in `skills/` before copying them into
+`.agents/skills/` in a trusted checkout. Preserve any existing customizations.
+The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
+and [design director](skills/albert-design-director/SKILL.md) are separate
+from the portable CLI. See [Codex skill discovery](https://developers.openai.com/codex/skills/).
 
 ## Use your own repository
 
