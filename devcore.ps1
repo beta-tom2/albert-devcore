@@ -7,6 +7,7 @@ param(
     [string]$Task = '',
     [string[]]$Files = @(),
     [string]$Model = 'qwen2.5-coder:7b',
+    [ValidateRange(1,2147483647)]
     [int]$ContextBudgetBytes = 160000,
     [string]$RegistryBasePath = '',
     [switch]$DryRun
@@ -368,13 +369,13 @@ function Get-ChangedFiles {
     return @($items | Where-Object { $_ } | Sort-Object -Unique)
 }
 
+. (Join-Path $PSScriptRoot 'scripts\devcore-files.ps1')
+
 function Get-SourceFiles {
     param([string]$Root,[int]$Limit=300)
     $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.rs','.go','.java','.kt','.kts')
     $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor)[\\/]'
-    return @(Get-ChildItem -LiteralPath $Root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 300000 } |
-        Sort-Object FullName | Select-Object -First $Limit)
+    return @(Get-DevCoreProjectFiles $Root $extensions $Limit 300000 $excluded)
 }
 
 function New-ImportMap {
@@ -582,9 +583,9 @@ function Find-TaskFiles {
     try {
         if (-not $env:ADOS_DISABLE_RG -and (Test-CommandAvailable 'rg')) {
             foreach ($term in $Terms) {
-                $found = & rg -l --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --fixed-strings $term . 2>$null
+                $found = & rg -l --no-config --ignore-case --hidden --glob '!node_modules/**' --glob '!.git/**' --glob '!.ai/**' --glob '!dist/**' --glob '!build/**' --glob '!**/.env*' --glob '!**/*.{key,pem,pfx,p12}' --glob '!**/{credentials,secret,secrets}.*' --fixed-strings -- $term . 2>$null
                 foreach ($match in $found) {
-                    $clean = ([string]$match).TrimStart('.','\','/')
+                    $clean = ([string]$match) -replace '^\.[\\/]',''
                     if ($clean -and $results -notcontains $clean) { $results.Add($clean) }
                 }
             }
@@ -592,10 +593,7 @@ function Find-TaskFiles {
         else {
             $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.ps1','.psm1','.psd1','.rs','.go','.java','.kt','.kts','.cs','.sql','.md','.txt','.json','.yaml','.yml','.toml')
             $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor|target|bin|obj)[\\/]'
-            $files = @(Get-ChildItem -LiteralPath $Root -File -Recurse -ErrorAction SilentlyContinue |
-                Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 1000000 } |
-                Sort-Object FullName |
-                Select-Object -First 5000)
+            $files = @(Get-DevCoreProjectFiles $Root $extensions 5000 1000000 $excluded)
             foreach ($file in $files) {
                 foreach ($term in $Terms) {
                     if (Select-String -LiteralPath $file.FullName -Pattern $term -SimpleMatch -Quiet -ErrorAction SilentlyContinue) {
@@ -637,6 +635,7 @@ function Invoke-Packet {
         $selected = New-Object Collections.Generic.List[string]
         $used = 0
         foreach ($item in ($baseFiles + $optionalBaseFiles + @($candidateFiles))) {
+            if ($baseFiles -notcontains $item -and -not (Test-DevCoreCandidatePath $item)) { continue }
             $full = Join-Path $root $item
             if (Test-Path -LiteralPath $full -PathType Leaf) {
                 $size = (Get-Item -LiteralPath $full).Length

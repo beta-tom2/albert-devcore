@@ -110,9 +110,8 @@ function Invoke-Graph {
     param([string]$Root,[int]$Limit)
     $extensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py')
     $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor)[\\/]'
-    $files = @(Get-ChildItem $Root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 300000 } |
-        Sort-Object FullName | Select-Object -First $Limit)
+    . (Join-Path $PSScriptRoot 'devcore-files.ps1')
+    $files = @(Get-DevCoreProjectFiles $Root $extensions $Limit 300000 $excluded)
 
     $nodeMap = @{}
     $edges = @()

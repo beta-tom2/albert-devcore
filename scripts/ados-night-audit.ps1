@@ -38,8 +38,8 @@ Push-Location $root
 try {
     $excluded = '(?i)[\\/](node_modules|dist|build|coverage|\.git|\.ai|\.next|\.expo|ios|android|vendor)[\\/]'
     $sourceExtensions = @('.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.ps1','.rs','.go','.java','.kt','.kts')
-    $sourceFiles = @(Get-ChildItem $root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $sourceExtensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notmatch $excluded -and $_.Length -lt 1000000 })
+    . (Join-Path $PSScriptRoot 'devcore-files.ps1')
+    $sourceFiles = @(Get-DevCoreProjectFiles $root $sourceExtensions ([int]::MaxValue) 1000000 $excluded)
 
     $large = New-Object Collections.Generic.List[object]
     $todo = New-Object Collections.Generic.List[object]

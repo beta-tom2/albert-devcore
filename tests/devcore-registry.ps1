@@ -47,13 +47,13 @@ $legacyRegistry = @'
 [
   {
     "value": [
-      {"name":"atlas-market-os","path":"C:\\Projects\\atlas-market-os","registered":"2026-08-06T00:00:00+03:00"},
-      {"name":"masha-albert-health","path":"C:\\Projects\\masha-albert-health","registered":"2026-08-06T00:01:00+03:00"}
+      {"name":"sample-market","path":"C:\\Projects\\sample-market","registered":"2026-08-06T00:00:00+03:00"},
+      {"name":"sample-mobile","path":"C:\\Projects\\sample-mobile","registered":"2026-08-06T00:01:00+03:00"}
     ],
     "Count": 2
   },
   {"unexpected":"damaged"},
-  {"name":"very-vel","path":"C:\\Projects\\very-vel","registered":"2026-08-13T14:33:58+03:00"}
+  {"name":"sample-studio","path":"C:\\Projects\\sample-studio","registered":"2026-08-13T14:33:58+03:00"}
 ]
 '@
 Write-Utf8NoBom $RegistryPath $legacyRegistry
@@ -61,9 +61,9 @@ Write-Utf8NoBom $RegistryPath $legacyRegistry
 $DevCore = Join-Path $RepoRoot 'devcore.ps1'
 $Adopt = Join-Path $RepoRoot 'scripts\adopt-albert-project.ps1'
 $projectsOutput = (& $DevCore projects -RegistryBasePath $ProfileRoot *>&1 | Out-String)
-Assert-True ($projectsOutput -match 'atlas-market-os\s+C:\\Projects\\atlas-market-os') 'projects must flatten legacy registry entries'
-Assert-True ($projectsOutput -match 'masha-albert-health\s+C:\\Projects\\masha-albert-health') 'projects must print every valid legacy entry'
-Assert-True ($projectsOutput -match 'very-vel\s+C:\\Projects\\very-vel') 'projects must preserve valid flat entries'
+Assert-True ($projectsOutput -match 'sample-market\s+C:\\Projects\\sample-market') 'projects must flatten legacy registry entries'
+Assert-True ($projectsOutput -match 'sample-mobile\s+C:\\Projects\\sample-mobile') 'projects must print every valid legacy entry'
+Assert-True ($projectsOutput -match 'sample-studio\s+C:\\Projects\\sample-studio') 'projects must preserve valid flat entries'
 Assert-True ($projectsOutput -notmatch 'System\.Object\[\]') 'projects must never print nested array type names'
 Assert-True ($projectsOutput -match 'invalid registry element') 'projects must warn about invalid registry elements'
 

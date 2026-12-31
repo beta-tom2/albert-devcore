@@ -1,6 +1,98 @@
-# Albert DevCore and ADOS
+![Albert DevCore](docs/devcore.webp)
 
-Free local development infrastructure for ATLAS, NAVIRA, and future projects.
+# Albert DevCore
+
+[![Tests](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml/badge.svg?branch=main)](https://github.com/beta-tom2/albert-devcore/actions/workflows/ados-windows.yml) · [MIT](LICENSE) · [Download](https://github.com/beta-tom2/albert-devcore/releases/latest) · [По-русски](docs/PORTABLE_RU.md)
+
+**Which files should I read before reviewing this change?** DevCore ranks
+local edits, matches a task against paths and source, and looks for tests
+with a matching name. Each pick shows a reason and a byte count. You can
+read the list yourself or use it to choose context for a coding assistant.
+
+## Try it in a terminal
+
+With Node.js 20+ installed, unpack the portable release or clone the repo.
+From its root, run the in-memory example. No install step, account or API key.
+
+```sh
+node devcore.mjs demo
+```
+
+![Terminal replay showing the invoice demo and a change review](docs/demo.gif)
+
+The demo selects the implementation and test (81 bytes together) and skips
+a 69-byte copy. Those are source bytes in a four-file fixture. Your results
+will depend on your project.
+
+## Use your own repository
+
+Replace `../my-project` with the root of a trusted local Git checkout.
+Use a symbol for a focused search, or review the changes since HEAD.
+
+```sh
+node devcore.mjs plan --project ../my-project --task InvoiceTotal
+node devcore.mjs plan --project ../my-project --changes --budget 8192
+node devcore.mjs plan --project ../my-project --changes --exclude fixtures --json
+```
+
+The portable command reads files locally. It prints relative paths, reasons
+and sizes, leaves the working tree alone and never calls a model. Review the
+paths before sharing. Check the suggested tests for actual coverage.
+
+| Goal | Start here |
+| --- | --- |
+| Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |
+| Save Markdown context, checkpoints or verification results on Windows | [PowerShell setup](#windows-toolkit) · [Русский](docs/QUICKSTART_RU.md) |
+| Report a missed file or contribute a test | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) |
+| Inspect the release | [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) |
+
+## Windows toolkit
+
+The full toolkit runs independently of the portable CLI. DevCore builds
+Markdown reading lists. ADOS adds checkpoints and verification across sessions.
+
+From the repository root in **Windows PowerShell 5.1** with **Git for Windows**
+on PATH, review and run the [self-contained demo](scripts/devcore-demo.ps1).
+
+```powershell
+.\scripts\devcore-demo.ps1
+```
+
+The example asks DevCore to check `InvoiceTotal`. It runs the actual packet
+builder in a temporary Git repository. Of four example files, it should choose
+one implementation and its test, skip a byte-identical copy and leave out
+unrelated code. It also checks that ignored local notes stay out of the list.
+The demo removes the temporary project. No ChatGPT account, model, API key,
+Node.js, global skill installation or project registration is required.
+The byte count measures only the identical content skipped in this example.
+
+### Check an existing project
+
+Check a trusted local checkout first. The second command previews adoption.
+
+```powershell
+.\scripts\devcore-check.ps1 -ProjectPath "C:\path\to\repo"
+.\devcore.ps1 adopt -ProjectPath "C:\path\to\repo" -DryRun
+```
+
+To build a reading list directly, replace both the path and the example task.
+
+```powershell
+.\devcore.ps1 packet -ProjectPath "C:\path\to\repo" -Task "Check InvoiceTotal"
+Get-Content "C:\path\to\repo\.ai\context\prompt-packet.generated.md"
+```
+
+`packet` writes local reports in `.ai\context` and appends missing ignore
+rules to Git's local exclude file. It does not send files to a model.
+Review reports before sharing. They can contain local paths, file names and
+commit metadata. Explicit project entry points, tracked files and changed
+files can still appear. Git ignore rules are not a confidentiality filter.
+Only run verification on code you trust, as project tests can execute code.
+
+[Report a problem or contribute](CONTRIBUTING.md) · [На русском](docs/QUICKSTART_RU.md)
+
+<details>
+<summary><strong>Full Windows command reference, automation and trust boundaries</strong></summary>
 
 ## Principles
 
@@ -13,7 +105,11 @@ Free local development infrastructure for ATLAS, NAVIRA, and future projects.
 - generated memory and analytics remain local by default;
 - Windows PowerShell 5.1 compatibility is required.
 
-## DevCore commands
+## DevCore command reference
+
+The commands below are independent examples. Start with the demo above.
+`adopt` can modify a target project and its local registration. `local` uses
+an explicitly selected local model. Review the arguments before running either.
 
 ```powershell
 .\devcore.ps1 doctor
@@ -132,7 +228,7 @@ handoff in the existing task record. It does not run verification. `resume`
 reports branch, revision and worktree changes, including legacy unknown
 baselines, and keeps old evidence separate from the current verification state.
 
-The three owned skills share [behavior contract 1.1.0](docs/SKILL_BEHAVIOR_CONTRACT.md).
+The three owned skills share [behavior contract 1.2.0](docs/SKILL_BEHAVIOR_CONTRACT.md).
 Package metadata, exact file hashes and observed behavior are separate evidence.
 
 Use the [owned-skill update manager](docs/SKILL_UPDATES.md) to preview an upgrade
@@ -289,3 +385,5 @@ The test creates an isolated Git fixture under `tests/.work/`, exercises the com
 Pull requests that touch ADOS code run the same parser and smoke checks on a standard Windows runner using Windows PowerShell 5.1. The workflow is deterministic, read-only outside its disposable fixture, and does not call a model or paid API.
 
 `rg` remains the preferred fast search path. When it is unavailable, prompt-packet candidate discovery falls back to bounded native PowerShell scanning, so a clean Windows machine can still run ADOS without installing another tool.
+
+</details>

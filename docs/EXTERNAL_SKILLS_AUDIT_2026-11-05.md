@@ -1,6 +1,6 @@
 # External skill and agent tooling audit (2026-11-05)
 
-Source: user-provided document describing *PropAgent*, a distinct eight-agent real estate initiative. Its suggested eight repositories/frameworks and ten industry skills are **candidates**, not installed DevCore features. GitHub star counts in the document are not engineering evidence and may become stale.
+This comparison covers external tools and optional skills. A catalog entry does not install a tool or authorize its use.
 
 | Candidate | Fit with DevCore/ADOS | Decision |
 |---|---|---|
@@ -13,7 +13,7 @@ Source: user-provided document describing *PropAgent*, a distinct eight-agent re
 | microsoft/autogen | Marked maintenance mode / archived in official documentation; Microsoft points newcomers to Agent Framework | **Reject for new infrastructure** |
 | microsoft/playwright-mcp | Browser test tooling; existing repo/browser native tests should be preferred | **Conditional**, use only for actual UI/browser testing gaps |
 
-## Domain-specific skills from PropAgent
+## Domain-specific skills
 
 Real Estate Market Research, Property Valuation, Rental Management, Deal Evaluation, Property Acquisition Workflow: **out of scope** for shared DevCore. They belong in a dedicated real-estate product if developed.
 

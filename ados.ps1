@@ -6,7 +6,8 @@ param(
 
     [string]$ProjectPath = '.',
     [string]$Task = '',
-    [int]$ContextBudgetBytes = 160000,
+    [ValidateRange(1,2147483647)]
+    [int]$ContextBudgetBytes = [int]::MaxValue,
     [int]$MaxCommits = 300,
     [int]$MaxFiles = 2000,
     [ValidateSet('auto','small','medium','large','protected')]
@@ -109,6 +110,7 @@ function Ensure-LocalExclude {
     if (-not $exclude) { throw "Unable to resolve Git exclude path for $Repo" }
     if (-not [IO.Path]::IsPathRooted($exclude)) { $exclude = Join-Path $Repo $exclude }
     $exclude = [IO.Path]::GetFullPath($exclude)
+    $null = [IO.Directory]::CreateDirectory((Split-Path -Parent $exclude))
     $rules = @(
         '.ai/memory/',
         '.ai/analytics/',
@@ -191,7 +193,7 @@ function Get-ElasticBudget {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $Fallback }
     try {
         $data = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-        if ([int]$data.budgetBytes -gt 0) { return [int]$data.budgetBytes }
+        if ([int]$data.budgetBytes -gt 0) { return [Math]::Min([int]$data.budgetBytes,$Fallback) }
     }
     catch { }
     return $Fallback
@@ -225,7 +227,7 @@ function Invoke-Analyze {
     & $Operations adapter -ProjectPath $Repo
     & $DevCore update -ProjectPath $Repo
     & $Memory index -ProjectPath $Repo -MaxCommits $MaxCommits
-    & $Index all -ProjectPath $Repo -Task $TaskText -ContextTier $ContextTier -MaxFiles $MaxFiles
+    & $Index all -ProjectPath $Repo -Task $TaskText -ContextTier $ContextTier -MaxFiles $MaxFiles -ContextBudgetBytes $ContextBudgetBytes
     & $Insights all -ProjectPath $Repo -Task $TaskText -MaxCommits $MaxCommits -MaxFiles $MaxFiles
     if ($TaskText) {
         & $Memory search -ProjectPath $Repo -Query $TaskText -MaxCommits $MaxCommits
@@ -251,7 +253,7 @@ function Invoke-Start {
     & $Memory search -ProjectPath $Repo -Query $TaskText -MaxCommits $MaxCommits
     & $Insights heatmap -ProjectPath $Repo -MaxCommits $MaxCommits
     & $Insights graph -ProjectPath $Repo -MaxFiles $MaxFiles
-    & $Index all -ProjectPath $Repo -Task $TaskText -ContextTier $ContextTier -MaxFiles $MaxFiles
+    & $Index all -ProjectPath $Repo -Task $TaskText -ContextTier $ContextTier -MaxFiles $MaxFiles -ContextBudgetBytes $ContextBudgetBytes
     & $MemoryV3 all -ProjectPath $Repo -Task $TaskText
     Invoke-SharedKnowledge $Repo $TaskText
     & $Insights fixdna -ProjectPath $Repo -Task $TaskText
@@ -350,7 +352,7 @@ switch ($Command) {
     }
     'benchmark' {
         Ensure-LocalExclude $repo
-        & $Operations benchmark -ProjectPath $repo -Task $Task -ContextTier $ContextTier -MaxFiles $MaxFiles
+        & $Operations benchmark -ProjectPath $repo -Task $Task -ContextTier $ContextTier -MaxFiles $MaxFiles -ContextBudgetBytes $ContextBudgetBytes
     }
     'stats' {
         Ensure-LocalExclude $repo
