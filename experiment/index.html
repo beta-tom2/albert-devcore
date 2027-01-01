@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two more tests, 15,959 more tokens · Albert DevCore</title>
+<meta name="description" content="Explore six real Git changes with two versions of DevCore. Compare selected source tokens, file counts and missed tests, then reproduce the experiment.">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5%;max-width:1070px;background:#f6f7f2;color:#132335;font:18px/1.53 Arial,Helvetica,sans-serif}
+header,footer,.controls,.pair,.key,summary{display:flex;align-items:center;gap:12px}
+header,footer,.controls{justify-content:space-between}
+header{height:80px;border-bottom:1px solid #cdd5d9}
+a{color:#204bdf;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+header a{color:inherit;text-decoration:none;font-size:21px;letter-spacing:-.7px}
+button{color:inherit;background:none;font:600 14px Arial;cursor:pointer;padding:11px 15px;border:1px solid #9faab5;border-radius:7px}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid #ea863a;outline-offset:3px}
+main{padding:52px 0}
+.kicker,.key,.pair,.rank{font:14px/1.45 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.kicker{color:#506074;letter-spacing:.08em;text-transform:uppercase}
+h1,h2{letter-spacing:-.052em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(43px,6.6vw,78px);margin:18px 0 24px}
+em{color:#204bdf;font:italic 1.05em/1.07 Georgia,serif}
+p{max-width:71ch;color:#394b61}
+figure{margin:34px 0 45px;background:#111f32;color:#f6f8ff;padding:24px 4%;border-radius:16px}
+.controls{flex-wrap:wrap}
+.key{flex-wrap:wrap;color:#c8d6ed}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;background:#96baff;margin-right:8px}
+.key span+span:before{background:#c5f893}
+figure button{border-color:#445670}
+button[aria-pressed=true]{color:#102138;background:#e0eaff}
+figure p,figcaption{font-size:14px;color:#c6d6ec}
+figcaption{padding:15px 0 0}
+details{border-block-start:1px solid #344863}
+details:last-child{border-bottom:1px solid #344863}
+summary{list-style:none;padding:17px 0;cursor:pointer;line-height:1.25;display:grid;grid-template-columns:125px 1fr 122px 14px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';color:#9cbdf5;font-size:22px}
+details[open] summary:after{content:'−'}
+summary:hover strong{text-decoration:underline;text-underline-offset:4px}
+.pair{font-size:13px}
+.pair+ .pair{margin-top:5px}
+.bar{flex:auto;background:#243955;height:10px;overflow:hidden;border-radius:2px}
+.bar i{display:block;background:#96baff;height:100%}
+.pair+.pair i{background:#c5f893}
+.value{width:7ch;text-align:right}
+.rank{text-align:center;color:#e0eaff}
+.win{color:#c5f893}
+.miss{color:#ffc185}
+details p{margin:0 0 17px;overflow-wrap:anywhere;max-width:none}
+details a{color:#b4d2ff}
+h2{font-size:clamp(31px,4vw,47px);margin:38px 0 14px}
+code{font-size:.9em}
+.join{display:inline-block;background:#204bdf;color:white;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px}
+.join:hover{background:#1035b0}
+footer{padding:23px 0 35px;border-top:1px solid #cdd5d9;font-size:16px;flex-wrap:wrap}
+@media(max-width:680px){
+body{font-size:16px}
+main{padding:32px 0}
+header{height:68px}
+summary{grid-template-columns:1fr auto 16px;gap:8px}
+.bars{grid-row:2;grid-column:1/-1}
+.rank{font-size:13px}
+figure{margin-inline:-1%;padding:20px 5%}
+h1{font-size:clamp(34px,8.5vw,55px)}
+.controls{gap:15px}
+}
+</style>
+<header><a href="../" class="back">← Albert <strong>DevCore</strong></a><button type="button" id="lang" lang="ru" aria-label="На русском">RU</button></header>
+<main>
+<div class="kicker" data-ru="Версия 1.0 / Эксперимент">Release 1.0 / Field notes</div>
+<h1><span data-ru="Ещё два теста.">Two more tests.</span><br><em data-ru="Ещё 15 959 токенов.">15,959 more tokens.</em></h1>
+<p data-ru="Мы дали двум версиям DevCore шесть реальных правок JavaScript. Изменения в тестах скрыли. Сможет ли программа по одному коду найти тот же тест, который обновил автор?">We replayed six real JavaScript changes through two versions of DevCore. We withheld the test edits. Could the tool find the same test the maintainer updated using only the implementation changes?</p>
+<p data-ru="Версия 0.5 нашла 3 теста из 6. Версия 1.0 учитывает относительные импорты и нашла 5 из 6. Если прочитать выбранные файлы целиком, объём вырастет с 22 691 до 38 650 токенов.">DevCore 0.5 found 3 tests out of 6. Version 1.0 follows relative imports and found 5 out of 6. Reading every selected file would take 38,650 source tokens, up from 22,691.</p>
+<figure>
+<div class="controls">
+<div class="key"><span>0.5.0</span><span>1.0.0</span></div>
+<div><button id="tokens" type="button" aria-pressed="true" data-ru="Токены">Tokens</button> <button id="files" type="button" aria-pressed="false" data-ru="Файлы">Files</button></div>
+</div>
+<p data-ru="Сверху версия 0.5, снизу 1.0. Справа позиция теста до и после. Прочерк означает пропуск. Раскрой строку, чтобы увидеть исходный коммит.">Top bar 0.5, bottom bar 1.0. The numbers at right show test rank before and after. A dash means a miss. Expand any row to see the commit.</p>
+<div id="chart"></div>
+<noscript>Enable JavaScript for the chart, or open the linked benchmark below.</noscript>
+<figcaption id="caption" aria-live="polite"></figcaption>
+</figure>
+<h2 data-ru="Что дали лишние файлы?">What did the extra files buy?</h2>
+<p data-ru="Для Chalk новая версия выбрала 12 файлов из 13. Нужный тест стоит четвёртым. В p-limit он уже второй. Для Size Limit обе версии нашли тест на втором месте, а новая добавила всего 27 токенов.">In Chalk the new planner picked 12 of 13 files. The test ranked fourth. In p-limit the newly found test ranked second. In Size Limit both versions ranked the test second and the new plan added just 27 tokens.</p>
+<h2 data-ru="Почему мы пропустили p-map">Why we missed p-map</h2>
+<p data-ru="Лимит одинаковый для каждого запуска — 32 768 байт. Тест p-map занимает 278 055 байт. Планировщик отбирает файлы целиком. Версия 1.0 отметила план как неполный. Если оценивать лишь сокращение объёма, пропуск важного теста выглядел бы как успех.">Every run had the same 32,768-byte limit. The p-map test alone takes 278,055 bytes. DevCore selects whole files and version 1.0 marked this plan as partial. Scoring only the reduction in bytes would reward leaving the test out.</p>
+<p data-ru="Шесть примеров подобраны вручную. Мы считали исходный текст каждого файла отдельно в o200k_base. Расходы API, качество ответа модели и прохождение тестов не измерялись.">We hand-picked these six samples and counted each file separately with o200k_base. The study measures retrieval. API costs, model answer quality and test execution were outside its scope.</p>
+<a href="https://github.com/beta-tom2/albert-devcore/tree/v1.0.0/bench" data-ru="Методика, данные и команды для проверки ↗">Method, data and reproduction commands ↗</a>
+<h2 data-ru="А что пропустил DevCore у тебя?">What did DevCore miss for you?</h2>
+<p data-ru="Возьми знакомую правку и проверь, нашёлся ли ожидаемый тест. Опиши результат на вымышленном примере без закрытого кода, реальных путей и логов.">Try a change you know well. See if the test you expected appears in the plan. Share a fictional example that keeps private code, real paths and logs out of the report.</p>
+<a class="join" href="https://github.com/beta-tom2/albert-devcore/issues/21" data-ru="Участвовать в тестировании ↗">Join the field test ↗</a>
+</main>
+<footer><strong>Albert DevCore / MIT</strong><a class="back" href="../" data-ru="Открыть демо ↗">Explore the demo ↗</a></footer>
+<script id="data" type="application/json">{"tokenizer":"o200k_base","budget":32768,"baselineVersion":"0.5.0","currentVersion":"1.0.0","totals":{"all":{"bytes":563762,"tokens":153597,"files":141},"baseline":{"hits":3,"bytes":86499,"tokens":22691,"files":10},"current":{"hits":5,"bytes":138983,"tokens":38650,"files":34}},"results":[{"repo":"ai/nanoid","testBytes":10041,"all":{"files":15,"tokens":8916,"bytes":32360},"baseline":{"targetRank":3,"files":3,"bytes":19156,"tokens":5007,"partial":false},"current":{"targetRank":3,"files":8,"bytes":27731,"tokens":7564,"partial":false},"target":"test/index.test.js","commit":"0b2cec58ffd5ddc45978bf75a3bab46f53c76128"},{"repo":"chalk/chalk","testBytes":9473,"all":{"files":13,"tokens":9840,"bytes":31529},"baseline":{"targetRank":null,"files":1,"bytes":8334,"tokens":2097,"partial":false},"current":{"targetRank":4,"files":12,"bytes":28210,"tokens":8834,"partial":false},"target":"test/chalk.js","commit":"9c93a04eae27fb1801764fbd60eb0811e2068b83"},{"repo":"sindresorhus/p-limit","testBytes":9139,"all":{"files":4,"tokens":7158,"bytes":26972},"baseline":{"targetRank":null,"files":1,"bytes":3868,"tokens":924,"partial":false},"current":{"targetRank":2,"files":3,"bytes":20748,"tokens":5557,"partial":false},"target":"test.js","commit":"9df0d27f82ab3cb6d7e1087f5bda94ce911d33ca"},{"repo":"sindresorhus/p-map","testBytes":278055,"all":{"files":6,"tokens":82987,"bytes":307070},"baseline":{"targetRank":null,"files":1,"bytes":24417,"tokens":6045,"partial":false},"current":{"targetRank":null,"files":3,"bytes":26248,"tokens":6483,"partial":true},"target":"test.js","commit":"797b1eb3544e9afb02c5ed6f9d1a9eb969962f10"},{"repo":"davidmarkclements/rfdc","testBytes":11410,"all":{"files":5,"tokens":6555,"bytes":22466},"baseline":{"targetRank":2,"files":2,"bytes":17257,"tokens":4988,"partial":false},"current":{"targetRank":2,"files":5,"bytes":22466,"tokens":6555,"partial":false},"target":"test/index.js","commit":"8c6bfec5610aa47eee23f624db692c751a56268f"},{"repo":"ai/size-limit","testBytes":8675,"all":{"files":98,"tokens":38141,"bytes":143365},"baseline":{"targetRank":2,"files":2,"bytes":13467,"tokens":3630,"partial":false},"current":{"targetRank":2,"files":3,"bytes":13580,"tokens":3657,"partial":false},"target":"packages/esbuild/test/index.test.js","commit":"db5e3de586950abb501aece615fefebe963f5319"}]}</script>
+<script>
+const $ = id => document.getElementById(id);
+const {results,totals} = JSON.parse($('data').textContent);
+const labels = [...document.querySelectorAll('[data-ru]')].map(e=>[e,e.textContent]);
+let ru = location.hash === '#ru' || (location.hash !== '#en' && navigator.language.toLowerCase().startsWith('ru'));
+let metric = 'tokens';
+const say = (a,b) => ru ? b : a;
+const num = n => n.toLocaleString(say('en-US','ru-RU'));
+function draw() {
+  const scale = Math.max(...results.flatMap(r=>[r.baseline[metric],r.current[metric]]));
+  const open = [...$('chart').children].map(e=>e.open);
+  const title = say('Source tokens','Токены кода');
+  const unit = metric === 'tokens' ? title : say('Files','Файлы');
+  for(const key of ['tokens','files']) $(key).setAttribute('aria-pressed',String(key===metric));
+  const bar = (version,n)=>'<span class="pair" aria-label="'+version+'"><span class="bar"><i style="width:'+100*n/scale+'%"></i></span><span class="value">'+num(n)+'</span></span>';
+  $('chart').innerHTML = results.map((r,i)=>{
+    const a=r.baseline,b=r.current;
+    const cls = !b.targetRank ? 'miss' : !a.targetRank ? 'win' : '';
+    return '<details'+(open[i]?' open':'')+'><summary><strong>'+['Nano ID','Chalk','p-limit','p-map','rfdc','Size Limit'][i]+'</strong>'+
+      '<span class="bars">'+bar('0.5.0',a[metric])+bar('1.0.0',b[metric])+'</span>'+
+      '<span class="rank '+cls+'">'+(a.targetRank||'—')+' → '+(b.targetRank||'—')+'</span></summary>'+
+      '<p><a href="https://github.com/'+r.repo+'/commit/'+r.commit+'">'+r.repo+' ↗</a> · <code>'+r.target+'</code> ('+num(r.testBytes)+say(' bytes',' Б')+')<br>'+
+      say('Full sample','Вся выборка проекта')+' · '+num(r.all[metric])+' · '+say('Change','Разница')+' +'+num(b[metric]-a[metric])+'</p></details>';
+  }).join('');
+  $('caption').textContent = unit+' · '+say('Total','Итого')+' '+num(totals.baseline[metric])+' → '+num(totals.current[metric])+' · '+say('Shared scale','Единая шкала')+' 0–'+num(scale);
+}
+function translate(){
+  document.documentElement.lang = ru?'ru':'en';
+  document.title=say('Two more tests, 15,959 more tokens','Ещё два теста, ещё 15 959 токенов')+' · Albert DevCore';
+  labels.forEach(([e,en])=>{e.textContent=ru?e.dataset.ru:en});
+  document.querySelectorAll('.back').forEach(e=>{e.href=ru?'../#ru':'../#en'});
+  $('lang').textContent = ru?'EN':'RU';
+  $('lang').lang = ru?'en':'ru';
+  $('lang').setAttribute('aria-label',ru?'In English':'На русском');
+  draw();
+}
+$('lang').onclick=()=>{ru=!ru;translate();try{history.replaceState(null,'',ru?'#ru':'#en')}catch{}};
+for(const key of ['tokens','files']) $(key).onclick=()=>{metric=key;draw()};
+translate();
+</script>
+</html>
