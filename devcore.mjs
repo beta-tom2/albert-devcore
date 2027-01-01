@@ -167,8 +167,10 @@ async function main([command, ...args]) {
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
-        const {reason,support,jointEdits,priorEdits} = d.firstChoice;
-        const evidence = reason === 'word-support' ?
+        const {reason,support,jointEdits,priorEdits,groupEdits} = d.firstChoice;
+        const evidence = reason === 'group-support' ?
+          groupEdits+' group edit'+(groupEdits===1?'':'s')+' (3–5 files) among '+jointEdits+' joint edits, '+priorEdits+' for the previous lead' :
+          reason === 'word-support' ?
           'shared filename word, '+jointEdits+' joint edit'+(jointEdits===1?'':'s')+' vs '+priorEdits+' for the previous lead' :
           reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
           (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
@@ -179,6 +181,7 @@ async function main([command, ...args]) {
     if (data.suggestions.length) console.log('Check first');
     for (const item of data.suggestions) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
+        'package-edit':'tentative, one small group edit in the same package',
         'local-pair':'tentative, one small edit in this folder',
         'context-pair':'one joint edit and '+item.support+' other change'+(item.support===1?'':'s')+' with files in this folder',
         'layout-peer':'tentative, repeated path layout in '+item.support+' shared change'+(item.support===1?'':'s'),
