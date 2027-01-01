@@ -30,6 +30,8 @@ def pack(filename, files):
             if source.resolve() != source or not source.is_file():
                 sys.exit(f"Unsafe input: {path}")
             info = zipfile.ZipInfo(target)
+            # Match the VSIX writer. Otherwise ZIP records the build host OS.
+            info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info,source.read_bytes().replace(b'\r\n',b'\n'),zipfile.ZIP_DEFLATED)
 

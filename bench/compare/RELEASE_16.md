@@ -69,6 +69,29 @@ These are the same 12,577 queries, including unanswered ones.
 The expanded mode opts into extra inputs. The default remains the primary
 comparison. To check the counts, run `python3 -B bench/compare/review16.py --sample DE --json` and divide each mode's `hit_at_3` by `queries`.
 
+### Which changes drive the query gap?
+
+| Eligible files | Commits | Queries | 1.4 hits | 1.6 hits | Expanded hits | Repowise hits | 1.6 minus Repowise |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 763 | 1526 | 928 | 933 | 939 | 879 | +54 |
+| 3–5 | 511 | 1895 | 956 | 1004 | 1052 | 1061 | -57 |
+| 6–10 | 180 | 1315 | 647 | 691 | 744 | 718 | -27 |
+| 11–24 | 107 | 1689 | 885 | 954 | 1041 | 983 | -29 |
+| 25–96 | 54 | 2444 | 1602 | 1693 | 1774 | 1589 | +104 |
+| 97+ | 16 | 3708 | 1500 | 1605 | 1742 | 1999 | -394 |
+| All | 1631 | 12577 | 6518 | 6880 | 7292 | 7229 | -349 |
+
+These are top-three hit counts by the number of eligible modified JS/TS
+files per held-out change, before DevCore's own path exclusions. This
+number can differ from the full size Git sees during training.
+
+Just 16 changes account for 3,708 queries. The default returned 394
+fewer hits than the reference on those changes. Across the other 1,615
+changes it returned 45 more. All changes remain in the primary comparison.
+This breakdown is exploratory. The bins were chosen after scoring and
+must not be used to claim a win on a new sample. Reproduce the table with
+`python3 -B bench/compare/review16.py --by-size`.
+
 ### Where predictions break down
 
 - On lodash, 113 of 205 focus paths counted per query were ineligible

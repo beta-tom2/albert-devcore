@@ -32,6 +32,31 @@ def misses(rows):
     return by_key
 
 
+def size_table(rows):
+    """Report top-three hits by holdout size. paired.read_rows aligns the modes."""
+    modes = ("baseline", "regular", "expanded", "repowise")
+    bands = ((2, "2"), (5, "3–5"), (10, "6–10"), (24, "11–24"), (96, "25–96"), (None, "97+"))
+    totals = {label: [0] * (2 + len(modes)) for _, label in bands}
+    for row in rows:
+        scores = row["scores"]
+        for index, (queries, *_rest) in enumerate(scores["regular"]):
+            label = next(name for end, name in bands if end is None or queries <= end)
+            bucket = totals[label]
+            bucket[0] += 1
+            bucket[1] += queries
+            for column, mode in enumerate(modes, start=2):
+                bucket[column] += scores[mode][index][3]
+    totals["All"] = list(map(sum, zip(*totals.values(), strict=True)))
+    lines = [
+        "| Eligible files | Commits | Queries | 1.4 hits | 1.6 hits | Expanded hits | Repowise hits | 1.6 minus Repowise |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for label, counts in totals.items():
+        delta = counts[3] - counts[5]
+        lines.append(f"| {label} | " + " | ".join(map(str, counts)) + f" | {delta:+d} |")
+    return "\n".join(lines)
+
+
 def datasets():
     old = earlier()
     replay = read("replay-c16.jsonl")
@@ -65,12 +90,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample", choices=["C","D","E","DE"])
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--by-size", action="store_true", help="Print top-three hit counts by change size (default DE)")
     args = parser.parse_args()
+    if args.by_size and args.json:
+        parser.error("--by-size prints a Markdown table, use --json with --sample alone")
     groups = datasets()
-    if args.sample:
+    if args.by_size:
+        print(size_table(groups[args.sample or "DE"]))
+    elif args.sample:
         result = paired.analyze(groups[args.sample])
         if args.sample != "C":
             result["regular_diagnostics"] = misses(groups[args.sample])
         print(json.dumps(result, indent=2) if args.json else paired.markdown(result))
     else:
+        report = (HERE / "RELEASE_16.md").read_text(encoding="utf-8")
+        require(size_table(groups["DE"]) in report, "Change-size report differs from the frozen scores")
         print("Verified earlier baseline, paired reference, 12 replayed and 24 new Git histories.")
