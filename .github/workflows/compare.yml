@@ -1,0 +1,32 @@
+name: Check DevCore 1.2 against pinned public histories
+on:
+  push:
+    branches: [bench/field-v12]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install --only-binary=:all: tree-sitter-language-pack==0.13.0 tree-sitter==0.27.0
+      - run: DEVCORE_TEST_PYTHON="$(which python)" node --test tests/syntax.test.mjs
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
+      - run: python bench/compare/field.py --both
