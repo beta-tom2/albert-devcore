@@ -31,6 +31,36 @@ Positive `DA:` counts count once per test and line. Empty, excluded or
 unrecognized names are ignored. Line coverage cannot establish that the
 test asserted the changed behavior.
 
+## Keep the original recording with the run
+
+After generating fresh, locally trusted coverage for a committed checkout,
+capture the inputs immediately. Keep the token separately with the test run,
+outside the scanned code. A previous token lets you detect a different Git
+revision or changed report bytes even if a copy preserved file timestamps.
+
+```sh
+token=$(node devcore.mjs impact --project ../shop --focus src/price.mjs --lines 2 --report tests/cart.test.mjs=coverage/cart.info --capture) || exit 1
+node devcore.mjs impact --project ../shop --focus src/price.mjs --lines 2,5-9 --report tests/cart.test.mjs=coverage/cart.info --recording "$token" --json
+```
+
+- Capture prints one SHA-256 fingerprint. With `--json` it returns just
+  `revision` and `fingerprint`. No test runner is started and no file is written.
+- The fingerprint covers HEAD, focus, admitted source and test paths and
+  contents, and each report's path, format, exact bytes and test assignment.
+  The order of report options and the requested line selection may differ.
+  The checked inventory must be complete, unambiguous and clean. Changes
+  elsewhere in the inventory may invalidate a recording.
+- Use the original token when verifying. `snapshot-matched` means these
+  inputs match the ones presented at capture. Anyone able to change the
+  inputs and recapture can compute a new token. This check cannot prove
+  who produced coverage, whether it was already stale then, or execution
+  of excluded files. Keep tokens local and use trusted test-run provenance.
+- Existing timestamps, path restrictions and validation still apply.
+  Invalid or mismatched recordings, missing named evidence and ignored
+  test records for the selected source fail with no suggestion list. Run
+  the full relevant suite on missing or incomplete evidence. Never reduce
+  a suite solely on the basis of a token.
+
 ## Python example
 
 Collect per-test contexts, for example with pytest-cov's `--cov-context=test`.

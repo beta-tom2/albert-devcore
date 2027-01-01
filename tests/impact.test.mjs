@@ -41,6 +41,10 @@ test('two real Node LCOV runs distinguish execution from an import and select th
   assert.deepEqual(r.tests,[{path:'a.test.mjs',lines:[2]}]);
   assert.deepEqual(r.unattributed,[]);
   assert.equal(r.revision,'declared-head');
+  const capture=data('--last-commit','--capture',...args);
+  const replay=data('--lines','2','--recording',capture.fingerprint,...args);
+  assert.equal(replay.revision,'snapshot-matched');
+  assert.deepEqual(replay.tests,r.tests);
   const both=data('--lines','2,5',...args);
   assert.deepEqual(both.tests,[{path:'a.test.mjs',lines:[2]},{path:'b.test.mjs',lines:[5]}]);
 });
@@ -120,4 +124,108 @@ test('LCOV accepts the user-selected root alias but rejects unrelated absolute p
     '--lines','2','--lcov','coverage/link.info','--json'],{encoding:'utf8'}));
   assert.equal(r.matchedRecords,1);
   assert.deepEqual(r.tests,[{path:'a.test.mjs',lines:[2]}]);
+});
+
+const sampleReport = (line=2,count=1) => 'SF:math.mjs\nDA:'+line+','+count+'\nend_of_record\n';
+const singleReport = ['--report','a.test.mjs=coverage/a.info'];
+function refused(result) {
+  assert.equal(result.status,1,result.stderr);
+  assert.equal(result.stdout,'');
+}
+
+test('capture returns only a fingerprint and leaves legacy impact output unchanged',t=>{
+  const {cwd,write,data}=fixture(t);
+  write('coverage/a.info',sampleReport());
+  const captured=data('--capture','--lines','2',...singleReport);
+  assert.match(captured.fingerprint,/^[a-f0-9]{64}$/);
+  assert.deepEqual(captured,{revision:'captured',fingerprint:captured.fingerprint});
+  const plain=execFileSync(process.execPath,[cli,'impact','--project',cwd,'--focus','math.mjs',
+    '--capture','--lines','2',...singleReport],{cwd,encoding:'utf8'});
+  assert.equal(plain.trim(),captured.fingerprint);
+  const old=data('--lines','2',...singleReport);
+  assert.equal(old.revision,'unverified');
+  const current=data('--recording',captured.fingerprint,'--lines','2',...singleReport);
+  assert.equal(current.revision,'snapshot-matched');
+  assert.deepEqual(current.tests,old.tests);
+});
+
+test('recording binds exact report bytes even if size, timestamps and selected hits agree',t=>{
+  const {cwd,write,run,data}=fixture(t);
+  const path='coverage/a.info', stamp=new Date(Date.now()+5000);
+  function replace(count) {
+    write(path,sampleReport(2,count));
+    utimesSync(join(cwd,path),stamp,stamp);
+  }
+  replace(1);
+  const {fingerprint}=data('--capture','--lines','2',...singleReport);
+  replace(2);
+  assert.deepEqual(data('--lines','2',...singleReport).tests,[{path:'a.test.mjs',lines:[2]}]);
+  refused(run('--lines','2','--recording',fingerprint,...singleReport));
+});
+
+test('report order and queried lines can vary, but assignments, paths and report modes cannot',t=>{
+  const {write,data,run}=fixture(t);
+  write('coverage/a.info',sampleReport());
+  write('coverage/b.info',sampleReport(5));
+  write('coverage/c.info',sampleReport());
+  const second=['--report','b.test.mjs=coverage/b.info'];
+  const {fingerprint}=data('--capture','--lines','2',...singleReport,...second);
+  const reversed=['--recording',fingerprint,...second,...singleReport];
+  assert.deepEqual(data('--lines','2',...reversed).tests,[{path:'a.test.mjs',lines:[2]}]);
+  assert.deepEqual(data('--lines','5',...reversed).tests,[{path:'b.test.mjs',lines:[5]}]);
+  const check=(...args)=>refused(run('--recording',fingerprint,'--lines','5',...args));
+  check('--report','b.test.mjs=coverage/a.info','--report','a.test.mjs=coverage/b.info');
+  check('--report','a.test.mjs=coverage/c.info',...second);
+  check('--lcov','coverage/a.info',...second);
+  check(...second);
+});
+
+test('recording rejects an empty commit and a changed tracked test even outside the queried lines',t=>{
+  const {write,git,run,data,cwd}=fixture(t);
+  const path='coverage/a.info';
+  write(path,'TN:a.test.mjs\n'+sampleReport());
+  const time=new Date(Date.now()+5000);
+  utimesSync(join(cwd,path),time,time);
+  const report=['--lcov',path];
+  const {fingerprint}=data('--capture','--lines','2',...report);
+  git('commit','--allow-empty','-qm','New revision, identical files');
+  refused(run('--recording',fingerprint,'--lines','2',...report));
+  const next=data('--capture','--lines','2',...report);
+  assert.notEqual(next.fingerprint,fingerprint);
+  write('a.test.mjs','// different test\n');
+  refused(run('--recording',next.fingerprint,'--lines','5',...report));
+  refused(run('--capture','--lines','2',...report));
+});
+
+test('coverage.py recording preserves private context labels and checks all report rows',t=>{
+  const {write,data,run}=fixture(t);
+  const path='coverage/pytest.json', args=['--contexts',path];
+  const contexts={'2':['a.test.mjs::test_math[private-value]|run'],'5':['b.test.mjs::test_alt|run']};
+  function save() {
+    write(path,JSON.stringify({meta:{show_contexts:true},files:{'math.mjs':{executed_lines:[2,5],contexts}}}));
+  }
+  save();
+  const snapshot=data('--capture','--lines','2',...args);
+  const query=['--recording',snapshot.fingerprint,'--lines','2',...args];
+  const selected=data(...query);
+  assert.deepEqual(selected.tests,[{path:'a.test.mjs',lines:[2]}]);
+  assert.doesNotMatch(JSON.stringify([snapshot,selected]),/private-value|test_math|test_alt/);
+  contexts['5']=['b.test.mjs::test_new|run'];
+  save();
+  const stale=run(...query);
+  refused(stale);
+  assert.doesNotMatch(stale.stderr,/private-value|test_new/);
+});
+
+test('recording fails closed for invalid tokens, conflicting options and inventory changes',t=>{
+  const {write,data,run}=fixture(t);
+  write('coverage/a.info',sampleReport());
+  const {fingerprint}=data('--capture','--lines','2',...singleReport);
+  const verify=(token,...args)=>refused(run('--lines','2',...singleReport,'--recording',token,...args));
+  verify('a'.repeat(63));
+  verify('z'.repeat(64));
+  verify(fingerprint,'--capture');
+  verify(fingerprint,'--exclude','b.test.mjs');
+  write('math.mjs','// changed focus\n');
+  refused(run('--capture','--lines','2',...singleReport));
 });

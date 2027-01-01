@@ -11,7 +11,7 @@ const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--target-root <0-4>] [--json]
   node devcore.mjs messages --project <git-root> --focus <publisher-file> [--peer <git-root>] [--json]
   node devcore.mjs impact --project <git-root> --focus <file> (--lines 2,5-9 | --last-commit | --base <sha>)
-       (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json) [--revision <full-HEAD>] [--json]
+       (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json) [--revision <full-HEAD>] [--capture | --recording <fingerprint>] [--json]
   node devcore.mjs mcp --project <git-root> [--exclude <path>]
   --focus <file>    Inspect one eligible file and its neighbors, even in a clean checkout.
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
@@ -67,7 +67,7 @@ async function main([command, ...args]) {
     const many=()=>({type:'string',multiple:true,default:[]});
     const options={project:{type:'string'},focus:{type:'string'},exclude:many(),json:{type:'boolean'}};
     if (command==='impact') Object.assign(options,{lines:{type:'string'},'last-commit':{type:'boolean'},
-      revision:{type:'string'},base:{type:'string'},contexts:many(),report:many(),lcov:many()});
+      capture:{type:'boolean'},recording:{type:'string'},revision:{type:'string'},base:{type:'string'},contexts:many(),report:many(),lcov:many()});
     else options.peer=many();
     if (command==='services') options['target-root']={type:'string'};
     const {values:v}=parseArgs({args,options});
@@ -110,6 +110,7 @@ async function main([command, ...args]) {
     }
     const {impact}=await import('./lib/impact.mjs');
     const r=impact(v);
+    if (v.capture && !v.json) return console.log(r.fingerprint);
     if (v.json) return console.log(JSON.stringify(r,null,2));
     console.log('Recorded execution | '+r.focus+' | revision '+r.revision+(r.truncated?' (partial scan)':''));
     for (const test of r.tests) console.log('  '+test.path+' at lines '+test.lines.join(', '));
