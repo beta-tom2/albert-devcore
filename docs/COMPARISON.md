@@ -23,6 +23,10 @@ earlier 511 changes and adds two disjoint samples. The separate
 [case-to-line check](../bench/compare/IMPACT_16.md) uses native coverage
 and an uninstrumented full run on four controlled projects.
 
+[The 1.7 report](../bench/compare/RELEASE_17.md) measures first and top-three
+hits and answer coverage on 24 further projects. It includes a breakdown
+for rare files, separate query and commit averages and both fresh groups.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

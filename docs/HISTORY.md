@@ -9,11 +9,13 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 ```
 
 Read `suggestions` first. The standalone command returns up to three paths.
-Version 1.6 combines recent activity with long-running co-edits. A
+Version 1.7 combines recent activity with long-running co-edits. A
 commit's contribution falls with the number of paths it touches. This
 penalty grows more slowly than in 1.4, so repeated changes across several
 layers retain more weight. A shared folder, package or matching test
-name can raise a candidate. The score is a ranking signal, not a probability.
+name can raise a candidate. Matching distinctive filenames get a 1.65×
+factor and a pair seen in a two-path change gets 1.17×. These factors
+can change the order even when there are three direct candidates. The score is a ranking signal, not a probability.
 
 Suppose you just edited `src/fare.ts`. It changed once with `ui/panel.ts`.
 Two *other* commits changed the panel with files in `src/`. A
@@ -30,21 +32,40 @@ A labeled structural suggestion can rank above a repeated pair.
 | --- | --- |
 | `recurring` | Two or more joint edits within the ordinary 96-path cap. |
 | `local-pair` | One joint edit of at most eight paths in a shared non-root directory. Check for coincidence. |
-| `context-pair` | One joint edit of up to 24 paths and at least two other edits with peers of the focus. |
+| `context-pair` | One shared change up to 24 paths plus two other edits with folder peers, or one shared change up to 96 paths in the same non-root folder with independent support. |
+| `batch-peer` | A small subgroup shared at least twice in changes touching 201–4,096 paths. |
+| `batch-local` | A shared change of 9–4,096 paths contained at most four other admitted neighbors in this non-root folder. One such event is weak evidence. |
+| `layout-peer` | In a shared change of 9–4,096 paths, the same trailing folder and filename occurred across parallel paths. Distinctive filenames can also match across different folders. |
+| `folder-prior` | No direct focus edit in the first 200-path tier. A nearby file changed at least three times with others from this folder. |
+| `active-sibling` | A last resort in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
 | `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |
 | `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
 | `test-name` | A source and a possible test share a stem, such as `cart.ts` and `cart.spec.ts`. This can appear with zero commits. Generic stems and ambiguous candidates are skipped. The package check uses common folder conventions. |
 | `single-pair` | Available only with `--sparse` and without recurring pairs. See the limits below. |
 | `shared-neighbor` | A recurring partner in `via` also changed with the suggested file in independent commits without the focus. For changes touching 2–8 files, the sum of 1 / (files touched − 1) must reach 1.5. |
 
-For these two folder signals, `support` counts independent changes without
+For folder-history and folder-prior, `support` counts independent changes without
 the focus. Each contributes at most one vote, regardless of how many
 siblings changed. Only changes touching at most 24 paths qualify. The
-root folder can supply evidence as well. A file without an observed
-edit gets no folder-based fallback. All counts use admitted paths.
+root folder can supply evidence as well. The prior requires a non-root
+folder and sufficient recent activity. Candidate names always come from
+the admitted inventory. Change-size limits use all touched paths.
 
-A forecast count includes direct changes up to 200 paths. Changes above 200
-contribute nothing. `skippedBroad`, `diagnostics` and `matches` continue to
+### How to read large changes
+
+A 300-file update might include three paths ending in `src/index.ts` in
+three separate packages. This can produce a `layout-peer` suggestion with
+`support: 1` and `count: 0`. It fills a spare slot only. The algorithm
+inspects peers for the selected file without building every possible pair.
+For repeated batches it considers up to eight immediate neighbors or
+32 matching filenames. The parallel-layout rule needs at least two
+other matches, with a cap of 128 for the trailing folder and filename
+or 32 for a distinctive basename. Larger groups cannot qualify on that
+criterion. Check `diagnostics.batchEdits` for batches containing the
+focus. None of these fallback hints enters a reading plan or the editor.
+
+A forecast count includes direct changes up to 200 paths. Larger changes up to 4,096
+can only supply subgroup support. Changes above 4,096 supply no hints. `skippedBroad`, `diagnostics` and `matches` continue to
 describe the ordinary history list. Its counts may be lower. A pair with
 only one broad edit cannot earn a broad-pair hint. For example, two
 edits to cart and checkout together, then two edits to checkout and receipts,

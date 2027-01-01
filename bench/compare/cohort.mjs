@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { trackedNames } from '../../lib/scan.mjs';
 import { cacheGit, historyHints } from '../../lib/history.mjs';
 
+const startScan=performance.now();
 const regular = trackedNames(process.cwd());
+const scanMs=performance.now()-startScan;
 const expanded = trackedNames(process.cwd(), [], true);
 if (regular.truncated || expanded.truncated) throw Error('Partial inventory');
 const git = cacheGit(regular.git);
@@ -16,9 +18,22 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
-  if (process.argv.includes('--review16')) {
+  if (process.argv.includes('--review17')) {
+    const start=performance.now();
     const normal=run(regular.records,{forecast:true});
+    const elapsed=performance.now()-start;
     const options={forecast:true,followEdits:true};
+    const {state,seedCommits}=normal.diagnostics;
+    return {state,seedCommits,elapsed,scores:{
+      regular:paths(normal.suggestions),
+      baseline:paths(run(regular.records,{forecast:'v16'}).suggestions),
+      moves:paths(run(regular.records,options).suggestions),
+      expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
+    }};
+  }
+  if (process.argv.includes('--review16')) {
+    const normal=run(regular.records,{forecast:'v16'});
+    const options={forecast:'v16',followEdits:true};
     return {state:normal.diagnostics.state,scores:{
       regular:paths(normal.suggestions),
       baseline:paths(run(regular.records,{forecast:'v14'}).suggestions),
@@ -70,4 +85,9 @@ function rank(path) {
 }
 
 const queries = JSON.parse(readFileSync(0, 'utf8'));
-console.log(JSON.stringify(queries.map(rank)));
+const rows = queries.map(rank);
+if (process.argv.includes('--review17')) {
+  rows[0].scanMs=scanMs;
+  rows[0].peakKiB=process.resourceUsage().maxRSS;
+}
+console.log(JSON.stringify(rows));

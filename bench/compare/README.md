@@ -1,6 +1,6 @@
 # Comparing file discovery on the same small Git project
 
-[1.6 Git results](RELEASE_16.md) · [1.6 per-case evidence](IMPACT_16.md) · [DevCore 1.5 call-site results](RELEASE_15.md) · [DevCore 1.4 results and reproduction](RELEASE_14.md) · [DevCore 1.3 paired evaluation](COHORT.md) · [DevCore 1.2 field measurements](FIELD.md) · The tables below preserve the original 1.1 experiments. To replay those versions exactly, check out tag v1.1.0.
+[1.7 Git results](RELEASE_17.md) · [Frozen protocol](PROTOCOL_17.md) · [1.6 Git results](RELEASE_16.md) · [1.6 per-case evidence](IMPACT_16.md) · [DevCore 1.5 call-site results](RELEASE_15.md) · [DevCore 1.4 results and reproduction](RELEASE_14.md) · [DevCore 1.3 paired evaluation](COHORT.md) · [DevCore 1.2 field measurements](FIELD.md) · The tables below preserve the original 1.1 experiments. To replay those versions exactly, check out tag v1.1.0.
 
 Can a reviewer find the consumer of a changed file, follow a chain and
 discover a file that often changes with it? This optional experiment checks

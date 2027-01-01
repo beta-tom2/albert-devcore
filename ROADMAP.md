@@ -1,8 +1,14 @@
 # Albert DevCore roadmap
 
-## 1.6 and the next milestone
+## 1.7 · Git history and review evidence
 
-[Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_16.md)
+[Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_17.md)
+
+Version 1.7 handles small subgroups in large changes and adds tentative
+leads for sparse files. On 6,457 new queries the default led on all four
+pooled estimates. The top-three rate by commit was 62.13% vs 61.57%.
+Group F favored the reference and G favored DevCore. The lower bound
+on the pooled commit rate fell below the parity threshold.
 
 Version 1.6 connects changed lines to [individual test cases](docs/IMPACT.md)
 and [follows PowerShell imports](docs/POWERSHELL.md). On 1631 changes in
@@ -26,7 +32,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.4 · Services | Shipped. Imported handlers, nested routers, service identity and data access calls | [Synthetic targets met](bench/compare/SERVICE_MATRIX.md). 100 hits, 50 rejected decoys, 60 traces. Check independent projects next |
 | 1.5 · Symbols | Shipped. Scoped resolution for JS, TS, Python, Java, C#, Go, Rust and Kotlin | Controlled thresholds met. Check independent projects and harder dispatch cases |
 | 1.6 · Tests | Shipped. Revision fingerprints, per-case IDs and multi-file changes | [100 controlled patches](bench/compare/IMPACT_16.md) across four stacks. 136/136 links, zero false attributions. Compare independent projects and competing selectors next |
-| 1.7 · Recheck | Freeze projects, versions and targets before both measurements | Repeat on new projects and publish mistakes, latency, memory, setup costs and three-OS verification |
+| 1.7 · Recheck | Shipped. Two fresh Git groups, a replay and an integrated check of services, calls and coverage | Group G cleared the default parity thresholds. Group F and the pool did not. The other three areas still need independent paired field measurements |
+| Next | Investigate misses on small changes and filtered paths while preserving exclusions | Freeze a new evaluation before scoring. Include more mass changes and add paired external projects for the remaining tasks |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects
