@@ -52,6 +52,23 @@ two independent rounds without regressions. Neither claim is warranted
 here. The [paired bootstrap](paired.py) samples projects, then changes
 within each project, 10,000 times with seed 130.
 
+### How weighting affects the result
+
+On D and E the default beat the reference on 16 of 24 projects by mean
+top-three hit rate per commit. If each query has equal weight instead,
+large changes contribute more observations and the order reverses.
+These are the same 12,577 queries, including unanswered ones.
+
+| Mode | Hits in the top three | Rate by query |
+| --- | ---: | ---: |
+| 1.4 default | 6,518 | 51.82% |
+| 1.6 default | 6,880 | 54.70% |
+| 1.6 expanded | 7,292 | 57.98% |
+| Repowise 0.66.0 | 7,229 | 57.48% |
+
+The expanded mode opts into extra inputs. The default remains the primary
+comparison. To check the counts, run `python3 -B bench/compare/review16.py --sample DE --json` and divide each mode's `hit_at_3` by `queries`.
+
 ### Where predictions break down
 
 - On lodash, 113 of 205 focus paths counted per query were ineligible
@@ -73,10 +90,12 @@ within each project, 10,000 times with seed 130.
 | Focus excluded or all possible targets excluded | 1394 |
 | No suggestion and no usable focus edit | 1162 |
 | Other empty results | 624 |
-| Recurring match outside the shortlist | 85 |
-| Suggestions missed with no listed recurring match | 2432 |
+| 1.6 returned suggestions and missed, 1.4 found a partner | 85 |
+| 1.6 returned suggestions and missed, 1.4 also missed | 2432 |
 
-These counts sum to 12577 and are weighted by query. In lodash just
+The last two rows compare the 1.6 and 1.4 shortlists. The stored legacy
+key `recurring-outside-top3` checks the 1.4 baseline in this run, which
+can include name-based hints. These counts sum to 12577 by query. In lodash just
 67 queries had both an admitted focus and an admitted target. The
 default found a partner for 64 of them. The 138 policy misses are still
 included above. Improving the ranker alone cannot recover those files.
