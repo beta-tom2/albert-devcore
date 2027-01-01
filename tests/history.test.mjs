@@ -608,3 +608,47 @@ test('1.10 CLI sweep fallback keeps ignored and excluded siblings out of every r
   assert.doesNotMatch(JSON.stringify(data)+cli(),/secret\.js|hidden-by-user|ignored\.ts/);
   assert.deepEqual(JSON.parse(cli('--exclude',peer,'--json')).suggestions,[]);
 });
+
+test('1.11 default history explains one-off activity without widening path access',t=>{
+  const f=fixture(t);
+  for (const dir of ['lib','ui','dist']) mkdirSync(join(f.root,dir));
+  const focus='lib/tax.ts', peer='ui/report.ts';
+  const hidden=['dist/client.js','ui/auth.js','ui/config.ts','ui/private.ts','ui/ignored.ts','ui/skip.ts'];
+  f.commit(1,focus,peer,...hidden);
+  f.commit(2,focus,peer,...hidden);
+  f.commit(3,peer,...hidden);
+  f.commit(4,peer,...hidden);
+  writeFileSync(join(f.root,'.gitignore'),'ui/ignored.ts\n');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--exclude','ui/skip.ts',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json','--explain'));
+  assert.deepEqual(data.suggestions,[{kind:'active-pair',path:peer,count:1,support:2}]);
+  assert.deepEqual(data.matches,[]);
+  assert.deepEqual(data.leads,[]);
+  assert.match(cli(),/one joint edit.*2 separate edits/);
+  const output=cli('--explain')+JSON.stringify(data);
+  for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) assert.ok(!output.includes(name));
+  assert.deepEqual(JSON.parse(cli('--json','--exclude','ui')).suggestions,[]);
+  assert.deepEqual(JSON.parse(cli('--json','--classic')).suggestions,[]);
+});
+
+test('1.11 two-file links use admitted names and never expose hidden source paths',t=>{
+  const f=fixture(t);
+  for (const dir of ['lib','ui','dist']) mkdirSync(join(f.root,dir));
+  const focus='lib/fare.ts', anchor='lib/rates.ts', peer='ui/list.ts';
+  const hidden=['dist/client.js','ui/auth.js','ui/config.ts','ui/private.ts','ui/ignored.ts','ui/skip.ts'];
+  f.commit(1,focus,anchor,peer,...hidden);
+  f.commit(2,focus,anchor);
+  f.commit(3,focus,anchor);
+  for (const [i,path] of [peer,...hidden].entries()) f.commit(i+4,anchor,path);
+  writeFileSync(join(f.root,'.gitignore'),'ui/ignored.ts\n');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--exclude','ui/skip.ts','--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.deepEqual(data.suggestions[1],{kind:'pair-link',path:peer,via:anchor,count:0,support:1});
+  assert.equal(data.suggestions.length,2);
+  assert.match(cli(),/indirect via lib\/rates.ts, 1 two-file/);
+  const output=cli()+JSON.stringify(data);
+  for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) assert.ok(!output.includes(name));
+  assert.deepEqual(JSON.parse(cli('--json','--exclude',anchor)).suggestions,[]);
+});

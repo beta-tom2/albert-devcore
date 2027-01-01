@@ -1,5 +1,21 @@
 # Albert DevCore roadmap
 
+## 1.11 · Small edits and default Git suggestions
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Both comparisons](bench/compare/RELEASE_111.md) · [History](docs/HISTORY.md)
+
+The first candidate gained 164 first hits on R/S and missed Repowise
+by 0.35 points on top-three accuracy per commit. The final candidate
+keeps earlier suggestions in order and can fill a vacancy through an
+exact two-file change with a recurring partner. Filters are unchanged.
+
+On 24 separate T/U projects, 1.11 gained 55 first hits over 1.10.
+Both versions led Repowise on the four pooled estimates. The final
+candidate led on three estimates in T and four in U. Only U passed
+the predefined parity thresholds. For 2–5 files, we gained two first
+hits and four top-three hits. All four of these extra top-three hits
+came from changes with three to five files.
+
 ## 1.10 · Mass changes and output files
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Study and intervals](bench/compare/RELEASE_110.md) · [History options](docs/HISTORY.md)
@@ -77,7 +93,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.8 · Git suggestions | Shipped. Bounded activity adjustment, small package clusters and a separate mass stress test | J and the pool met the parity thresholds. K missed by 0.07 points on the first suggestion |
 | 1.9 · First suggestions and graph | Shipped. Module names, bounded Git retries and component imports | N led on four estimates, O was incomplete. Parity unproven |
 | 1.10 · Git | Shipped. Prioritize shared mass changes and offer a history-only switch for tracked outputs | P passed parity. Q missed it. The default retained the 1.9 top three on all measured queries |
-| Next | Recover first hits on small changes. Address missing targets without widening default access | Retest each group on new histories, report sensitivity to individual projects and check services, call targets and test attribution separately |
+| 1.11 · Default Git history | Shipped. Retain all earlier choices, link exact pairs and show supporting evidence | T/U led on all four pooled estimates. T missed parity. No additional first hits on exact two-file changes |
+| Next | Improve first hits on two-file changes and measure the reliability of previously unanswered queries | Keep exclusions fixed, report both cohorts and compare service graphs, call targets and test attribution separately |
 
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
