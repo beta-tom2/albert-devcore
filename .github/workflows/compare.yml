@@ -1,0 +1,30 @@
+name: Compare first suggestion evidence on archived windows
+on:
+  push:
+    branches: [bench/development111]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["0","1","2","3","4","5","6","7","8","9","10","11"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure isolated project windows
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -B dev111.py "$BATCH"
