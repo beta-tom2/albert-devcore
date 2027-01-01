@@ -1,0 +1,54 @@
+{
+  "devcore": {
+    "comment_ignored": true,
+    "direct_cases": {
+      "C": true,
+      "C#": true,
+      "C++": true,
+      "CSS": true,
+      "Dart": true,
+      "Go": true,
+      "Java": true,
+      "JavaScript": true,
+      "Kotlin": true,
+      "PHP": true,
+      "Python": true,
+      "Ruby": true,
+      "Rust": true,
+      "Scala": true,
+      "TypeScript": true
+    },
+    "direct_hits": 15,
+    "fixture": "9b5b6dd4f6c2af2d2731f1303ae3be3bc069f871",
+    "js_three_hops": true,
+    "shared_commit_count": 4,
+    "single_commit_ignored": true,
+    "version": "1.1.0"
+  },
+  "repowise": {
+    "comment_ignored": true,
+    "direct_cases": {
+      "C": true,
+      "C#": false,
+      "C++": true,
+      "CSS": false,
+      "Dart": true,
+      "Go": true,
+      "Java": true,
+      "JavaScript": true,
+      "Kotlin": true,
+      "PHP": true,
+      "Python": true,
+      "Ruby": true,
+      "Rust": true,
+      "Scala": true,
+      "TypeScript": true
+    },
+    "direct_hits": 13,
+    "fixture": "9b5b6dd4f6c2af2d2731f1303ae3be3bc069f871",
+    "js_three_hops": true,
+    "shared_commit_count": 4,
+    "single_commit_ignored": true,
+    "version": "0.66.0"
+  }
+}

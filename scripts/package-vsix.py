@@ -48,7 +48,7 @@ def content_types():
     types = ET.Element("Types", xmlns="http://schemas.openxmlformats.org/package/2006/content-types")
     for suffix, mime in {
         "json": "application/json", "vsixmanifest": "text/xml", "md": "text/markdown",
-        "txt": "text/plain", "cjs": "application/javascript", "mjs": "application/javascript"
+        "txt": "text/plain", "py": "text/plain", "cjs": "application/javascript", "mjs": "application/javascript"
     }.items():
         ET.SubElement(types, "Default", Extension=suffix, ContentType=mime)
     return ET.tostring(types, encoding="utf-8", xml_declaration=True)
@@ -62,6 +62,7 @@ def build(output):
     ]}
     files["devcore.mjs"] = ROOT / "devcore.mjs"
     files["LICENSE.txt"] = ROOT / "LICENSE"
+    files["lib/syntax.py"] = ROOT / "lib/syntax.py"
     for module in (ROOT / "lib").glob("*.mjs"):
         if not module.name.startswith("."):
             files["lib/" + module.name] = module

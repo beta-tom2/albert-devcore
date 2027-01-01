@@ -1,0 +1,454 @@
+{
+  "ai/nanoid": {
+    "candidates": 16,
+    "devcore": {
+      "answered": 10,
+      "hit_at_1": 8,
+      "hit_at_3": 8,
+      "predictions": {
+        "index.browser.js": [
+          "index.js",
+          "test/index.test.js",
+          "non-secure/index.js"
+        ],
+        "index.js": [
+          "test/index.test.js",
+          "index.browser.js",
+          "index.d.ts"
+        ],
+        "nanoid.js": [],
+        "oxlint.config.ts": [],
+        "test/index.test.js": [
+          "index.js",
+          "test/non-secure.test.js",
+          "index.browser.js"
+        ],
+        "test/prebuild.js": [],
+        "url-alphabet/index.js": []
+      },
+      "queries": 14,
+      "recovered_at_3": 14,
+      "targets": 28
+    },
+    "distinct_queries": 7,
+    "events": {
+      "05057d860107d47c09f356da8347179e2ce9c23c": [
+        "index.browser.js",
+        "nanoid.js",
+        "oxlint.config.ts",
+        "url-alphabet/index.js"
+      ],
+      "0b2cec58ffd5ddc45978bf75a3bab46f53c76128": [
+        "index.browser.js",
+        "index.js",
+        "test/index.test.js"
+      ],
+      "57a250cd7ed9c7df4748443a800df9e903d6c6f9": [
+        "index.browser.js",
+        "test/prebuild.js"
+      ],
+      "87f282154ddd6845d6f674e87fb5ea8e1d5c702e": [
+        "index.js",
+        "test/index.test.js"
+      ],
+      "ccb0e6ee5582eeb241ed3ea361eb98d5c5c7aea4": [
+        "index.browser.js",
+        "index.js",
+        "test/index.test.js"
+      ]
+    },
+    "qualifying_commits": 5,
+    "repowise": {
+      "answered": 12,
+      "hit_at_1": 9,
+      "hit_at_3": 10,
+      "predictions": {
+        "index.browser.js": [
+          "index.js",
+          "non-secure/index.js",
+          "test/index.test.js"
+        ],
+        "index.js": [
+          "test/index.test.js",
+          "index.browser.js",
+          "non-secure/index.js"
+        ],
+        "nanoid.js": [
+          "index.browser.js"
+        ],
+        "oxlint.config.ts": [],
+        "test/index.test.js": [
+          "index.js",
+          "test/non-secure.test.js",
+          "index.browser.js"
+        ],
+        "test/prebuild.js": [],
+        "url-alphabet/index.js": [
+          "non-secure/index.js",
+          "index.browser.js",
+          "index.js"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 16,
+      "targets": 28
+    },
+    "tip": "194748e3074ecf4252bde95afabf28141b83aade",
+    "training": "abe87963a7344fdaf6b90443e243904449707cfe",
+    "window": 50
+  },
+  "ai/size-limit": {
+    "candidates": 152,
+    "devcore": {
+      "answered": 34,
+      "hit_at_1": 4,
+      "hit_at_3": 17,
+      "predictions": {
+        "packages/esbuild-why/test/index.test.js": [
+          "packages/webpack-why/test/index.test.js",
+          "packages/webpack-css/test/index.test.js",
+          "packages/file/test/index.test.js"
+        ],
+        "packages/esbuild/index.js": [
+          "packages/time/test/cache.test.js",
+          "packages/webpack/index.js",
+          "packages/size-limit/index.js"
+        ],
+        "packages/esbuild/test/index.test.js": [
+          "packages/size-limit/test/max-listeners-test.js",
+          "packages/time/cache.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/file/index.js": [
+          "packages/file/test/index.test.js"
+        ],
+        "packages/file/test/index.test.js": [
+          "packages/webpack-why/test/index.test.js",
+          "packages/webpack-css/test/index.test.js",
+          "packages/esbuild-why/test/index.test.js"
+        ],
+        "packages/size-limit/calc.js": [
+          "packages/size-limit/index.d.ts"
+        ],
+        "packages/size-limit/create-help.js": [],
+        "packages/size-limit/create-reporter.js": [
+          "packages/time/test/index.test.js",
+          "packages/size-limit/test/create-reporter.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/get-config.js": [],
+        "packages/size-limit/index.d.ts": [
+          "packages/size-limit/calc.js"
+        ],
+        "packages/size-limit/load-plugins.js": [],
+        "packages/size-limit/parse-args.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/size-limit-error.js"
+        ],
+        "packages/size-limit/process-import.js": [
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/size-limit/size-limit-error.js": [
+          "packages/size-limit/test/size-limit-error.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/esbuild/index.js"
+        ],
+        "packages/size-limit/test/bin.test.js": [],
+        "packages/size-limit/test/create-reporter.test.js": [
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/test/get-config.test.js": [],
+        "packages/size-limit/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/test/load-plugins.test.js": [],
+        "packages/size-limit/test/run.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/index.test.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/time/test/get-running-time.test.js": [],
+        "packages/webpack-why/test/fixtures/big.js": [],
+        "packages/webpack-why/test/index.test.js": [
+          "packages/webpack-css/test/index.test.js",
+          "packages/esbuild-why/test/index.test.js",
+          "packages/file/test/index.test.js"
+        ],
+        "packages/webpack/index.js": [
+          "packages/time/test/cache.test.js",
+          "packages/size-limit/index.js",
+          "packages/esbuild/index.js"
+        ],
+        "packages/webpack/test/fixtures/cjs/big.js": [],
+        "packages/webpack/test/index.test.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/max-listeners-test.js",
+          "packages/time/cache.js"
+        ],
+        "vitest.config.js": []
+      },
+      "queries": 64,
+      "recovered_at_3": 18,
+      "targets": 150
+    },
+    "distinct_queries": 27,
+    "events": {
+      "0a8011b91776773f4cfab2d75b27c834bce8c85e": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/test/create-reporter.test.js"
+      ],
+      "0c075138bb063c2f44e544ff4b2bda244e29ebd6": [
+        "packages/size-limit/create-help.js",
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/get-config.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "15adb26f4311b99403e706a7bf5d1c71115f63c1": [
+        "packages/webpack-why/test/fixtures/big.js",
+        "packages/webpack/test/fixtures/cjs/big.js",
+        "packages/webpack/test/index.test.js"
+      ],
+      "2b763e33a163ab6e0b1af36db879fad5360a78ef": [
+        "packages/esbuild-why/test/index.test.js",
+        "packages/size-limit/test/get-config.test.js",
+        "packages/size-limit/test/run.test.js",
+        "packages/time/test/get-running-time.test.js",
+        "packages/webpack-why/test/index.test.js",
+        "vitest.config.js"
+      ],
+      "2ba96cf3d19272324bde3eda3a03ca1ccf2bc472": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/index.d.ts",
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/index.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "4207575c999bfd9f82e0d8449e3ecf4492cb3f63": [
+        "packages/file/index.js",
+        "packages/file/test/index.test.js"
+      ],
+      "464d07d74dbda14d4be94a8d3caf2a798e2d3981": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/get-config.js"
+      ],
+      "4c05c857f781e98eb97a445fc4ea8598c0680f9e": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "56099b8edf02b649d5cd1bc69a1d8cab3903c0ab": [
+        "packages/size-limit/create-help.js",
+        "packages/size-limit/create-reporter.js"
+      ],
+      "67eca850f776bd8a528a4f660e448e42662536e1": [
+        "packages/size-limit/load-plugins.js",
+        "packages/size-limit/test/load-plugins.test.js"
+      ],
+      "77ea1c0aec9224017a02e37bb19b019846f0c7bf": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "7830ec90a03cc8fd63cf4d486cd7a201e935ffd2": [
+        "packages/size-limit/calc.js",
+        "packages/size-limit/test/index.test.js"
+      ],
+      "7e407168ca2a66bb4f7aba80e0a9831cabbdcc5d": [
+        "packages/esbuild/index.js",
+        "packages/size-limit/test/bin.test.js",
+        "packages/webpack/index.js"
+      ],
+      "89076f5302e34b8d0ea31023db3b15752ec1000c": [
+        "packages/esbuild/test/index.test.js",
+        "packages/size-limit/process-import.js"
+      ],
+      "8afbde166d38a4086c1bd4f051e0ed5a112c644b": [
+        "packages/esbuild/index.js",
+        "packages/webpack/index.js"
+      ],
+      "97cd39c046da87372edfdd7c56b2ce9c7f0903dd": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "a2dbe11d3176c0e73ad808ee544f490345003f65": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "be95cd6a78fbb8ff51a121eb5692b306cfa58773": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "c0f35187223bb337c8dd7ecd04b42c05afc29d47": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "c83d13a4837e1a83f88ae96e31959e4f820e3edd": [
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "d90e982314ec263440b4fa6514963c45b704b0a1": [
+        "packages/size-limit/test/load-plugins.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "d9302d6e39aa3f0f860b36a7092a14f6cb004a15": [
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "db5e3de586950abb501aece615fefebe963f5319": [
+        "packages/esbuild/index.js",
+        "packages/esbuild/test/index.test.js"
+      ],
+      "f6827f7409cfc03519659a237d85b09c3a76434b": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ]
+    },
+    "qualifying_commits": 24,
+    "repowise": {
+      "answered": 62,
+      "hit_at_1": 27,
+      "hit_at_3": 39,
+      "predictions": {
+        "packages/esbuild-why/test/index.test.js": [
+          "packages/esbuild-why/index.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/esbuild/index.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/esbuild/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "packages/file/index.js": [
+          "packages/file/test/index.test.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/webpack/index.js"
+        ],
+        "packages/file/test/index.test.js": [
+          "packages/file/index.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/time/test/index.test.js"
+        ],
+        "packages/size-limit/calc.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js"
+        ],
+        "packages/size-limit/create-help.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js"
+        ],
+        "packages/size-limit/create-reporter.js": [
+          "packages/size-limit/test/create-reporter.test.js",
+          "packages/size-limit/create-help.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/get-config.js": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/size-limit/parse-args.js"
+        ],
+        "packages/size-limit/index.d.ts": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/get-config.js",
+          "fixtures/glob/a2.js"
+        ],
+        "packages/size-limit/load-plugins.js": [
+          "packages/size-limit/test/load-plugins.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/parse-args.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/process-import.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack/get-config.js",
+          "packages/esbuild/get-config.js"
+        ],
+        "packages/size-limit/size-limit-error.js": [
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/size-limit-error.test.js",
+          "packages/size-limit/parse-args.js"
+        ],
+        "packages/size-limit/test/bin.test.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/size-limit/test/create-reporter.test.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/get-config.test.js"
+        ],
+        "packages/size-limit/test/get-config.test.js": [
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/test/load-plugins.test.js": [
+          "packages/webpack-css/index.js",
+          "packages/size-limit/load-plugins.js",
+          "packages/esbuild-why/index.js"
+        ],
+        "packages/size-limit/test/run.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/run.js"
+        ],
+        "packages/time/test/get-running-time.test.js": [
+          "packages/time/get-running-time.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/webpack-why/test/fixtures/big.js": [],
+        "packages/webpack-why/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/webpack-css/test/index.test.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/webpack/index.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/webpack/get-config.js",
+          "packages/time/index.js"
+        ],
+        "packages/webpack/test/fixtures/cjs/big.js": [
+          "packages/esbuild/test/fixtures/esm/file.js",
+          "packages/esbuild/test/fixtures/esm/small.js",
+          "packages/webpack/convert-config.js"
+        ],
+        "packages/webpack/test/index.test.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "vitest.config.js": []
+      },
+      "queries": 64,
+      "recovered_at_3": 47,
+      "targets": 150
+    },
+    "tip": "be95cd6a78fbb8ff51a121eb5692b306cfa58773",
+    "training": "7b5ec5015c10a01f1e7c74c633176e86865b255a",
+    "window": 50
+  }
+}

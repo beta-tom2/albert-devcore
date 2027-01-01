@@ -8,7 +8,7 @@ Every plan included all the implementation edits.
 | Plan | Tests found | Files selected | Source bytes | Source tokens |
 | --- | ---: | ---: | ---: | ---: |
 | DevCore 0.5.0 | 3/6 | 10 | 86,499 | 22,691 |
-| DevCore 1.0.0 | 5/6 | 34 | 138,983 | 38,650 |
+| DevCore 1.1.0 | 5/6 | 34 | 138,983 | 38,650 |
 | All files in the six samples, uncapped | 6/6 | 141 | 563,762 | 153,597 |
 
 The new plans found the Chalk and p-limit tests at a cost of **15,959 more
@@ -36,7 +36,7 @@ percentage would reward skipping a useful test.
 
 ## Reproduce
 
-Use a trusted checkout of DevCore 1.0.0, Git and Node.js 20+. From the repo
+Use a trusted checkout of DevCore 1.1.0, Git and Node.js 20+. From the repo
 root, choose a fresh cache path outside the checkout. The first command makes
 one-time HTTPS requests to OpenAI's public storage and GitHub's raw file host.
 It retrieves the tokenizer vocabulary, the 0.5.0 CLI and the pinned JS samples.

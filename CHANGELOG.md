@@ -1,5 +1,20 @@
 # Release notes
 
+## 1.1.0 · 2027-01-01
+
+[Демо](https://beta-tom2.github.io/albert-devcore/#ru) · [Как запустить](https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/PORTABLE_RU.md) · [Настройки ChatGPT](https://beta-tom2.github.io/albert-devcore/chatgpt/)
+
+Find the test three imports away from your change. See which file changed
+with yours repeatedly, even when there is no import.
+
+- [Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.1.0/devcore-portable-1.1.0.zip) · Unpack the whole archive. Use Node.js 20+ and Git.
+- [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.1.0/albert-devcore-1.1.0.vsix) · Install from VSIX and use DevCore's deep review on a saved file.
+- [Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.1.0/devcore-skills-1.1.0.zip) · Optional skill folders.
+- [Graph guide](https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/GRAPH.md) · Add `--depth 4 --history` to a plan. Separate directions prevent paths through a shared dependency. The default stays at one hop with Git history off.
+- Optional Tree-sitter uses a trusted Python and local parser packages. Possible call links depend on name uniqueness. Review them before making a decision.
+- [Reproducible comparison](https://github.com/beta-tom2/albert-devcore/tree/v1.1.0/bench/compare) · Both tools on the same fixtures, including earlier misses.
+- [Join the field test](https://github.com/beta-tom2/albert-devcore/issues/21) · Send a small fictional counterexample without private paths or source.
+
 ## 1.0.0 · 2027-01-01
 
 DevCore now finds tests with different names through direct relative imports

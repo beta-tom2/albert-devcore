@@ -2,7 +2,7 @@
   "name": "albert-devcore",
   "displayName": "Albert DevCore",
   "description": "Rank files and related tests for a task or Git change, jump to a match and copy a size-limited reading list.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "beta-tom2",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/beta-tom2/albert-devcore.git" },
@@ -22,6 +22,8 @@
       { "command": "devcore.planTask", "category": "DevCore", "title": "%task%", "icon": "$(search)" },
       { "command": "devcore.planChanges", "category": "DevCore", "title": "%changes%", "icon": "$(git-compare)" },
       { "command": "devcore.focusFile", "category": "DevCore", "title": "%focus%", "icon": "$(references)" },
+      { "command": "devcore.deepReview", "category": "DevCore", "title": "%deep%", "icon": "$(git-branch)" },
+      { "command": "devcore.traceSymbol", "category": "DevCore", "title": "%symbol%", "icon": "$(symbol-function)" },
       { "command": "devcore.showPlan", "category": "DevCore", "title": "%show%" },
       { "command": "devcore.copyPaths", "category": "DevCore", "title": "%copy%", "icon": "$(copy)" },
       { "command": "devcore.setBudget", "category": "DevCore", "title": "%budget%", "icon": "$(settings-gear)" }
@@ -33,13 +35,16 @@
     "menus": {
       "editor/context": [
         { "command": "devcore.planTask", "when": "isWorkspaceTrusted && editorHasSelection && resourceScheme == file", "group": "navigation@9" },
-        { "command": "devcore.focusFile", "when": "isWorkspaceTrusted && resourceScheme == file", "group": "navigation@10" }
+        { "command": "devcore.focusFile", "when": "isWorkspaceTrusted && resourceScheme == file", "group": "navigation@10" },
+        { "command": "devcore.deepReview", "when": "isWorkspaceTrusted && resourceScheme == file", "group": "navigation@11" },
+        { "command": "devcore.traceSymbol", "when": "isWorkspaceTrusted && editorHasSelection && resourceScheme == file && config.devcore.astPython", "group": "navigation@12" }
       ],
       "view/title": [
         { "command": "devcore.planTask", "when": "view == devcore.readingPlan", "group": "navigation@1" },
         { "command": "devcore.planChanges", "when": "view == devcore.readingPlan", "group": "navigation@2" },
         { "command": "devcore.copyPaths", "when": "view == devcore.readingPlan", "group": "navigation@3" },
         { "command": "devcore.focusFile", "when": "view == devcore.readingPlan", "group": "navigation@4" },
+        { "command": "devcore.deepReview", "when": "view == devcore.readingPlan", "group": "review" },
         { "command": "devcore.setBudget", "when": "view == devcore.readingPlan", "group": "settings" }
       ]
     },
@@ -49,6 +54,18 @@
         "devcore.budgetBytes": {
           "type": "integer", "minimum": 1, "maximum": 16777216, "default": 32768,
           "scope": "application", "description": "%budgetHelp%"
+        },
+        "devcore.depth": {
+          "type": "integer", "minimum": 1, "maximum": 8, "default": 1,
+          "scope": "application", "description": "%depthHelp%"
+        },
+        "devcore.history": {
+          "type": "boolean", "default": false,
+          "scope": "application", "description": "%historyHelp%"
+        },
+        "devcore.astPython": {
+          "type": "string", "default": "", "ignoreSync": true,
+          "scope": "application", "description": "%pythonHelp%"
         },
         "devcore.exclude": {
           "type": "array", "items": { "type": "string" }, "default": [],

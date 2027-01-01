@@ -1,0 +1,42 @@
+{
+  "devcore": {
+    "cases": {
+      "Go internal alias block": true,
+      "Go package name differs from folder": true,
+      "JS relative across folders": true,
+      "JS workspace export": true,
+      "Java package wildcard": true,
+      "Java static member": true,
+      "Kotlin aliased class": true,
+      "Kotlin top-level function": true,
+      "Python absolute package member": true,
+      "Python parent and multiline": true,
+      "TS paths alias": true,
+      "TS relative type import": true
+    },
+    "decoys_returned": [],
+    "fixture": "8e0dc7f650f319ff5d228140c28971fcbae9af7d",
+    "hits": 12,
+    "version": "1.1.0"
+  },
+  "repowise": {
+    "cases": {
+      "Go internal alias block": true,
+      "Go package name differs from folder": true,
+      "JS relative across folders": true,
+      "JS workspace export": true,
+      "Java package wildcard": true,
+      "Java static member": true,
+      "Kotlin aliased class": true,
+      "Kotlin top-level function": true,
+      "Python absolute package member": true,
+      "Python parent and multiline": true,
+      "TS paths alias": true,
+      "TS relative type import": true
+    },
+    "decoys_returned": [],
+    "fixture": "8e0dc7f650f319ff5d228140c28971fcbae9af7d",
+    "hits": 12,
+    "version": "0.66.0"
+  }
+}

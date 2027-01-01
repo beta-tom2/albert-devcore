@@ -2,7 +2,7 @@
   "tokenizer": "o200k_base",
   "budget": 32768,
   "baselineVersion": "0.5.0",
-  "currentVersion": "1.0.0",
+  "currentVersion": "1.1.0",
   "totals": {
     "all": {
       "bytes": 563762,

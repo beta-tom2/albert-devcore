@@ -29,7 +29,9 @@ async function run() {
     git('init', '--quiet', '--template=');
     save('cart.js', 'export const cart = 1;\n');
     save('checkout.test.js', "// Find the directly linked test.\nimport { cart } from './cart.js';\nvoid cart;\n");
-    git('add', 'cart.js', 'checkout.test.js');
+    save('suite.js', "import './checkout.test.js';\n");
+    save('all.test.js', "// Cross two imports.\nimport './suite.js';\n");
+    git('add', 'cart.js', 'checkout.test.js', 'suite.js', 'all.test.js');
     git('-c', 'user.name=DevCore', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'sample');
     save('cart.js', 'export const cart = 2;\n');
     await Promise.race([
@@ -41,6 +43,7 @@ async function run() {
         assert.ok(extension.isActive);
         const commands = await vscode.commands.getCommands(true);
         assert.ok(commands.includes('devcore.planChanges'));
+        assert.ok(commands.includes('devcore.deepReview'));
         stage = 'plan';
         await vscode.commands.executeCommand('devcore.planChanges');
         stage = 'open';
@@ -49,12 +52,18 @@ async function run() {
         assert.ok(editor, 'No editor opened from the change plan');
         assert.equal(realpathSync.native(editor.document.uri.fsPath), join(root, 'checkout.test.js'));
         assert.equal(editor.selection.active.line, 1, 'Expected the import on line 2');
+        stage = 'deep-review';
+        await vscode.commands.executeCommand('devcore.deepReview');
+        await vscode.commands.executeCommand('devcore.openResult', 'all.test.js');
+        const indirect = vscode.window.activeTextEditor;
+        assert.equal(realpathSync.native(indirect.document.uri.fsPath), join(root, 'all.test.js'));
+        assert.equal(indirect.selection.active.line, 1, 'Expected the indirect import on line 2');
       })(),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('Host test timed out')), 45000);
       })
     ]);
-    const result = JSON.stringify({ passed: true, vscode: vscode.version, file: 'checkout.test.js', line: 2 });
+    const result = JSON.stringify({ passed: true, vscode: vscode.version, file: 'checkout.test.js', line: 2, indirect: 'all.test.js' });
     save(marker, result);
     console.log('DevCore host smoke', result);
   } catch (error) {
