@@ -16,6 +16,8 @@ from run import DEVCORE, REPOWISE, command
 SPLITS = {
     "ai/nanoid": ("abe87963a7344fdaf6b90443e243904449707cfe", "194748e3074ecf4252bde95afabf28141b83aade"),
     "ai/size-limit": ("7b5ec5015c10a01f1e7c74c633176e86865b255a", "be95cd6a78fbb8ff51a121eb5692b306cfa58773"),
+    "tj/commander.js": ("c3ffcfcdac9237cb446ae0acc5b228380e6ba52a", "6d7d1143f1a681dae2116f216cf255212a6208f8"),
+    "postcss/postcss": ("ba705bcab2bbae04045b8ff568f3a06907830931", "2a4821a890dab2d40caf64ce0d400eb2dc286eb8"),
 }
 HOLDOUT = 50
 
