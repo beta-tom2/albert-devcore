@@ -36,7 +36,9 @@ def pack(filename, files):
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n'
 
-portable = ['lib/impact.mjs','lib/services.mjs','tests/impact.test.mjs','tests/services.test.mjs',
+portable = ['lib/service-data.mjs','lib/service-mounts.mjs','lib/frameworks.mjs','lib/messaging.mjs','lib/http-client.mjs',
+            'tests/frameworks.test.mjs','tests/messaging.test.mjs','tests/http-client.test.mjs',
+            'docs/FRAMEWORKS.md','docs/MESSAGING.md','lib/impact.mjs','lib/services.mjs','tests/impact.test.mjs','tests/services.test.mjs',
             'docs/IMPACT.md','docs/SERVICES.md','docs/HISTORY.md','docs/SYMBOLS.md','LICENSE','SECURITY.md','devcore.mjs','lib/plan.mjs','lib/relations.mjs','lib/scan.mjs',
             'lib/mcp.mjs','lib/history.mjs','lib/predict.mjs','lib/languages.mjs','lib/aliases.mjs','lib/syntax.mjs','lib/syntax.py',
             'docs/IMPORTS.md','docs/ALIASES.md','docs/GRAPH.md','docs/PORTABLE.md','docs/PORTABLE_RU.md','docs/MCP.md',

@@ -66,3 +66,34 @@ test('module test lookup is opt-in, local, reciprocal and refuses ambiguous neig
   const a=[path,'one.ts','two.ts','three.ts'];
   assert.deepEqual(run(path,[a,a],extra,options).suggestions,run(path,[a,a],extra).suggestions);
 });
+
+test('1.4 uses recent focused work and keeps the original evidence intact', () => {
+  const events=[['focus.js','fresh.js'],['focus.js','fresh.js'],...Array(1400).fill(['misc.js']),
+    ...Array(4).fill(['focus.js','old.js'])];
+  const before=run('focus.js',events), after=run('focus.js',events,[],{forecast:true});
+  assert.equal(after.suggestions[0].path,'fresh.js');
+  assert.deepEqual(after.matches,before.matches);
+  assert.equal(after.matches[0].path,'old.js');
+});
+
+test('one-off suggestions need corroborating structure, broad links are separate', () => {
+  const mode={forecast:true};
+  const link=run('src/orders/price.js',[['src/orders/price.js','src/orders/tax.js']],[],mode);
+  assert.equal(link.suggestions[0].kind,'local-pair');
+  assert.equal(link.matches.length,0);
+  assert.deepEqual(run('cart.ts',[['cart.ts','shipping.ts']],[],mode).suggestions,[]);
+  const wide=['focus.ts',...Array.from({length:105},(_,i)=>'module'+i+'.ts')];
+  const r=run('focus.ts',[wide,wide],[],mode);
+  assert.equal(r.matches.length,0);
+  assert.equal(r.skippedBroad,2);
+  assert.ok(r.suggestions.length===3 && r.suggestions.every(s=>s.kind==='broad-pair'));
+  const sweep=wide.concat(Array.from({length:120},(_,i)=>'lib'+i+'.js'));
+  assert.deepEqual(run('focus.ts',[sweep,sweep],[],mode).suggestions,[]);
+});
+
+test('module test discovery in forecasts stays within an unambiguous directory',()=>{
+  const mode={forecast:true};
+  const src='lib/tax/index.ts', test='lib/tax/test.ts';
+  assert.equal(run(src,[],[test],mode).suggestions[0].path,test);
+  assert.deepEqual(run(src,[],[test,'lib/tax/test.js'],mode).suggestions,[]);
+});

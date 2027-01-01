@@ -7,8 +7,9 @@ import { makePlan, normalizePath, plan, VERSION } from './lib/plan.mjs';
 const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs demo
   node devcore.mjs plan --project <git-root> (--task <text> | --changes | --focus <file>) [--budget <bytes>] [--json]
-  node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--follow-edits] [--module-tests] [--sparse] [--public-names] [--json]
-  node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--json]
+  node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--classic] [--follow-edits] [--module-tests] [--sparse] [--public-names] [--json]
+  node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--target-root <0-4>] [--json]
+  node devcore.mjs messages --project <git-root> --focus <publisher-file> [--peer <git-root>] [--json]
   node devcore.mjs impact --project <git-root> --focus <file> (--lines 2,5-9 | --last-commit | --base <sha>)
        (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json) [--revision <full-HEAD>] [--json]
   node devcore.mjs mcp --project <git-root> [--exclude <path>]
@@ -17,6 +18,8 @@ const help = `DevCore | Local file selection with Node.js 20+
   --symbol <name>   Trace possible calls to/from a unique declaration. Requires --focus and --ast-python.
   --history         Look for repeated Git co-edits in 3,000 commits, up to 12,000 for a single sparse focus.
   --explain         History only. Show aggregate reasons for missing recurring pairs.
+  --classic         History only. Restore the 1.3 order and its optional test lookup.
+  --target-root <n> Services only. Match root 0 or a specific peer number.
   --module-tests    History only. Pair an index and a test inside one JS/TS module folder.
   --follow-edits    History only. Let Git compare local blobs to follow similar moves (80%).
   --sparse          History only. Show separate one-off leads if recurring evidence is absent.
@@ -60,27 +63,46 @@ async function main([command, ...args]) {
       { path: 'tests/pricing.test.js', text: 'test("sum");' }, { path: 'src/colors.js', text: 'const blue = 1;' }
     ] }, 'InvoiceTotal', 32768));
   }
-  if (command === 'impact' || command === 'services') {
+  if (['impact','services','messages'].includes(command)) {
     const many=()=>({type:'string',multiple:true,default:[]});
     const options={project:{type:'string'},focus:{type:'string'},exclude:many(),json:{type:'boolean'}};
     if (command==='impact') Object.assign(options,{lines:{type:'string'},'last-commit':{type:'boolean'},
       revision:{type:'string'},base:{type:'string'},contexts:many(),report:many(),lcov:many()});
     else options.peer=many();
+    if (command==='services') options['target-root']={type:'string'};
     const {values:v}=parseArgs({args,options});
+    if (command==='messages') {
+      const {messageTrace}=await import('./lib/messaging.mjs');
+      const r=messageTrace({project:v.project,focus:v.focus,peers:v.peer,exclusions:v.exclude});
+      if (v.json) return console.log(JSON.stringify(r,null,2));
+      console.log('Static message candidates | '+r.roots+' roots, '+r.scannedCount+' files'+(r.truncated?' (partial)':''));
+      if (!r.calls.length) console.log('No supported message bindings found.');
+      for (const c of r.calls) {
+        console.log(c.path+':'+c.line+' '+c.kind+' ('+c.status+')');
+        for (const d of c.candidates) console.log('  Root '+d.root+' '+d.path+':'+d.line);
+      }
+      return;
+    }
     if (command==='services') {
+      const selected=v['target-root'];
+      if (selected!==undefined && !/^[0-4]$/.test(selected)) fail('Choose a numeric target root (0 to 4).');
       const {serviceTrace}=await import('./lib/services.mjs');
-      const r=serviceTrace({project:v.project,focus:v.focus,peers:v.peer,exclusions:v.exclude});
+      const r=serviceTrace({project:v.project,focus:v.focus,peers:v.peer,exclusions:v.exclude,
+        targetRoot:selected===undefined ? undefined : Number(selected)});
       if (v.json) return console.log(JSON.stringify(r,null,2));
       console.log('Static service candidates | '+r.roots+' roots, '+r.scannedCount+' files'+(r.truncated?' (partial)':''));
       if (!r.calls.length) console.log('No supported requests found in the selected file.');
       for (const c of r.calls) {
         console.log(c.path+':'+c.line+' '+c.method+' ('+c.status+')');
+        if (c.client) console.log('  Client '+c.client.path+':'+c.client.line);
         for (const d of c.candidates) {
           console.log('  Root '+d.root+' '+d.path+':'+d.line);
+          for (const mount of d.mounts||[]) console.log('    Mount '+mount.path+':'+mount.line);
           if (d.handler) console.log('    Handler '+d.handler.path+':'+d.handler.line);
           for (const s of d.stores) {
             const location=s.path ? s.path+':'+s.line : 'line '+s.line;
-            console.log('    '+s.kind+' '+s.table+' at '+location);
+            if (s.via) console.log('    Data access '+s.via.path+':'+s.via.line);
+            console.log('    '+s.kind+' '+s.table+' at '+location+' ['+(s.access||'unknown')+']');
           }
         }
       }
@@ -98,7 +120,7 @@ async function main([command, ...args]) {
   if (command === 'history') {
     const { values: v } = parseArgs({args, options:{
       project:{type:'string'}, focus:{type:'string'}, exclude:{type:'string',multiple:true,default:[]},
-      'public-names':{type:'boolean'}, 'follow-edits':{type:'boolean'}, 'module-tests':{type:'boolean'}, explain:{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
+      'public-names':{type:'boolean'}, 'follow-edits':{type:'boolean'}, 'module-tests':{type:'boolean'}, classic:{type:'boolean'}, explain:{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
     }});
     if (!v.project || !v.focus) fail('Provide a project root and a tracked focus file.');
     const paths = v.exclude.map(input=>normalizePath(input).toLowerCase());
@@ -106,7 +128,7 @@ async function main([command, ...args]) {
     const {records,git,truncated,filtered} = trackedNames(v.project,paths,v['public-names']);
     const focus = records.find(f=>f.path.normalize('NFC')===wanted);
     if (!focus) fail('Tracked path unavailable or excluded.');
-    const data = historyHints(git,records,new Set([focus.path]),undefined,{sparse:v.sparse, followEdits:v['follow-edits'], moduleTests:v['module-tests']});
+    const data = historyHints(git,records,new Set([focus.path]),undefined,{sparse:v.sparse, followEdits:v['follow-edits'], moduleTests:v['module-tests'],forecast:!v.classic});
     data.truncated ||= truncated;
     if (truncated) data.diagnostics.limits.push('inventory');
     if (v.explain) data.diagnostics.filtered = filtered;
@@ -125,13 +147,14 @@ async function main([command, ...args]) {
       console.log(explanation[d.state]);
       console.log('Focus edits · '+d.seedCommits+' eligible, '+d.soloCommits+' alone, '+d.noPartnerCommits+' without eligible peers, '+d.jointCommits+' with peers');
       console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
-      console.log('History · '+data.skippedBroad+' broad changes skipped, '+d.editedMoves+' edited moves followed');
+      console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
     if (data.suggestions.length) console.log('Check first');
     for (const item of data.suggestions) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
-        'module-test':'possible test counterpart in this folder',
+        'local-pair':'tentative, one small edit in this folder',
+        'broad-pair':'weak evidence including broad changes', 'module-test':'possible test counterpart in this folder',
         'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
       console.log('  '+item.path+' · '+label[item.kind]);
     }

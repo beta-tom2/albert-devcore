@@ -14,17 +14,36 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.3 · Which other file should I check?
+## New in 1.4 · Follow a request beyond the route
+
+Which table could a change on the orders screen affect? Start with a client
+file, add the API checkout and inspect the path and line at each step.
+
+```sh
+node devcore.mjs services --project ../shop --focus src/orders.ts --peer ../api --target-root 1
+node devcore.mjs messages --project ../shop --focus src/publish.ts --peer ../worker
+```
+
+- Follow [Express or FastAPI routes](docs/SERVICES.md) through supported
+  router mounts, handlers and one data-access helper to SQL, Prisma or
+  Supabase hints. Select a root explicitly when two APIs use the same path.
+- Find [Next.js, Django, Spring and ASP.NET registrations](docs/FRAMEWORKS.md).
+  The depth differs by framework. Review candidate locations before relying on them.
+- Match [literal gRPC contracts and selected queue clients](docs/MESSAGING.md).
+  No request is sent. A gRPC declaration does not identify a running server.
+- See [the HTTP and Git evaluation](bench/compare/RELEASE_14.md) and
+  [руководство на русском](docs/PORTABLE_RU.md).
+
+## Which other file should I check?
 
 ```sh
 node devcore.mjs history --project ../shop --focus src/pricing.ts --explain
 ```
 
-Start with up to three suggestions. Repeated co-edits keep their place. An empty
-slot may point to a matching test or an indirect neighbor. Each suggestion
-explains the evidence behind it. If the history is short, the summary shows
-what the search could use and how many names the filters excluded.
-[See the independent comparison with Repowise](bench/compare/COHORT.md).
+The three suggestions now use commit distance, edit size, folder structure
+and test naming. Weak hints are labeled. Use `--classic` to restore the
+1.3 order, or inspect [the full recurring list](docs/HISTORY.md).
+The history command keeps default path filters and works offline.
 
 ## From the client to the test
 
@@ -39,7 +58,7 @@ have a coverage recording it can also name the tests that ran a changed line.
 | Which of two identically named functions might be called? | [Optional symbol analysis](docs/SYMBOLS.md) · modules, aliases and local names |
 | Which test file executed a changed line? | [Test impact](docs/IMPACT.md) · LCOV or coverage.py contexts |
 
-`services`, `impact` and one-off history leads are CLI features.
+`services`, `messages`, `impact` and the forecast shortlist are CLI features.
 Cross-project scanning and report import require explicit paths.
 [Earlier 1.2 results on nine repositories](bench/compare/FIELD.md) ·
 [Дорожная карта и критерии сравнения](docs/ROADMAP_RU.md)
@@ -74,7 +93,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/devcore-portable-1.3.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-portable-1.4.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -122,8 +141,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/devcore-skills-1.3.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/devcore-skills-1.3.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-skills-1.4.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-skills-1.4.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -148,7 +167,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/albert-devcore-1.3.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/albert-devcore-1.4.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |

@@ -1,7 +1,6 @@
 """Small DevCore-only check of cross-file Express evidence. Run in an isolated checkout."""
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
@@ -87,7 +86,8 @@ def check():
                 continue
             path, definition, kind, table, at = POSITIVE[line-1]
             if (route.get("handler") == {"path":path, "line":definition}
-                    and route["stores"] == [{"path":path, "kind":kind, "table":table, "line":at}]):
+                    and route["stores"] == [{"path":path, "kind":kind, "table":table, "line":at,
+                                             "access":"write" if kind=="prisma" else "read"}]):
                 hits += 1
         print(json.dumps({"complete_chains":hits, "expected":len(POSITIVE), "decoys_rejected":5}))
         return hits == len(POSITIVE)

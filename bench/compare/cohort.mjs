@@ -16,7 +16,25 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
+  if (process.argv.includes('--profiles') || process.argv.includes('--confirm')) {
+    const normal=run(regular.records,{forecast:true});
+    const options={forecast:true,followEdits:true};
+    return {state:normal.diagnostics.state,scores:{
+      regular:paths(normal.suggestions),
+      ...(process.argv.includes('--confirm')?{baseline:paths(run(regular.records).suggestions)}:{}),
+      moves:paths(run(regular.records,options).suggestions),
+      expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
+    }};
+  }
   const normal = run(regular.records);
+  if (process.argv.includes('--forecast')) {
+    const forecast = (options = {})=>paths(run(regular.records,{forecast:true,...options}).suggestions);
+    const open = options=>paths(run(expanded.records,{forecast:true,...options}).suggestions);
+    return {state:normal.diagnostics.state, scores:{
+      regular:forecast(), baseline:paths(normal.suggestions),
+      regular_sparse:forecast({sparse:true}), public:open(), public_sparse:open({sparse:true})
+    }};
+  }
   if (process.argv.includes('--extra')) return {
     state:normal.diagnostics.state,
     scores:{
