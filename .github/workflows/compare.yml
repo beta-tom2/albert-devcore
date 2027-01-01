@@ -1,0 +1,35 @@
+name: Validate the 1.7 order and replay all F and G development histories
+on:
+  push:
+    branches: [bench/replayfg18]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["0 6 12 18","1 7 13 19","2 8 14 20","3 9 15 21","4 10 16 22","5 11 17 23"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evaluate frozen project windows
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          failed=0
+          for i in $BATCH; do
+            echo "PROJECT $i"
+            python -B bench/compare/cohort.py --replay18 "$i" || failed=1
+          done
+          exit "$failed"

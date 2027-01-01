@@ -192,3 +192,53 @@ test('1.7 keeps a small folder inside one bulk change separate from recurring ev
   assert.deepEqual(r.suggestions,[{kind:'batch-local',path:peer,count:0,support:1}]);
   assert.deepEqual(run(path,[...Array(2).fill(sweep)],[],{forecast:'v16'}).suggestions,[]);
 });
+
+test('1.8 considers one cross-folder edit backed by a separate change with a sibling',()=>{
+  const a='src/order.ts', b='routes/list.ts';
+  const review=events=>run(a,events,[],{forecast:true});
+  assert.deepEqual(review([[a,b]]).suggestions,[]);
+  const events=[[a,b],['src/invoice.ts',b]];
+  assert.deepEqual(review(events).suggestions,[{path:b,kind:'context-pair',count:1,support:1}]);
+  assert.deepEqual(review(events).matches,[]);
+  assert.deepEqual(run(a,events,[],{forecast:'v17'}).suggestions,[]);
+  assert.deepEqual(review([[a,b],['other/invoice.ts',b]]).suggestions,[]);
+});
+
+test('1.8 recognizes distinct roles across a small joint edit, without pairing entry points',()=>{
+  const a='lib/checkout.ts', b='ui/checkout.ts';
+  const review=(a,b)=>run(a,[[a,b]],[],{forecast:true});
+  assert.deepEqual(review(a,b).suggestions,[{path:b,kind:'role-pair',count:1}]);
+  assert.deepEqual(review('lib/index.ts','ui/index.ts').suggestions,[]);
+  assert.deepEqual(review('lib/calendar.ts','ui/other.ts').suggestions,[]);
+  assert.deepEqual(review(a,b).matches,[]);
+});
+
+test('1.8 uses small package clusters in sweeps, never ordinary evidence',()=>{
+  const a='packages/cart/view/form.ts', b='packages/cart/model/total.ts';
+  const bulk=[a,b,...Array.from({length:300},(_,i)=>'packages/other/src/'+i+'.ts')];
+  const r=run(a,[bulk],[],{forecast:true});
+  assert.deepEqual(r.suggestions,[{kind:'batch-module',path:b,support:1,count:0}]);
+  assert.deepEqual(r.matches,[]);
+  assert.deepEqual(run(a,[bulk],[],{forecast:'v17'}).suggestions,[]);
+  assert.deepEqual(run(a,[[...bulk,'packages/cart/db/a.ts','packages/cart/db/b.ts','packages/cart/db/c.ts','packages/cart/db/d.ts']],[],{forecast:true}).suggestions,[]);
+});
+
+test('1.8 recent activity breaks equal pair evidence without inflating the counts',()=>{
+  const focus='src/core.ts', stale='src/a.ts', active='src/z.ts';
+  const edits=[[active],[active],[active],[focus,stale,active],[focus,stale,active]];
+  const old=run(focus,edits,[],{forecast:'v17'});
+  const now=run(focus,edits,[],{forecast:true});
+  assert.equal(old.suggestions[0].path,stale);
+  assert.equal(now.suggestions[0].path,active);
+  assert.equal(now.suggestions[0].count,2);
+  assert.deepEqual(now.matches,old.matches);
+});
+
+test('1.8 requires an active in-package destination before crossing folders on unseen files',()=>{
+  const focus='packages/ui/src/button.ts', path='packages/ui/tests/controls.ts';
+  const review=(p,n)=>run(focus,Array.from({length:n},(_,i)=>['packages/ui/src/card'+i+'.ts',p]),[],{forecast:true});
+  assert.deepEqual(review(path,2).suggestions,[]);
+  assert.deepEqual(review('packages/other/tests/controls.ts',3).suggestions,[]);
+  assert.deepEqual(review(path,3).suggestions,[{kind:'folder-prior',path,count:0,support:3}]);
+  assert.deepEqual(review(path,3).matches,[]);
+});
