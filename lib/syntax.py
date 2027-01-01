@@ -1,5 +1,6 @@
 """Local-only syntax worker. Input is filtered text and extensions, output numeric positions."""
 import json
+import re
 import sys
 from collections import defaultdict, deque
 
@@ -19,7 +20,7 @@ GROUPS = {
 GRAMMARS = {ext:lang for lang, exts in GROUPS.items() for ext in exts.split()}
 DECLARATIONS = set("""function_definition function_declaration function_item method_declaration
     method method_definition function_signature function_statement function_clause function
-    subroutine_declaration_statement subroutine_statement proc_declaration function_statement""".split())
+    subroutine_declaration_statement subroutine_statement proc_declaration""".split())
 CALLS = set("""call call_expression method_invocation invocation_expression function_call_expression
     function_call command apply application_expression subroutine_call member_call_expression""".split())
 
@@ -95,8 +96,13 @@ def analyze(data):
     visited = 0
     for i, (ext, source) in enumerate(data["files"]):
         lang = GRAMMARS.get(ext)
-        if ext == "m" and source.lstrip().startswith(("function ", "%", "classdef ")):
-            lang = "matlab"
+        if ext == "m":
+            # .m is shared by MATLAB and Objective-C. Never force an ambiguous
+            # call such as run() into a language just because parsing succeeds.
+            if source.lstrip().startswith(("function ", "%", "classdef ")):
+                lang = "matlab"
+            elif not re.search(r"(?m)^[ \t]*(?:#(?:import|include)|@(?:interface|implementation)|[\w *]+\([^;\n]*\)\s*\{)",source):
+                lang = None
         if not lang:
             stats["unsupported"] += 1
             continue
@@ -109,11 +115,12 @@ def analyze(data):
             continue
         stats["parsed"] += 1
         stack = [(tree.root_node, (i,-1))]
+        capped = False
         while stack:
             n, owner = stack.pop()
             visited += 1
             if visited > 2_000_000 or len(calls) >= 100_000 or len(definitions) >= 100_000:
-                stats["truncated"] = True
+                stats["truncated"] = capped = True
                 break
             kind, target = classify(n,lang)
             token = name(target)
@@ -126,7 +133,7 @@ def analyze(data):
                 elif kind == "call":
                     calls.append((owner,key,target.start_point.row+1))
             stack.extend((c,owner) for c in reversed(n.named_children))
-        if stack:
+        if capped:
             break
 
     edges, incoming, outgoing = [], defaultdict(list), defaultdict(list)

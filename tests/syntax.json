@@ -182,7 +182,7 @@
   "matlab": [
     "m",
     "function y = shipCost()\ny = 3;\nend",
-    "shipCost();"
+    "% Example MATLAB script\nshipCost();"
   ],
   "glsl": [
     "glsl",

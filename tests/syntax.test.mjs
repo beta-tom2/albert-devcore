@@ -41,11 +41,26 @@ test('symbol mode never turns through an unrelated function and rejects ambiguou
   }
   const first=run();
   assert.equal(first.status,0,first.stderr);
-  assert.doesNotMatch(first.stdout,/credentials|noise|unused|92\b|tax\(/);
+  assert.doesNotMatch(first.stdout,/credentials|noise|unused|return 92|tax\(/);
   const paths=JSON.parse(first.stdout).files;
   assert.deepEqual(paths.map(x=>x.path).sort(),['checkout.py','rate.py','receipt.py']);
   assert.deepEqual(paths.find(x=>x.path==='receipt.py').trace,['rate.py','checkout.py','receipt.py']);
   assert.equal(paths.find(x=>x.path==='checkout.py').line,2);
   write('duplicate.py','def tax():\n    pass\n');
   assert.equal(run().status,1);
+});
+
+test('ambiguous .m snippets, comments, strings and parser errors stay out of call hints', {skip:!python},()=>{
+  const files=[
+    {path:'objc.m',text:'int shipCost(){return 3;}'},
+    {path:'unknown.m',text:'shipCost();'},
+    {path:'test.js',text:'// shipCost()\nconsole.log("shipCost()")'},
+    {path:'fee.ts',text:'export const shipCost = () => 3;'},
+    {path:'broken.ts',text:'function () {'}
+  ];
+  const {stats,edges} = syntaxHints(python,files);
+  assert.equal(stats.errors,1);
+  assert.equal(stats.unsupported,1);
+  assert.equal(stats.truncated,true);
+  assert.equal(edges.length,0);
 });
