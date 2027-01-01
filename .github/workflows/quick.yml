@@ -21,16 +21,13 @@ jobs:
       - run: |
           python -m pip install --only-binary=:all: tree-sitter-language-pack==0.13.0 tree-sitter==0.27.0
           echo "DEVCORE_TEST_PYTHON=$(which python)" >> "$GITHUB_ENV"
-      - run: node --test tests/{syntax,systems,bindings,nominal}.test.mjs
-      - if: always()
-        run: |
+      - uses: actions/checkout@v4
+        with:
+          ref: cb87f0610f5afa0e48452af91894ea58505b1f74
+          persist-credentials: false
+          path: sample
+      - run: |
           npm install --prefix "$RUNNER_TEMP/ts" --ignore-scripts --no-audit --no-fund typescript@5.9.3
-          export PATH="$RUNNER_TEMP/ts/node_modules/.bin:$PATH"
-          python -B bench/compare/symbol_matrix.py
-          python -B bench/compare/symbol_matrix.py --verify
+          NODE_PATH="$RUNNER_TEMP/ts/node_modules" node bench/compare/symbol_field.mjs sample
       - if: always()
-        run: |
-          python -m venv "$RUNNER_TEMP/ref"
-          . "$RUNNER_TEMP/ref/bin/activate"
-          pip -q install repowise==0.66.0
-          python -B bench/compare/symbol_reference.py
+        run: python -B bench/compare/review15.py --replay

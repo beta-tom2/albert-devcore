@@ -1,0 +1,2821 @@
+{
+ "v1.4.0": {
+  "js": {
+   "fixture": "a6d63bbdf5c041df2312a58093b4e07ba3b5348b65ae90ed2f51244a3bec9106",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 40,
+   "proposed": 40,
+   "false_positives": 0,
+   "false_negatives": 10,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 0.8,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "re-export",
+     "billing_view.js",
+     15,
+     "billing.js",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "billing_view.js",
+     17,
+     "billing.js",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "shipping_view.js",
+     15,
+     "shipping.js",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "shipping_view.js",
+     17,
+     "shipping.js",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "inventory_view.js",
+     15,
+     "inventory.js",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "inventory_view.js",
+     17,
+     "inventory.js",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "pricing_view.js",
+     15,
+     "pricing.js",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "pricing_view.js",
+     17,
+     "pricing.js",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "returns_view.js",
+     15,
+     "returns.js",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "returns_view.js",
+     17,
+     "returns.js",
+     9,
+     []
+    ]
+   ]
+  },
+  "ts": {
+   "fixture": "80046ed14694ef370c6db721e25dda77d80dd617c79b8a7f6631bd901821590f",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 40,
+   "proposed": 40,
+   "false_positives": 0,
+   "false_negatives": 10,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 0.8,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "re-export",
+     "billing_view.ts",
+     15,
+     "billing.ts",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "billing_view.ts",
+     17,
+     "billing.ts",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "shipping_view.ts",
+     15,
+     "shipping.ts",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "shipping_view.ts",
+     17,
+     "shipping.ts",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "inventory_view.ts",
+     15,
+     "inventory.ts",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "inventory_view.ts",
+     17,
+     "inventory.ts",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "pricing_view.ts",
+     15,
+     "pricing.ts",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "pricing_view.ts",
+     17,
+     "pricing.ts",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "returns_view.ts",
+     15,
+     "returns.ts",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "returns_view.ts",
+     17,
+     "returns.ts",
+     9,
+     []
+    ]
+   ]
+  },
+  "tsx": {
+   "fixture": "d077e2e96748645517583b4e4e74a008aa395c6dab292c261005f81ea930fed2",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 40,
+   "proposed": 40,
+   "false_positives": 0,
+   "false_negatives": 10,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 0.8,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "re-export",
+     "billing_view.tsx",
+     16,
+     "billing.tsx",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "billing_view.tsx",
+     18,
+     "billing.tsx",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "shipping_view.tsx",
+     16,
+     "shipping.tsx",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "shipping_view.tsx",
+     18,
+     "shipping.tsx",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "inventory_view.tsx",
+     16,
+     "inventory.tsx",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "inventory_view.tsx",
+     18,
+     "inventory.tsx",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "pricing_view.tsx",
+     16,
+     "pricing.tsx",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "pricing_view.tsx",
+     18,
+     "pricing.tsx",
+     9,
+     []
+    ],
+    [
+     "re-export",
+     "returns_view.tsx",
+     16,
+     "returns.tsx",
+     7,
+     []
+    ],
+    [
+     "re-export alias",
+     "returns_view.tsx",
+     18,
+     "returns.tsx",
+     9,
+     []
+    ]
+   ]
+  },
+  "py": {
+   "fixture": "9547c66ba29107747ed2ad710d3bb3c4f9506278aee0741cd8f598977cec8371",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 45,
+   "proposed": 45,
+   "false_positives": 0,
+   "false_negatives": 5,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 0.9,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "from package",
+     "billing/view.py",
+     18,
+     "billing/rates.py",
+     5,
+     []
+    ],
+    [
+     "from package",
+     "shipping/view.py",
+     18,
+     "shipping/rates.py",
+     5,
+     []
+    ],
+    [
+     "from package",
+     "inventory/view.py",
+     18,
+     "inventory/rates.py",
+     5,
+     []
+    ],
+    [
+     "from package",
+     "pricing/view.py",
+     18,
+     "pricing/rates.py",
+     5,
+     []
+    ],
+    [
+     "from package",
+     "returns/view.py",
+     18,
+     "returns/rates.py",
+     5,
+     []
+    ]
+   ]
+  },
+  "java": {
+   "fixture": "146fd79c095688727818b8e2a4986742ef98ab5c43e3721d4313f4f094c8298f",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 0,
+   "proposed": 0,
+   "false_positives": 0,
+   "false_negatives": 50,
+   "rejected": 25,
+   "precision": null,
+   "recall": 0,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "overload arity",
+     "BillingView.java",
+     11,
+     "billing/Rates.java",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "BillingView.java",
+     12,
+     "billing/Rates.java",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "BillingView.java",
+     13,
+     "billing/Rates.java",
+     8,
+     []
+    ],
+    [
+     "class",
+     "BillingView.java",
+     14,
+     "billing/Rates.java",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "BillingView.java",
+     15,
+     "billing/Rates.java",
+     10,
+     []
+    ],
+    [
+     "static import",
+     "BillingView.java",
+     16,
+     "billing/Rates.java",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.java",
+     17,
+     "billing/Rates.java",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.java",
+     18,
+     "billing/Rates.java",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.java",
+     19,
+     "billing/Rates.java",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "BillingView.java",
+     20,
+     "billing/Rates.java",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "ShippingView.java",
+     11,
+     "shipping/Rates.java",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "ShippingView.java",
+     12,
+     "shipping/Rates.java",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "ShippingView.java",
+     13,
+     "shipping/Rates.java",
+     8,
+     []
+    ],
+    [
+     "class",
+     "ShippingView.java",
+     14,
+     "shipping/Rates.java",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "ShippingView.java",
+     15,
+     "shipping/Rates.java",
+     10,
+     []
+    ],
+    [
+     "static import",
+     "ShippingView.java",
+     16,
+     "shipping/Rates.java",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.java",
+     17,
+     "shipping/Rates.java",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.java",
+     18,
+     "shipping/Rates.java",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.java",
+     19,
+     "shipping/Rates.java",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "ShippingView.java",
+     20,
+     "shipping/Rates.java",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "InventoryView.java",
+     11,
+     "inventory/Rates.java",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "InventoryView.java",
+     12,
+     "inventory/Rates.java",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "InventoryView.java",
+     13,
+     "inventory/Rates.java",
+     8,
+     []
+    ],
+    [
+     "class",
+     "InventoryView.java",
+     14,
+     "inventory/Rates.java",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "InventoryView.java",
+     15,
+     "inventory/Rates.java",
+     10,
+     []
+    ],
+    [
+     "static import",
+     "InventoryView.java",
+     16,
+     "inventory/Rates.java",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.java",
+     17,
+     "inventory/Rates.java",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.java",
+     18,
+     "inventory/Rates.java",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.java",
+     19,
+     "inventory/Rates.java",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "InventoryView.java",
+     20,
+     "inventory/Rates.java",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "PricingView.java",
+     11,
+     "pricing/Rates.java",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "PricingView.java",
+     12,
+     "pricing/Rates.java",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "PricingView.java",
+     13,
+     "pricing/Rates.java",
+     8,
+     []
+    ],
+    [
+     "class",
+     "PricingView.java",
+     14,
+     "pricing/Rates.java",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "PricingView.java",
+     15,
+     "pricing/Rates.java",
+     10,
+     []
+    ],
+    [
+     "static import",
+     "PricingView.java",
+     16,
+     "pricing/Rates.java",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.java",
+     17,
+     "pricing/Rates.java",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.java",
+     18,
+     "pricing/Rates.java",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.java",
+     19,
+     "pricing/Rates.java",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "PricingView.java",
+     20,
+     "pricing/Rates.java",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "ReturnsView.java",
+     11,
+     "returns/Rates.java",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "ReturnsView.java",
+     12,
+     "returns/Rates.java",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "ReturnsView.java",
+     13,
+     "returns/Rates.java",
+     8,
+     []
+    ],
+    [
+     "class",
+     "ReturnsView.java",
+     14,
+     "returns/Rates.java",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "ReturnsView.java",
+     15,
+     "returns/Rates.java",
+     10,
+     []
+    ],
+    [
+     "static import",
+     "ReturnsView.java",
+     16,
+     "returns/Rates.java",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.java",
+     17,
+     "returns/Rates.java",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.java",
+     18,
+     "returns/Rates.java",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.java",
+     19,
+     "returns/Rates.java",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "ReturnsView.java",
+     20,
+     "returns/Rates.java",
+     3,
+     []
+    ]
+   ]
+  },
+  "cs": {
+   "fixture": "7658da5a60fdedc1e05b45d79040245aa753cf783f39d48cceaaa83e2cee3a55",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 0,
+   "proposed": 0,
+   "false_positives": 0,
+   "false_negatives": 50,
+   "rejected": 25,
+   "precision": null,
+   "recall": 0,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "overload arity",
+     "BillingView.cs",
+     10,
+     "billing/Rates.cs",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "BillingView.cs",
+     11,
+     "billing/Rates.cs",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "BillingView.cs",
+     12,
+     "billing/Rates.cs",
+     8,
+     []
+    ],
+    [
+     "class",
+     "BillingView.cs",
+     13,
+     "billing/Rates.cs",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "BillingView.cs",
+     14,
+     "billing/Rates.cs",
+     10,
+     []
+    ],
+    [
+     "class",
+     "BillingView.cs",
+     15,
+     "billing/Rates.cs",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.cs",
+     16,
+     "billing/Rates.cs",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.cs",
+     17,
+     "billing/Rates.cs",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "BillingView.cs",
+     18,
+     "billing/Rates.cs",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "BillingView.cs",
+     19,
+     "billing/Rates.cs",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "ShippingView.cs",
+     10,
+     "shipping/Rates.cs",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "ShippingView.cs",
+     11,
+     "shipping/Rates.cs",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "ShippingView.cs",
+     12,
+     "shipping/Rates.cs",
+     8,
+     []
+    ],
+    [
+     "class",
+     "ShippingView.cs",
+     13,
+     "shipping/Rates.cs",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "ShippingView.cs",
+     14,
+     "shipping/Rates.cs",
+     10,
+     []
+    ],
+    [
+     "class",
+     "ShippingView.cs",
+     15,
+     "shipping/Rates.cs",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.cs",
+     16,
+     "shipping/Rates.cs",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.cs",
+     17,
+     "shipping/Rates.cs",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "ShippingView.cs",
+     18,
+     "shipping/Rates.cs",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "ShippingView.cs",
+     19,
+     "shipping/Rates.cs",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "InventoryView.cs",
+     10,
+     "inventory/Rates.cs",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "InventoryView.cs",
+     11,
+     "inventory/Rates.cs",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "InventoryView.cs",
+     12,
+     "inventory/Rates.cs",
+     8,
+     []
+    ],
+    [
+     "class",
+     "InventoryView.cs",
+     13,
+     "inventory/Rates.cs",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "InventoryView.cs",
+     14,
+     "inventory/Rates.cs",
+     10,
+     []
+    ],
+    [
+     "class",
+     "InventoryView.cs",
+     15,
+     "inventory/Rates.cs",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.cs",
+     16,
+     "inventory/Rates.cs",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.cs",
+     17,
+     "inventory/Rates.cs",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "InventoryView.cs",
+     18,
+     "inventory/Rates.cs",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "InventoryView.cs",
+     19,
+     "inventory/Rates.cs",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "PricingView.cs",
+     10,
+     "pricing/Rates.cs",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "PricingView.cs",
+     11,
+     "pricing/Rates.cs",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "PricingView.cs",
+     12,
+     "pricing/Rates.cs",
+     8,
+     []
+    ],
+    [
+     "class",
+     "PricingView.cs",
+     13,
+     "pricing/Rates.cs",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "PricingView.cs",
+     14,
+     "pricing/Rates.cs",
+     10,
+     []
+    ],
+    [
+     "class",
+     "PricingView.cs",
+     15,
+     "pricing/Rates.cs",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.cs",
+     16,
+     "pricing/Rates.cs",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.cs",
+     17,
+     "pricing/Rates.cs",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "PricingView.cs",
+     18,
+     "pricing/Rates.cs",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "PricingView.cs",
+     19,
+     "pricing/Rates.cs",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "ReturnsView.cs",
+     10,
+     "returns/Rates.cs",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "ReturnsView.cs",
+     11,
+     "returns/Rates.cs",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "ReturnsView.cs",
+     12,
+     "returns/Rates.cs",
+     8,
+     []
+    ],
+    [
+     "class",
+     "ReturnsView.cs",
+     13,
+     "returns/Rates.cs",
+     9,
+     []
+    ],
+    [
+     "qualified",
+     "ReturnsView.cs",
+     14,
+     "returns/Rates.cs",
+     10,
+     []
+    ],
+    [
+     "class",
+     "ReturnsView.cs",
+     15,
+     "returns/Rates.cs",
+     11,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.cs",
+     16,
+     "returns/Rates.cs",
+     12,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.cs",
+     17,
+     "returns/Rates.cs",
+     13,
+     []
+    ],
+    [
+     "typed parameter",
+     "ReturnsView.cs",
+     18,
+     "returns/Rates.cs",
+     14,
+     []
+    ],
+    [
+     "inherited",
+     "ReturnsView.cs",
+     19,
+     "returns/Rates.cs",
+     3,
+     []
+    ]
+   ]
+  },
+  "kt": {
+   "fixture": "72744843adfde010784af834b7a3a6ccc0e13438416dcfb41810c3eef5c83a8e",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 0,
+   "proposed": 0,
+   "false_positives": 0,
+   "false_negatives": 50,
+   "rejected": 25,
+   "precision": null,
+   "recall": 0,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "overload arity",
+     "billing_view.kt",
+     12,
+     "billing/Rates.kt",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "billing_view.kt",
+     13,
+     "billing/Rates.kt",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "billing_view.kt",
+     14,
+     "billing/Rates.kt",
+     8,
+     []
+    ],
+    [
+     "typed parameter",
+     "billing_view.kt",
+     15,
+     "billing/Rates.kt",
+     9,
+     []
+    ],
+    [
+     "typed parameter",
+     "billing_view.kt",
+     16,
+     "billing/Rates.kt",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "billing_view.kt",
+     17,
+     "billing/Rates.kt",
+     12,
+     []
+    ],
+    [
+     "named",
+     "billing_view.kt",
+     18,
+     "billing/Rates.kt",
+     13,
+     []
+    ],
+    [
+     "alias",
+     "billing_view.kt",
+     19,
+     "billing/Rates.kt",
+     14,
+     []
+    ],
+    [
+     "qualified",
+     "billing_view.kt",
+     20,
+     "billing/Rates.kt",
+     15,
+     []
+    ],
+    [
+     "inherited",
+     "billing_view.kt",
+     21,
+     "billing/Rates.kt",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "shipping_view.kt",
+     12,
+     "shipping/Rates.kt",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "shipping_view.kt",
+     13,
+     "shipping/Rates.kt",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "shipping_view.kt",
+     14,
+     "shipping/Rates.kt",
+     8,
+     []
+    ],
+    [
+     "typed parameter",
+     "shipping_view.kt",
+     15,
+     "shipping/Rates.kt",
+     9,
+     []
+    ],
+    [
+     "typed parameter",
+     "shipping_view.kt",
+     16,
+     "shipping/Rates.kt",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "shipping_view.kt",
+     17,
+     "shipping/Rates.kt",
+     12,
+     []
+    ],
+    [
+     "named",
+     "shipping_view.kt",
+     18,
+     "shipping/Rates.kt",
+     13,
+     []
+    ],
+    [
+     "alias",
+     "shipping_view.kt",
+     19,
+     "shipping/Rates.kt",
+     14,
+     []
+    ],
+    [
+     "qualified",
+     "shipping_view.kt",
+     20,
+     "shipping/Rates.kt",
+     15,
+     []
+    ],
+    [
+     "inherited",
+     "shipping_view.kt",
+     21,
+     "shipping/Rates.kt",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "inventory_view.kt",
+     12,
+     "inventory/Rates.kt",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "inventory_view.kt",
+     13,
+     "inventory/Rates.kt",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "inventory_view.kt",
+     14,
+     "inventory/Rates.kt",
+     8,
+     []
+    ],
+    [
+     "typed parameter",
+     "inventory_view.kt",
+     15,
+     "inventory/Rates.kt",
+     9,
+     []
+    ],
+    [
+     "typed parameter",
+     "inventory_view.kt",
+     16,
+     "inventory/Rates.kt",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "inventory_view.kt",
+     17,
+     "inventory/Rates.kt",
+     12,
+     []
+    ],
+    [
+     "named",
+     "inventory_view.kt",
+     18,
+     "inventory/Rates.kt",
+     13,
+     []
+    ],
+    [
+     "alias",
+     "inventory_view.kt",
+     19,
+     "inventory/Rates.kt",
+     14,
+     []
+    ],
+    [
+     "qualified",
+     "inventory_view.kt",
+     20,
+     "inventory/Rates.kt",
+     15,
+     []
+    ],
+    [
+     "inherited",
+     "inventory_view.kt",
+     21,
+     "inventory/Rates.kt",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "pricing_view.kt",
+     12,
+     "pricing/Rates.kt",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "pricing_view.kt",
+     13,
+     "pricing/Rates.kt",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "pricing_view.kt",
+     14,
+     "pricing/Rates.kt",
+     8,
+     []
+    ],
+    [
+     "typed parameter",
+     "pricing_view.kt",
+     15,
+     "pricing/Rates.kt",
+     9,
+     []
+    ],
+    [
+     "typed parameter",
+     "pricing_view.kt",
+     16,
+     "pricing/Rates.kt",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "pricing_view.kt",
+     17,
+     "pricing/Rates.kt",
+     12,
+     []
+    ],
+    [
+     "named",
+     "pricing_view.kt",
+     18,
+     "pricing/Rates.kt",
+     13,
+     []
+    ],
+    [
+     "alias",
+     "pricing_view.kt",
+     19,
+     "pricing/Rates.kt",
+     14,
+     []
+    ],
+    [
+     "qualified",
+     "pricing_view.kt",
+     20,
+     "pricing/Rates.kt",
+     15,
+     []
+    ],
+    [
+     "inherited",
+     "pricing_view.kt",
+     21,
+     "pricing/Rates.kt",
+     3,
+     []
+    ],
+    [
+     "overload arity",
+     "returns_view.kt",
+     12,
+     "returns/Rates.kt",
+     6,
+     []
+    ],
+    [
+     "overload int",
+     "returns_view.kt",
+     13,
+     "returns/Rates.kt",
+     7,
+     []
+    ],
+    [
+     "overload string",
+     "returns_view.kt",
+     14,
+     "returns/Rates.kt",
+     8,
+     []
+    ],
+    [
+     "typed parameter",
+     "returns_view.kt",
+     15,
+     "returns/Rates.kt",
+     9,
+     []
+    ],
+    [
+     "typed parameter",
+     "returns_view.kt",
+     16,
+     "returns/Rates.kt",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "returns_view.kt",
+     17,
+     "returns/Rates.kt",
+     12,
+     []
+    ],
+    [
+     "named",
+     "returns_view.kt",
+     18,
+     "returns/Rates.kt",
+     13,
+     []
+    ],
+    [
+     "alias",
+     "returns_view.kt",
+     19,
+     "returns/Rates.kt",
+     14,
+     []
+    ],
+    [
+     "qualified",
+     "returns_view.kt",
+     20,
+     "returns/Rates.kt",
+     15,
+     []
+    ],
+    [
+     "inherited",
+     "returns_view.kt",
+     21,
+     "returns/Rates.kt",
+     3,
+     []
+    ]
+   ]
+  },
+  "go": {
+   "fixture": "c4b742d144eb3de8d8a37b44fe174421e234f28cc78107bfd3fc27cc875187b5",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 0,
+   "proposed": 0,
+   "false_positives": 0,
+   "false_negatives": 50,
+   "rejected": 25,
+   "precision": null,
+   "recall": 0,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "package",
+     "billing_view.go",
+     12,
+     "billing/rates.go",
+     2,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     13,
+     "billing/rates.go",
+     3,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     14,
+     "billing/rates.go",
+     4,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     15,
+     "billing/rates.go",
+     5,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     16,
+     "billing/rates.go",
+     6,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     17,
+     "billing/rates.go",
+     7,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     18,
+     "billing/rates.go",
+     8,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     19,
+     "billing/rates.go",
+     9,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     20,
+     "billing/rates.go",
+     10,
+     []
+    ],
+    [
+     "package",
+     "billing_view.go",
+     21,
+     "billing/rates.go",
+     11,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     14,
+     "shipping/rates.go",
+     2,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     15,
+     "shipping/rates.go",
+     3,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     16,
+     "shipping/rates.go",
+     4,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     17,
+     "shipping/rates.go",
+     5,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     18,
+     "shipping/rates.go",
+     6,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     19,
+     "shipping/rates.go",
+     7,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     20,
+     "shipping/rates.go",
+     8,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     21,
+     "shipping/rates.go",
+     9,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     22,
+     "shipping/rates.go",
+     10,
+     []
+    ],
+    [
+     "grouped alias",
+     "shipping_view.go",
+     23,
+     "shipping/rates.go",
+     11,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     12,
+     "inventory/rates.go",
+     2,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     13,
+     "inventory/rates.go",
+     3,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     14,
+     "inventory/rates.go",
+     4,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     15,
+     "inventory/rates.go",
+     5,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     16,
+     "inventory/rates.go",
+     6,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     17,
+     "inventory/rates.go",
+     7,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     18,
+     "inventory/rates.go",
+     8,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     19,
+     "inventory/rates.go",
+     9,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     20,
+     "inventory/rates.go",
+     10,
+     []
+    ],
+    [
+     "package",
+     "inventory_view.go",
+     21,
+     "inventory/rates.go",
+     11,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     14,
+     "pricing/rates.go",
+     2,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     15,
+     "pricing/rates.go",
+     3,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     16,
+     "pricing/rates.go",
+     4,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     17,
+     "pricing/rates.go",
+     5,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     18,
+     "pricing/rates.go",
+     6,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     19,
+     "pricing/rates.go",
+     7,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     20,
+     "pricing/rates.go",
+     8,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     21,
+     "pricing/rates.go",
+     9,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     22,
+     "pricing/rates.go",
+     10,
+     []
+    ],
+    [
+     "grouped alias",
+     "pricing_view.go",
+     23,
+     "pricing/rates.go",
+     11,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     12,
+     "returns/rates.go",
+     2,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     13,
+     "returns/rates.go",
+     3,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     14,
+     "returns/rates.go",
+     4,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     15,
+     "returns/rates.go",
+     5,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     16,
+     "returns/rates.go",
+     6,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     17,
+     "returns/rates.go",
+     7,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     18,
+     "returns/rates.go",
+     8,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     19,
+     "returns/rates.go",
+     9,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     20,
+     "returns/rates.go",
+     10,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     21,
+     "returns/rates.go",
+     11,
+     []
+    ]
+   ]
+  },
+  "rs": {
+   "fixture": "41f95769fb2683c58fc0992302e13584e750f14d50d988e27d76b37df6381a2c",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 0,
+   "proposed": 0,
+   "false_positives": 0,
+   "false_negatives": 50,
+   "rejected": 25,
+   "precision": null,
+   "recall": 0,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "alias",
+     "billing_view.rs",
+     11,
+     "billing.rs",
+     1,
+     []
+    ],
+    [
+     "group",
+     "billing_view.rs",
+     12,
+     "billing.rs",
+     2,
+     []
+    ],
+    [
+     "group alias",
+     "billing_view.rs",
+     13,
+     "billing.rs",
+     3,
+     []
+    ],
+    [
+     "group",
+     "billing_view.rs",
+     14,
+     "billing.rs",
+     4,
+     []
+    ],
+    [
+     "module alias",
+     "billing_view.rs",
+     15,
+     "billing.rs",
+     5,
+     []
+    ],
+    [
+     "module alias",
+     "billing_view.rs",
+     16,
+     "billing.rs",
+     6,
+     []
+    ],
+    [
+     "absolute",
+     "billing_view.rs",
+     17,
+     "billing.rs",
+     7,
+     []
+    ],
+    [
+     "absolute",
+     "billing_view.rs",
+     18,
+     "billing.rs",
+     8,
+     []
+    ],
+    [
+     "absolute",
+     "billing_view.rs",
+     19,
+     "billing.rs",
+     9,
+     []
+    ],
+    [
+     "absolute",
+     "billing_view.rs",
+     20,
+     "billing.rs",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "shipping_view.rs",
+     11,
+     "shipping.rs",
+     1,
+     []
+    ],
+    [
+     "group",
+     "shipping_view.rs",
+     12,
+     "shipping.rs",
+     2,
+     []
+    ],
+    [
+     "group alias",
+     "shipping_view.rs",
+     13,
+     "shipping.rs",
+     3,
+     []
+    ],
+    [
+     "group",
+     "shipping_view.rs",
+     14,
+     "shipping.rs",
+     4,
+     []
+    ],
+    [
+     "module alias",
+     "shipping_view.rs",
+     15,
+     "shipping.rs",
+     5,
+     []
+    ],
+    [
+     "module alias",
+     "shipping_view.rs",
+     16,
+     "shipping.rs",
+     6,
+     []
+    ],
+    [
+     "absolute",
+     "shipping_view.rs",
+     17,
+     "shipping.rs",
+     7,
+     []
+    ],
+    [
+     "absolute",
+     "shipping_view.rs",
+     18,
+     "shipping.rs",
+     8,
+     []
+    ],
+    [
+     "absolute",
+     "shipping_view.rs",
+     19,
+     "shipping.rs",
+     9,
+     []
+    ],
+    [
+     "absolute",
+     "shipping_view.rs",
+     20,
+     "shipping.rs",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "inventory_view.rs",
+     11,
+     "inventory.rs",
+     1,
+     []
+    ],
+    [
+     "group",
+     "inventory_view.rs",
+     12,
+     "inventory.rs",
+     2,
+     []
+    ],
+    [
+     "group alias",
+     "inventory_view.rs",
+     13,
+     "inventory.rs",
+     3,
+     []
+    ],
+    [
+     "group",
+     "inventory_view.rs",
+     14,
+     "inventory.rs",
+     4,
+     []
+    ],
+    [
+     "module alias",
+     "inventory_view.rs",
+     15,
+     "inventory.rs",
+     5,
+     []
+    ],
+    [
+     "module alias",
+     "inventory_view.rs",
+     16,
+     "inventory.rs",
+     6,
+     []
+    ],
+    [
+     "absolute",
+     "inventory_view.rs",
+     17,
+     "inventory.rs",
+     7,
+     []
+    ],
+    [
+     "absolute",
+     "inventory_view.rs",
+     18,
+     "inventory.rs",
+     8,
+     []
+    ],
+    [
+     "absolute",
+     "inventory_view.rs",
+     19,
+     "inventory.rs",
+     9,
+     []
+    ],
+    [
+     "absolute",
+     "inventory_view.rs",
+     20,
+     "inventory.rs",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "pricing_view.rs",
+     11,
+     "pricing.rs",
+     1,
+     []
+    ],
+    [
+     "group",
+     "pricing_view.rs",
+     12,
+     "pricing.rs",
+     2,
+     []
+    ],
+    [
+     "group alias",
+     "pricing_view.rs",
+     13,
+     "pricing.rs",
+     3,
+     []
+    ],
+    [
+     "group",
+     "pricing_view.rs",
+     14,
+     "pricing.rs",
+     4,
+     []
+    ],
+    [
+     "module alias",
+     "pricing_view.rs",
+     15,
+     "pricing.rs",
+     5,
+     []
+    ],
+    [
+     "module alias",
+     "pricing_view.rs",
+     16,
+     "pricing.rs",
+     6,
+     []
+    ],
+    [
+     "absolute",
+     "pricing_view.rs",
+     17,
+     "pricing.rs",
+     7,
+     []
+    ],
+    [
+     "absolute",
+     "pricing_view.rs",
+     18,
+     "pricing.rs",
+     8,
+     []
+    ],
+    [
+     "absolute",
+     "pricing_view.rs",
+     19,
+     "pricing.rs",
+     9,
+     []
+    ],
+    [
+     "absolute",
+     "pricing_view.rs",
+     20,
+     "pricing.rs",
+     10,
+     []
+    ],
+    [
+     "alias",
+     "returns_view.rs",
+     11,
+     "returns.rs",
+     1,
+     []
+    ],
+    [
+     "group",
+     "returns_view.rs",
+     12,
+     "returns.rs",
+     2,
+     []
+    ],
+    [
+     "group alias",
+     "returns_view.rs",
+     13,
+     "returns.rs",
+     3,
+     []
+    ],
+    [
+     "group",
+     "returns_view.rs",
+     14,
+     "returns.rs",
+     4,
+     []
+    ],
+    [
+     "module alias",
+     "returns_view.rs",
+     15,
+     "returns.rs",
+     5,
+     []
+    ],
+    [
+     "module alias",
+     "returns_view.rs",
+     16,
+     "returns.rs",
+     6,
+     []
+    ],
+    [
+     "absolute",
+     "returns_view.rs",
+     17,
+     "returns.rs",
+     7,
+     []
+    ],
+    [
+     "absolute",
+     "returns_view.rs",
+     18,
+     "returns.rs",
+     8,
+     []
+    ],
+    [
+     "absolute",
+     "returns_view.rs",
+     19,
+     "returns.rs",
+     9,
+     []
+    ],
+    [
+     "absolute",
+     "returns_view.rs",
+     20,
+     "returns.rs",
+     10,
+     []
+    ]
+   ]
+  }
+ },
+ "v1.5.0": {
+  "js": {
+   "fixture": "a6d63bbdf5c041df2312a58093b4e07ba3b5348b65ae90ed2f51244a3bec9106",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "ts": {
+   "fixture": "80046ed14694ef370c6db721e25dda77d80dd617c79b8a7f6631bd901821590f",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "tsx": {
+   "fixture": "d077e2e96748645517583b4e4e74a008aa395c6dab292c261005f81ea930fed2",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "py": {
+   "fixture": "9547c66ba29107747ed2ad710d3bb3c4f9506278aee0741cd8f598977cec8371",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "java": {
+   "fixture": "146fd79c095688727818b8e2a4986742ef98ab5c43e3721d4313f4f094c8298f",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "cs": {
+   "fixture": "7658da5a60fdedc1e05b45d79040245aa753cf783f39d48cceaaa83e2cee3a55",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "kt": {
+   "fixture": "72744843adfde010784af834b7a3a6ccc0e13438416dcfb41810c3eef5c83a8e",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "go": {
+   "fixture": "c4b742d144eb3de8d8a37b44fe174421e234f28cc78107bfd3fc27cc875187b5",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "rs": {
+   "fixture": "41f95769fb2683c58fc0992302e13584e750f14d50d988e27d76b37df6381a2c",
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  }
+ },
+ "repowise": {
+  "js": {
+   "fixture": "a6d63bbdf5c041df2312a58093b4e07ba3b5348b65ae90ed2f51244a3bec9106",
+   "version": "0.66.0",
+   "symbols": 90,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "ts": {
+   "fixture": "80046ed14694ef370c6db721e25dda77d80dd617c79b8a7f6631bd901821590f",
+   "version": "0.66.0",
+   "symbols": 90,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "tsx": {
+   "fixture": "d077e2e96748645517583b4e4e74a008aa395c6dab292c261005f81ea930fed2",
+   "version": "0.66.0",
+   "symbols": 95,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "py": {
+   "fixture": "9547c66ba29107747ed2ad710d3bb3c4f9506278aee0741cd8f598977cec8371",
+   "version": "0.66.0",
+   "symbols": 100,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "java": {
+   "fixture": "146fd79c095688727818b8e2a4986742ef98ab5c43e3721d4313f4f094c8298f",
+   "version": "0.66.0",
+   "symbols": 105,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "cs": {
+   "fixture": "7658da5a60fdedc1e05b45d79040245aa753cf783f39d48cceaaa83e2cee3a55",
+   "version": "0.66.0",
+   "symbols": 110,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "kt": {
+   "fixture": "72744843adfde010784af834b7a3a6ccc0e13438416dcfb41810c3eef5c83a8e",
+   "version": "0.66.0",
+   "symbols": 100,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  },
+  "go": {
+   "fixture": "c4b742d144eb3de8d8a37b44fe174421e234f28cc78107bfd3fc27cc875187b5",
+   "version": "0.66.0",
+   "symbols": 85,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 40,
+   "proposed": 40,
+   "false_positives": 0,
+   "false_negatives": 10,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 0.8,
+   "unscored_edges": 0,
+   "errors": [
+    [
+     "declared package",
+     "returns_view.go",
+     12,
+     "returns/rates.go",
+     2,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     13,
+     "returns/rates.go",
+     3,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     14,
+     "returns/rates.go",
+     4,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     15,
+     "returns/rates.go",
+     5,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     16,
+     "returns/rates.go",
+     6,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     17,
+     "returns/rates.go",
+     7,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     18,
+     "returns/rates.go",
+     8,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     19,
+     "returns/rates.go",
+     9,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     20,
+     "returns/rates.go",
+     10,
+     []
+    ],
+    [
+     "declared package",
+     "returns_view.go",
+     21,
+     "returns/rates.go",
+     11,
+     []
+    ]
+   ]
+  },
+  "rs": {
+   "fixture": "41f95769fb2683c58fc0992302e13584e750f14d50d988e27d76b37df6381a2c",
+   "version": "0.66.0",
+   "symbols": 91,
+   "unlocated": 0,
+   "positives": 50,
+   "negatives": 25,
+   "correct": 50,
+   "proposed": 50,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "rejected": 25,
+   "precision": 1,
+   "recall": 1,
+   "unscored_edges": 0,
+   "errors": []
+  }
+ },
+ "runtime": {
+  "js": {
+   "fixture": "a6d63bbdf5c041df2312a58093b4e07ba3b5348b65ae90ed2f51244a3bec9106",
+   "verified": 75
+  },
+  "ts": {
+   "fixture": "80046ed14694ef370c6db721e25dda77d80dd617c79b8a7f6631bd901821590f",
+   "verified": 75
+  },
+  "tsx": {
+   "fixture": "d077e2e96748645517583b4e4e74a008aa395c6dab292c261005f81ea930fed2",
+   "verified": 75
+  },
+  "py": {
+   "fixture": "9547c66ba29107747ed2ad710d3bb3c4f9506278aee0741cd8f598977cec8371",
+   "verified": 75
+  },
+  "java": {
+   "fixture": "146fd79c095688727818b8e2a4986742ef98ab5c43e3721d4313f4f094c8298f",
+   "verified": 75
+  },
+  "cs": {
+   "fixture": "7658da5a60fdedc1e05b45d79040245aa753cf783f39d48cceaaa83e2cee3a55",
+   "verified": 75
+  },
+  "kt": {
+   "fixture": "72744843adfde010784af834b7a3a6ccc0e13438416dcfb41810c3eef5c83a8e",
+   "verified": 75
+  },
+  "go": {
+   "fixture": "c4b742d144eb3de8d8a37b44fe174421e234f28cc78107bfd3fc27cc875187b5",
+   "verified": 75
+  },
+  "rs": {
+   "fixture": "41f95769fb2683c58fc0992302e13584e750f14d50d988e27d76b37df6381a2c",
+   "verified": 75
+  }
+ }
+}

@@ -71,7 +71,7 @@ def score(fixture, edges):
         raise ValueError("Invalid probe count")
     return dict(positives=positives, negatives=negatives, correct=hits, proposed=proposed,
                 false_positives=proposed-hits, false_negatives=positives-hits,
-                rejected=rejected, precision=hits/proposed if proposed else 0,
+                rejected=rejected, precision=hits/proposed if proposed else None,
                 recall=hits/positives, unscored_edges=sum(map(len,proposals.values())),
                 errors=misses)
 
