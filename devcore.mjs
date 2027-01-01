@@ -1,11 +1,13 @@
 // DevCore portable reading plan. No providers, project scripts or dependency installs.
 import { parseArgs } from 'node:util';
-import { UsageError, fail } from './lib/scan.mjs';
+import { historyHints } from './lib/history.mjs';
+import { UsageError, fail, trackedNames } from './lib/scan.mjs';
 import { makePlan, normalizePath, plan, VERSION } from './lib/plan.mjs';
 
 const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs demo
   node devcore.mjs plan --project <git-root> (--task <text> | --changes | --focus <file>) [--budget <bytes>] [--json]
+  node devcore.mjs history --project <git-root> --focus <tracked-file> [--public-names] [--json]
   node devcore.mjs mcp --project <git-root> [--exclude <path>]
   --focus <file>    Inspect one eligible file and its neighbors, even in a clean checkout.
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
@@ -14,6 +16,7 @@ const help = `DevCore | Local file selection with Node.js 20+
   --ast-python <p>  Optional absolute path to a trusted Python with Tree-sitter.
   --no-links        Skip import and call hints. Keep name-based matching.
   --changes         Select edits, new files and related tests without a task.
+  --public-names    History only. Include configuration names in a public checkout.
   --exclude <path>  Omit a project-relative file or directory. Repeat as needed.
 Use a trusted local Git checkout. Default budget 32768 bytes, maximum 16777216.
 Plans contain paths and evidence, no source or task text. Review paths before sharing.
@@ -48,6 +51,25 @@ async function main([command, ...args]) {
       { path: 'src/pricing.js', text }, { path: 'z/copy.js', text },
       { path: 'tests/pricing.test.js', text: 'test("sum");' }, { path: 'src/colors.js', text: 'const blue = 1;' }
     ] }, 'InvoiceTotal', 32768));
+  }
+  if (command === 'history') {
+    const { values: v } = parseArgs({args, options:{
+      project:{type:'string'}, focus:{type:'string'}, exclude:{type:'string',multiple:true,default:[]},
+      'public-names':{type:'boolean'}, json:{type:'boolean'}
+    }});
+    if (!v.project || !v.focus) fail('Provide a project root and a tracked focus file.');
+    const paths = v.exclude.map(input=>normalizePath(input).toLowerCase());
+    const wanted = normalizePath(v.focus);
+    const {records,git,truncated} = trackedNames(v.project,paths,v['public-names']);
+    const focus = records.find(f=>f.path.normalize('NFC')===wanted);
+    if (!focus) fail('Tracked path unavailable or excluded.');
+    const data = historyHints(git,records,new Set([focus.path]));
+    data.truncated ||= truncated;
+    if (v.json) return console.log(JSON.stringify({schemaVersion:1,...data},null,2));
+    console.log('History | ' + data.commits + ' commits, ' + data.matches.length + ' partners' + (data.truncated ? ' (partial)' : ''));
+    if (data.unavailable) console.log('History unavailable.');
+    for (const m of data.matches) console.log('  ' + m.path + ' · ' + m.count + ' co-edits · ' + m.score.toFixed(3));
+    return;
   }
   if (command !== 'plan' && command !== 'mcp') fail('Unknown command. Run --help.');
   const options = { 'ast-python': {type:'string'}, project: { type:'string' }, exclude: {type:'string', multiple:true, default:[]} };

@@ -73,13 +73,13 @@ def checkout(repo, env, source, train, paths):
         raise ValueError("Unexpected checkout")
 
 
-def devcore(repo, env, queries):
+def devcore(repo, env, queries, public=False):
     # Call the raw history ranker before filename, graph and byte-budget rules.
     program = """
-const [scanner, history, queries] = process.argv.slice(1);
-const {filesIn} = await import(scanner);
+const [scanner, history, queries, publicNames] = process.argv.slice(1);
+const {filesIn, trackedNames} = await import(scanner);
 const {historyHints} = await import(history);
-const {git, records, truncated} = filesIn(process.cwd());
+const {git, records, truncated} = publicNames === 'yes' ? trackedNames(process.cwd(),[],true) : filesIn(process.cwd());
 if (truncated) throw Error('Partial scan');
 const rankings = new Map();
 for (const path of JSON.parse(queries)) {
@@ -91,7 +91,7 @@ console.log(JSON.stringify(Object.fromEntries(rankings)));
 """
     lib = DEVCORE.parent / "lib"
     return json.loads(command(repo, env, "node", "--input-type=module", "-e", program, "--",
-                              (lib / "scan.mjs").as_uri(), (lib / "history.mjs").as_uri(), json.dumps(queries)))
+                              (lib / "scan.mjs").as_uri(), (lib / "history.mjs").as_uri(), json.dumps(queries), 'yes' if public else 'no'))
 
 
 def repowise(repo, env, queries):
@@ -148,6 +148,11 @@ def measure(name, selection):
             checkout(repo, local, source, train, paths)
             local["GIT_ALLOW_PROTOCOL"] = ""
             ranks = engine(repo, local, queries) if queries else {}
+            if engine is devcore:
+                public = devcore(repo, local, queries, public=True) if queries else {}
+                result["devcore_public_names"] = score(events, paths, public)
+                result["devcore_public_names"]["predictions"] = {
+                    q: [p for p in public[q] if p in paths and p != q][:3] for q in queries}
             result[engine.__name__] = score(events, paths, ranks)
             result[engine.__name__]["predictions"] = {q: [p for p in ranks[q] if p in paths and p != q][:3]
                                                        for q in queries}
