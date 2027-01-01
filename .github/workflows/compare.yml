@@ -1,0 +1,35 @@
+name: Separate compact corrections from broad Git evidence on development data
+on:
+  push:
+    branches: [bench/guard18]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["24 36 0 12","25 37 1 13","26 38 2 14","27 39 3 15","28 40 4 16","29 41 5 17","30 42 6 18","31 43 7 19","32 44 8 20","33 45 9 21","34 46 10 22","35 47 11 23"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evaluate frozen project windows
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          failed=0
+          for i in $BATCH; do
+            echo "PROJECT $i"
+            python -B bench/compare/cohort.py --replay18 "$i" || failed=1
+          done
+          exit "$failed"

@@ -16,12 +16,12 @@ HERE = Path(__file__).resolve().parent
 
 
 def devcore(repo, env, queries, extra=False, forecast=False, confirm=False):
-    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17", "review18") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
     timing = {}
-    if confirm == "review17":
+    if confirm in ("review17", "review18"):
         times = [r["elapsed"] for r in records.values() if r["state"] != "ineligible"]
         if times:
             from math import ceil
@@ -130,14 +130,15 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             local["GIT_ALLOW_PROTOCOL"] = ""
             if engine is devcore:
                 return devcore(repo, local, queries, extra, forecast, confirm)
-            if engine is git_only and confirm == "review17":
+            if engine is git_only and confirm in ("review17", "review18"):
                 return git_only(repo, local, queries, profile=True)
             return engine(repo, local, queries)
 
         ranks, states, rare, timing = isolated(devcore)
-        if confirm == "review17":
+        if confirm in ("review17", "review18"):
             if extra:
-                stored = {r["project"]: r for name in ("d","e")
+                groups = ("f", "g","h","i") if confirm == "review18" else ("d", "e")
+                stored = {r["project"]: r for name in groups
                           for r in map(json.loads,(HERE / f"group-{name}-results.jsonl").read_text().splitlines())}
                 previous = stored[project]
                 if (previous["commits"] != [c for c,_ in events] or
@@ -161,6 +162,10 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                         counts[2] += bool(set(touched).intersection(offered[:1]))
                         counts[3] += bool(set(touched).intersection(offered))
                 limited[mode] = counts
+            if extra and confirm == "review18":
+                if limited["baseline"] != previous["rare"]["regular"]:
+                    raise ValueError("Changed rare subset")
+                limited["repowise"] = previous["rare"]["repowise"]
             return dict(project=project, group=group, train=train, tip=tip, window=window,
                         commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
                         scores=scores, rare=limited, timing=timing)
@@ -178,6 +183,9 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review18", action="store_true", help="Compare new H and I histories")
+    parser.add_argument("--replay18", action="store_true", help="Verify F and G with archived reference scores")
+    parser.add_argument("--mass18", action="store_true", help="Measure the separate large-change sample")
     parser.add_argument("--review17", action="store_true", help="Compare 1.7 with 1.6 and the pinned Git indexer")
     parser.add_argument("--replay17", action="store_true", help="Repeat the 1.6 evaluation with stored reference scores")
     parser.add_argument("--review16", action="store_true", help="Compare frozen 1.6 review ranking to 1.4 and Repowise")
@@ -185,6 +193,24 @@ if __name__ == "__main__":
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
+    if args.review18 or args.replay18 or args.mass18:
+        if sum(v is True for v in vars(args).values()) != 1 or not args.indices:
+            parser.error("Choose one 1.8 mode with project indices")
+        manifest = "mass-git18.json" if args.mass18 else "review-git17.json" if args.replay18 else "review-git18.json"
+        entries = json.loads((HERE / manifest).read_text(encoding="utf-8"))
+        if args.replay18:
+            entries = entries[:24]+json.loads((HERE/"review-git18.json").read_text())[:24]
+        if len(set(args.indices)) != len(args.indices) or any(i < 0 or i >= len(entries) for i in args.indices):
+            parser.error("Expected unique, valid indices")
+        for i in args.indices:
+            entry = {k: entries[i][k] for k in ("project", "train", "tip", "group")}
+            row = measure(**entry, extra=args.replay18, confirm="review18")
+            stats={}
+            for mode,data in row["scores"].items():
+                stats[mode]=[sum(t/n for n,a,f,t in data),sum(t for n,a,f,t in data),sum(f for n,a,f,t in data),sum(a for n,a,f,t in data),
+                      sum(t for n,a,f,t in data if n<=5),sum(f for n,a,f,t in data if n<=5),sum(f for n,a,f,t in data if n>=97)]
+            print("ROW " + json.dumps(dict(project=row["project"],stats=stats),separators=(",",":")),flush=True)
+        sys.exit(0)
     if args.review17 or args.replay17:
         if (args.review17 and args.replay17 or args.confirm or args.forecast or args.training or
                 args.extra or args.review16 or args.index_only or not args.indices):
