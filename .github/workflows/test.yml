@@ -1,0 +1,16 @@
+name: Check both roadmap locales and the comparison controls
+on:
+  push:
+    branches: [bench/roadmap-v15]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.55.1
+      - run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node test.cjs
