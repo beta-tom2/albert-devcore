@@ -698,9 +698,9 @@ test('1.13 a filtered third path cannot unlock a package suggestion on disk',t=>
   const f=fixture(t);
   for (const dir of ['src','view','admin']) mkdirSync(join(f.root,'packages/shop',dir),{recursive:true});
   const focus='packages/shop/src/cart.ts', peer='packages/shop/view/total.ts';
-  const other='packages/shop/admin/model.ts', secret='packages/shop/admin/auth.ts';
-  f.commit(1,focus,peer,other,secret);
-  f.commit(2,focus,peer,other,secret);
+  const other='packages/shop/admin/model.ts', protectedPath='packages/shop/admin/auth.ts';
+  f.commit(1,focus,peer,other,protectedPath);
+  f.commit(2,focus,peer,other,protectedPath);
   const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
     'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
   const data=JSON.parse(cli('--json'));
