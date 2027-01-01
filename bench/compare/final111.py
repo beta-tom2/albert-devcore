@@ -20,8 +20,8 @@ def owner(pin):
     return org
 
 
-def manifest():
-    pins = first.review18.manifest("confirm-git111.json")
+def manifest(name="confirm-git111.json"):
+    pins = first.review18.manifest(name)
     require(len({owner(p) for p in pins}) == len(pins), "Repeated owner in confirmation or reserves")
     require([p["group"] for p in pins[:24]] == (["single"]*6 + ["mono"]*6)*2, "Unexpected cohort order")
     reserves = [p["group"] for p in pins[24:]]

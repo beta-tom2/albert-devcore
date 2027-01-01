@@ -409,3 +409,80 @@ test('1.11 fills a slot across folders after a shared sweep and two separate edi
   assert.deepEqual(hints(edits.slice(0,2)),[]);
   assert.deepEqual(run(focus,edits,[],{forecast:'v111rc1'}).suggestions,[]);
 });
+
+test('1.12 RC1 promotes a recent exact pair inside the old shortlist only',()=>{
+  const focus='src/a.ts', pair='src/z.ts', hub='src/hub.ts';
+  const edits=[[focus,pair],[focus,pair],...Array.from({length:4},(_,i)=>[focus,hub,'src/c'+i+'.ts'])];
+  const old=run(focus,edits,[],{forecast:'v111'});
+  const now=run(focus,edits,[],{forecast:'v112rc1'});
+  assert.equal(old.suggestions[0].path,hub);
+  assert.equal(now.suggestions[0].path,pair);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'compact-pair',exactPairs:2,sharedWord:false});
+  assert.deepEqual(now.suggestions,[old.suggestions[1],old.suggestions[0],old.suggestions[2]]);
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now,run(focus,edits.map(e=>[...e].reverse()),[],{forecast:'v112rc1'}));
+  const aged=[...Array.from({length:1800},()=>['src/b.ts']),...edits];
+  assert.equal(run(focus,aged,[],{forecast:'v112rc1'}).suggestions[0].path,hub);
+});
+
+test('1.12 promotes a whole filename word only with a compact co-edit',()=>{
+  const focus='src/cartPrice.ts', peer='src/z-cart.ts', other='src/a.ts';
+  function check(name,size,forecast=true) {
+    const group=[focus,other,name,...Array.from({length:size-3},(_,i)=>'tmp/x'+i+'.js')];
+    return run(focus,[group,group],[],{forecast});
+  }
+  assert.equal(check(peer,12,'v111').suggestions[0].path,other);
+  const now=check(peer,12);
+  assert.equal(now.suggestions[0].path,peer);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'word-support',jointEdits:2,priorEdits:2});
+  for (const result of [check(peer,13),check('src/z-cartridge.ts',3)]) {
+    assert.equal(result.suggestions[0].path,other);
+    assert.equal(result.diagnostics.firstChoice,undefined);
+  }
+  const group=[focus,other,'src/b.ts','src/c.ts',peer];
+  assert.ok(!run(focus,[group,group],[],{forecast:true}).suggestions.some(x=>x.path===peer));
+});
+
+test('1.12 never treats a filtered third change, deletion or rename as an exact pair',()=>{
+  const focus='src/a.ts', pair='src/z.ts', hub='src/hub.ts';
+  const files=[focus,pair,hub,...Array.from({length:4},(_,i)=>'src/c'+i+'.ts')];
+  for (const extra of [['M','private.ts'],['D','old.ts'],['R100','from.ts','to.ts']]) {
+    const events=[...Array.from({length:2},()=>['M',focus,'M',pair,...extra]),
+      ...files.slice(3).map(p=>['M',focus,'M',hub,'M',p])];
+    const git=(...args)=>args.includes('log')?events.flatMap((e,i)=>['\x01'+(2000-i),...e]):['false\n'+'1'.repeat(40)];
+    const hints=forecast=>historyHints(git,files.map(path=>({path})),new Set([focus]),undefined,{forecast});
+    const result=hints('v112rc1');
+    assert.deepEqual(result,hints('v111'));
+    assert.equal(result.suggestions[0].path,hub);
+    assert.doesNotMatch(JSON.stringify(result),/private\.ts|old\.ts|from\.ts|to\.ts/);
+  }
+});
+
+test('1.12 fills a vacancy only after a sweep and a distinct ordinary joint edit',()=>{
+  const focus='src/bill.ts', peer='ui/list.ts';
+  const sweep=n=>[focus,peer,...Array.from({length:n-2},(_,i)=>'assets/g'+i+'.js')];
+  const hints=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const edits=[[focus,peer],sweep(221)];
+  assert.deepEqual(hints(edits,'v111').suggestions,[]);
+  assert.deepEqual(hints(edits).suggestions,[{kind:'sweep-pair',path:peer,count:1,support:1}]);
+  assert.deepEqual(hints(edits).matches,[]);
+  for (const events of [[sweep(97)],[sweep(201)],[sweep(221),[peer]],[[focus,peer]]]) {
+    assert.deepEqual(hints(events).suggestions,[]);
+  }
+});
+
+test('1.12 never lets names overrule a more frequent incumbent',()=>{
+  const focus='src/cartPrice.ts', peer='src/z-cart.ts', hub='src/a.ts';
+  const group=[focus,hub,peer];
+  const events=[group,group,[focus,hub,'src/b.ts']];
+  const hints=forecast=>run(focus,events,[],{forecast});
+  assert.equal(hints('v112rc1').suggestions[0].path,peer);
+  assert.equal(hints(true).suggestions[0].path,hub);
+  assert.deepEqual(hints(true),hints('v111'));
+});
+
+test('1.12 keeps noisy recent pairs in their previous order without a word match',()=>{
+  const focus='src/a.ts', pair='src/z.ts', hub='src/hub.ts';
+  const edits=[[focus,pair],[focus,pair],...Array.from({length:4},(_,i)=>[focus,hub,'src/c'+i+'.ts'])];
+  assert.deepEqual(run(focus,edits,[],{forecast:true}),run(focus,edits,[],{forecast:'v111'}));
+});

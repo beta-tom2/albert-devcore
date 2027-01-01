@@ -1,5 +1,19 @@
 # Albert DevCore roadmap
 
+## 1.12 · Two-file changes
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Both comparisons](bench/compare/RELEASE_112.md) · [Default ranking](docs/HISTORY.md)
+
+The first candidate lost 87 first hits on V/W. The final rule requires
+at least as many co-edits as the original leader before a filename word
+can promote a candidate. It preserves previous shortlist membership.
+
+In 1,245 independent X/Y commits the final version gained one first hit
+on two-file queries, lost two for 2–5 files combined and gained 33 across
+all sizes versus 1.11. Both versions led Repowise on four estimates in
+each group. The confidence intervals remain too wide for either group
+to pass the predefined thresholds.
+
 ## 1.11 · Small edits and default Git suggestions
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Both comparisons](bench/compare/RELEASE_111.md) · [History](docs/HISTORY.md)
@@ -94,7 +108,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.9 · First suggestions and graph | Shipped. Module names, bounded Git retries and component imports | N led on four estimates, O was incomplete. Parity unproven |
 | 1.10 · Git | Shipped. Prioritize shared mass changes and offer a history-only switch for tracked outputs | P passed parity. Q missed it. The default retained the 1.9 top three on all measured queries |
 | 1.11 · Default Git history | Shipped. Retain all earlier choices, link exact pairs and show supporting evidence | T/U led on all four pooled estimates. T missed parity. No additional first hits on exact two-file changes |
-| Next | Improve first hits on two-file changes and measure the reliability of previously unanswered queries | Keep exclusions fixed, report both cohorts and compare service graphs, call targets and test attribution separately |
+| 1.12 · First suggestions | Shipped. Preserve earlier files and use co-edit support to rank name matches | 528 of 1,120 first hits for pairs, versus 527 for 1.11 and 454 for Repowise |
+| Next | Investigate losses on 3–5 file changes and the concentration of gains in one project | Keep filters fixed and check gains by repository and independent cohort before drawing broader conclusions |
 
 
 For each higher-is-better metric, the lower bound of a paired 95% interval

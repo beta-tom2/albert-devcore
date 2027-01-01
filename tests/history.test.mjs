@@ -652,3 +652,44 @@ test('1.11 two-file links use admitted names and never expose hidden source path
   for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) assert.ok(!output.includes(name));
   assert.deepEqual(JSON.parse(cli('--json','--exclude',anchor)).suggestions,[]);
 });
+
+test('1.12 explains a word-based promotion on disk without printing protected or excluded paths',t=>{
+  const f=fixture(t);
+  mkdirSync(join(f.root,'src'));
+  const focus='src/cartPrice.ts', pair='src/z-cart.ts', hub='src/a.ts';
+  const hidden=['src/auth.ts','src/skip.ts','src/ignored.ts'];
+  f.commit(1,focus,pair,hub,...hidden);
+  f.commit(2,focus,hub,pair,...hidden);
+  f.commit(3,focus,hub,pair,...hidden);
+  writeFileSync(join(f.root,'.gitignore'),'src/ignored.ts\n');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--exclude','src/skip.ts',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json','--explain'));
+  assert.equal(data.suggestions[0].path,pair);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'word-support',jointEdits:2,priorEdits:2});
+  assert.deepEqual(JSON.parse(cli('--json')).suggestions,data.suggestions);
+  const output=cli('--explain');
+  assert.match(output,/First suggestion · shared filename word.*2 joint edits/);
+  for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) {
+    assert.ok(!(output+JSON.stringify(data)).includes(name));
+  }
+  assert.equal(JSON.parse(cli('--json','--exclude',pair)).suggestions[0].path,hub);
+});
+
+test('1.12 explains a sweep and ordinary pair as separate changes on disk',t=>{
+  const f=fixture(t);
+  for(const name of ['src','ui','assets']) mkdirSync(join(f.root,name));
+  const focus='src/bill.ts', peer='ui/list.ts';
+  const big=[focus,peer,...Array.from({length:220},(_,i)=>'assets/g'+i+'.js'),'ui/secret.js'];
+  f.commit(1,...big);
+  f.commit(2,...big);
+  f.commit(3,focus,peer);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.deepEqual(data.suggestions,[{kind:'sweep-pair',path:peer,count:1,support:1}]);
+  assert.deepEqual(data.matches,[]);
+  assert.match(cli(),/ordinary co-edit and 1 separate shared sweep/);
+  assert.doesNotMatch(cli()+JSON.stringify(data),/secret|hidden-message|hidden-content|HiddenName/);
+  assert.deepEqual(JSON.parse(cli('--json','--exclude','ui')).suggestions,[]);
+});

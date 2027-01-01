@@ -1,5 +1,7 @@
 # Comparing file discovery on the same small Git project
 
+[1.12 two-file results](RELEASE_112.md) · [First protocol](PROTOCOL_112.md) · [Confirmation](FINAL_112.md) · [Offline analysis](final112.py)
+
 [1.11 default Git comparison](RELEASE_111.md) · [First candidate](PROTOCOL_111.md) · [Final protocol](FINAL_111.md)
 
 [1.10 Git comparison](RELEASE_110.md) · [Frozen protocol and privacy boundary](PROTOCOL_110.md)
