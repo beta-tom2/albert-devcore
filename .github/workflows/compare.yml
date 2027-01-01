@@ -1,7 +1,7 @@
 name: Paired 1.4 Git and HTTP comparison
 on:
   push:
-    branches: [bench/rank-v14]
+    branches: [bench/index14-a]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        batch: ['http', '0 6', '1 7', '2 8', '3 9', '4 10', '5 11', '12 18', '13 19', '14 20', '15 21', '16 22', '17 23']
+        batch: ['10', '4', '0']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
           else
             failed=0
             for i in $BATCH; do
-              python -B bench/compare/cohort.py --forecast "$i" || failed=1
+              python -B bench/compare/cohort.py --index-only --forecast "$i" || failed=1
             done
             exit "$failed"
           fi

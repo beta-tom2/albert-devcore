@@ -60,7 +60,27 @@ def per_commit(events, paths, predictions):
     return scores
 
 
-def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=False):
+def git_only(repo, env, queries):
+    # For failures in code analysis unrelated to Git. Use the same installed
+    # reference indexer and require nonempty, parseable metadata.
+    code = """
+import asyncio, json, importlib.metadata, sys
+from pathlib import Path
+from repowise.core.ingestion.git_indexer import GitIndexer
+if importlib.metadata.version("repowise") != sys.argv[1]: raise ValueError("Reference version")
+_, records = asyncio.run(GitIndexer(Path.cwd()).index_repo("devcore-evaluation"))
+if not records: raise ValueError("Missing Git index")
+print(json.dumps({row["file_path"]: [p["file_path"] for p in json.loads(
+    row.get("co_change_partners_json") or "[]")] for row in records}))
+"""
+    raw = h.command(repo, env, sys.executable, "-I", "-c", code, h.REPOWISE)
+    partners = json.loads(raw.splitlines()[-1])
+    if not any(partners.values()):
+        raise ValueError("No co-change records")
+    return {q: partners.get(q, []) for q in queries}
+
+
+def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=False, index_only=False):
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*", project)
             or group not in ("mono", "single")
             or not all(re.fullmatch(r"[0-9a-f]{40}", revision) for revision in (train, tip))):
@@ -89,7 +109,7 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
         if extra:
             return dict(project=project, commits=[cid for cid, _ in events],
                         scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
-        ranks["repowise"] = isolated(h.repowise)
+        ranks["repowise"] = isolated(git_only if index_only else h.repowise)
         return dict(project=project, group=group, train=train, tip=tip, window=window,
                     commits=[cid for cid, _ in events], diagnostics=diagnostics(events, ranks, states),
                     scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
@@ -99,6 +119,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extra", action="store_true", help="Replay optional module tests after confirmation")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
+    parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
@@ -115,4 +136,4 @@ if __name__ == "__main__":
             parser.error("Expected unique, valid indices")
         selected = [entries[i] for i in args.indices] if args.indices else entries
     for entry in selected:
-        print("ROW " + json.dumps(measure(**entry, extra=args.extra, forecast=args.forecast), separators=(",", ":")), flush=True)
+        print("ROW " + json.dumps(measure(**entry, extra=args.extra, forecast=args.forecast, index_only=args.index_only), separators=(",", ":")), flush=True)
