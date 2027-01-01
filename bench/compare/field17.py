@@ -102,14 +102,15 @@ def verify(root):
     check({f["path"] for f in plan["files"]} == {"handlers.mjs", "routes.mjs", "db.mjs", TEST}, plan)
     python = os.environ.get("DEVCORE_TEST_PYTHON")
     if python:
-        for focus, symbol, direction, path, line in (
-            ("db.mjs", "lookup", "consumers", "handlers.mjs", 3),
-            ("handlers.mjs", "show", "dependencies", "db.mjs", 1),
+        # The handler is both imported by the read test and a caller of lookup.
+        for focus, symbol, expected_links in (
+            ("db.mjs", "lookup", [("consumers", "handlers.mjs", 3)]),
+            ("handlers.mjs", "show", [("consumers", TEST, 5), ("dependencies", "db.mjs", 1)]),
         ):
             plan = cli("plan", "--focus", focus, "--symbol", symbol, "--ast-python", python)
             check(not plan["truncated"] and not plan["syntax"]["errors"], plan)
             links = [(f["direction"], f["path"], f["line"]) for f in plan["files"] if "direction" in f]
-            check(links == [(direction, path, line)], links)
+            check(sorted(links) == sorted(expected_links), links)
 
     # Run both assertions, then capture each case separately. Node supplies
     # the line counts. Add a case name to every source block for DevCore.
