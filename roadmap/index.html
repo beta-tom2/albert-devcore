@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevCore · Roadmap and field tests</title>
+<link rel="canonical" href="https://beta-tom2.github.io/albert-devcore/roadmap/">
+<meta name="description" content="Explore five planned milestones and the evidence behind DevCore 1.2. Compare co-edit suggestions on nine public Git histories.">
+<link rel="stylesheet" href="../style.css">
+<style>
+.frame{width:min(1070px,91%)}
+main{padding:53px 0}
+a.jump{color:var(--blue);font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+h1,:lang(ru) h1{font-size:clamp(39px,6.3vw,82px);margin:18px 0 15px;line-height:1.04;letter-spacing:-.052em}
+h2{font-size:clamp(26px,3vw,39px);line-height:1.12;letter-spacing:-.035em;margin:12px 0 20px;text-wrap:balance}
+p{color:var(--slate);font-size:clamp(16px,1.56vw,19px);line-height:1.5;max-width:76ch;text-wrap:pretty}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);margin:34px 0 0;gap:3px}
+#steps button{display:flex;flex-direction:column;text-align:left;background:#e3e9e9;position:relative;padding:16px 10%;gap:7px;min-width:0}
+#steps button:first-child{border-radius:11px 0 0 11px}#steps button:last-child{border-radius:0 11px 11px 0}
+#steps b{font-size:clamp(15px,1.8vw,20px);letter-spacing:-.025em}
+#steps span{font:600 14px var(--mono);color:var(--slate)}
+#steps button[aria-pressed=true]{background:var(--blue);color:white}
+#steps button[aria-pressed=true] span{color:white}
+#steps button[aria-pressed=true]:after{content:"";position:absolute;bottom:-9px;left:calc(50% - 10px);border-top:10px solid var(--blue);border-inline:10px solid transparent}
+#steps button:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+#steps button:focus-visible{z-index:2}
+.target{padding:34px 0 38px}
+.subtitle{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}
+.subtitle a{font-size:15px}
+.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.columns h3{margin:0 0 12px;font:600 14px var(--mono);color:var(--blue)}
+.columns p{font-size:17px}
+.panel{padding:32px 4.5%}
+.panel h2{color:#f2f7ff;margin:8px 0 15px}
+.panel .kicker{color:#aac4ef}
+.panel p{font-size:16px;color:#cad7ec}
+#settings{display:flex;gap:12px 24px;flex-wrap:wrap;margin:24px 0}
+#settings label{display:flex;align-items:center;font-size:15px;gap:8px;cursor:pointer}
+#settings input{width:18px;height:18px;margin:0;accent-color:var(--mint);flex:none}
+.bars{display:grid;grid-template-columns:minmax(100px,160px) minmax(0,1fr) max-content;gap:14px;align-items:center;border-top:1px solid #394d69;padding:14px 0;font:15px var(--mono)}
+.bars>div,.bars>span{display:grid;gap:6px;min-width:0}
+.bars>span{text-align:right;font-size:14px}.bars i{display:block;height:10px;border-radius:2px;background:#30445e;overflow:hidden}.bars i b{height:100%;display:block;background:currentColor}
+.dc{color:var(--mint)}.rw{color:#a7c7ff}
+#score{display:flex;gap:15px;justify-content:space-between;margin:16px 0;flex-wrap:wrap}
+#score b{font:bold clamp(28px,4vw,47px) var(--mono);letter-spacing:-.045em;display:block;margin-top:3px}
+#score small{font-weight:bold}
+#note{margin-top:14px}
+.bottom{margin:33px 0 0}
+.bottom a{margin-right:12px}
+@media(max-width:770px){
+  .columns{grid-template-columns:1fr;gap:20px}.columns h3{margin-bottom:5px}
+  .subtitle{gap:4px}.brand{font-size:17px;gap:6px}header{height:66px}
+  #steps{gap:2px}#steps button{padding:12px 4px;align-items:center}
+  #steps b{font-size:clamp(11px,2.75vw,16px)}#steps span{font-size:13px}
+  main{padding:32px 0}.target{padding:25px 0}.bars{grid-template-columns:110px 1fr max-content;gap:8px}
+  .bars>span{font-size:13px}.panel{padding-block:26px}.barname{font-size:13px}
+}
+@media(max-width:510px){.barname{grid-column:1/-1}.bars{grid-template-columns:1fr max-content}.bars i{height:8px}.panel{padding:23px 4%}#score b{font-size:clamp(20px,5.9vw,29px)}.columns p{font-size:16px}#steps button{padding-inline:1px}.panel #note{font-size:14px}.kicker{font-size:12px}}
+@media(max-width:366px){#steps b{font-size:10px}#score{gap:9px}}
+</style></head>
+<body>
+<header class="frame"><a class="brand" id="back" href="../">← Albert <strong>DevCore</strong></a><button type="button" id="language">RU</button></header>
+<main class="frame">
+<span class="kicker" data-ru="DEVCORE 1.2.0  /  ПЛАН ДО 1.7">DEVCORE 1.2.0  /  ROAD TO 1.7</span>
+<h1><span data-ru="Четыре задачи.">Four questions.</span> <em data-ru="Как проверим?">How will we tell?</em></h1>
+<p data-ru="Выбери этап, чтобы увидеть результат, следующую задачу и критерий успеха. На пять этапов заложено около 12 недель работы одного разработчика. Даты релизов пока открыты.">Pick a milestone to see the evidence, the next change and its acceptance test. Five stages total an estimated 12 developer-weeks. Release dates are open.</p>
+<div id="steps" role="group" aria-label="Roadmap"></div>
+<section class="target" aria-live="polite">
+<div class="subtitle"><span id="effort" class="kicker"></span><a id="guide" class="jump" data-ru="Открыть руководство ↗">Read the guide ↗</a></div>
+<h2 id="question"></h2>
+<div class="columns">
+<div><h3 data-ru="СЕЙЧАС">TODAY</h3><p id="now"></p></div>
+<div><h3 data-ru="СЛЕДУЮЩИЙ ШАГ">NEXT CHANGE</h3><p id="work"></p></div>
+<div><h3 data-ru="КРИТЕРИЙ УСПЕХА">ACCEPTANCE TEST</h3><p id="gate"></p></div>
+</div></section>
+<section class="panel">
+<span class="kicker">DEVCORE 1.2.0  /  REPOWISE 0.66.0</span>
+<h2 data-ru="Какие файлы менялись вместе?">Which files changed together?</h2>
+<p data-ru="По истории Git каждый инструмент получил один изменённый файл и пытался назвать хотя бы один другой файл из того же коммита. Считаем попадания в первую тройку. Пустая выдача считается промахом.">Each tool saw one edited path and used earlier Git history to predict another path edited in the same commit. A hit means it appeared in the first three suggestions. An empty answer is a miss.</p>
+<div id="settings">
+<label><input type="checkbox" id="fresh"><span data-ru="Только три новых проекта">Three new projects only</span></label>
+<label><input type="checkbox" id="sparse"><span data-ru="Включить разовые пары">Include one-off leads</span></label>
+<label><input type="checkbox" id="public"><span data-ru="Учесть имена с config и settings">Include config and settings names</span></label>
+</div>
+<div id="score" aria-live="polite"><div class="dc"><small>DevCore</small><b id="a"></b></div><div class="rw"><small>Repowise</small><b id="b"></b></div></div>
+<div id="bars"></div>
+<p id="note"></p>
+</section>
+<div class="bottom">
+<p data-ru="На новых проектах 280 из 425 запросов приходятся на Ky. В Express один крупный коммит дал 139 запросов. Маленькую разницу в числе попаданий нельзя переносить на все проекты.">Ky accounts for 280 of the 425 new queries. One Express change contributes 139 queries. Small differences in these results may not generalize to other projects.</p>
+<div class="refs"><a class="jump" id="full" data-ru="Подробная карта ↗">Full roadmap ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/blob/b4188f8a057f2e1fd8dc6f9725ebdf2dc50278e2/bench/compare/FIELD.md" data-ru="Методика и данные ↗">Methods and data ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/pull/23" data-ru="Проверки 1.2 ↗">Review 1.2 ↗</a><a id="old" class="jump" href="../compare/" data-ru="Сравнение версии 1.1 ↗">1.1 results ↗</a></div>
+</div>
+</main><footer class="frame"><strong>Albert DevCore</strong><a href="https://github.com/beta-tom2/albert-devcore/issues/21" data-ru="Поделиться примером ↗">Share a case ↗</a></footer>
+<script>
+const stages=[{"v":"1.3","w":2,"topic":["Git history","История Git"],"q":["What else usually changes?","Что ещё обычно меняют вместе с этим файлом?"],"now":["We found another edited file in the first three suggestions on 584 of 857 queries. Repowise found one on 622. The optional leads and public names modes are shown separately below.","На 584 из 857 запросов DevCore нашёл хотя бы один совместно изменённый файл в первой тройке. У Repowise 622 попадания. Ниже можно проверить, что меняют два дополнительных режима."],"work":["Explain gaps in the list. Adjust the ranking for large refactors and file moves with edits. Preserve filters on private code.","Показать причины пропусков. Учесть массовые правки и файлы, которые одновременно перенесли и изменили. Сохранить фильтры для закрытых проектов."],"gate":["12 new projects and 300 or more commits. Measure first and first-three suggestions and how often the tool can answer.","12 новых проектов, минимум 300 коммитов. Сравнить первую подсказку, первую тройку и долю запросов с ответом."],"link":"docs/HISTORY.md"},{"v":"1.4","w":3,"topic":["Services","Сервисы"],"q":["Which handler receives this request?","До какого обработчика и таблицы дойдёт запрос?"],"now":["Both tools found 8 of 8 HTTP handlers. Neither matched either decoy. DevCore can also point to simple SQL, Prisma and Supabase references. The comparison stopped at the handler.","Оба инструмента нашли 8 из 8 HTTP-обработчиков и отклонили два ложных варианта. DevCore также видит простые обращения к SQL, Prisma и Supabase. В этом сравнении проверяли путь до обработчика."],"work":["Resolve routes across files, follow nested routers and trace data access through helpers. Distinguish two services with the same path.","Связать маршруты и обработчики в разных файлах, проследить вызовы до слоя данных. Научиться различать сервисы с одинаковыми путями."],"gate":["100 routes and 50 decoys. At least 95% precision and 90% recall. Separately check 50 paths to data stores, with at least 45 correct destinations.","100 маршрутов и 50 похожих ложных путей. Минимум 95% точности и 90% полноты. Для 50 цепочек до хранилища отдельно проверить минимум 45 верных конечных точек."],"link":"docs/SERVICES.md"},{"v":"1.5","w":3,"topic":["Functions","Функции"],"q":["Which function is actually referenced?","Какая из одноимённых функций вызывается?"],"now":["The first run gave DevCore 9 of 10 callers and Repowise 10. After a CommonJS fix both got 10 on the same examples. A basic check of 41 grammars does not establish support for all language features.","В первом замере DevCore нашёл 9 из 10 вызывающих файлов, Repowise — 10. После исправления CommonJS оба нашли все 10 на тех же примерах. Базовые проверки 41 грамматики не доказывают полный разбор языка."],"work":["Resolve re-exports, overloads and types. Verify JavaScript, TypeScript, Python, Java, C#, Go, Rust and Kotlin against language tools.","Учитывать реэкспорты, типы и перегрузки. Сверить JavaScript, TypeScript, Python, Java, C#, Go, Rust и Kotlin с компиляторами или языковыми серверами."],"gate":["At least 50 real calls and 25 decoys per language. Reach 95% precision and 90% recall in each language.","Минимум 50 реальных вызовов и 25 ложных вариантов на каждый язык. Для каждого языка отдельно достичь 95% точности и 90% полноты."],"link":"docs/SYMBOLS.md"},{"v":"1.6","w":2,"topic":["Tests","Тесты"],"q":["Which test ran the changed line?","Какой тест выполнил изменённую строку?"],"now":["Two scripts imported the same module. Only one ran the edited line. Both tools correctly attributed it using the same recording. DevCore reports test files. Repowise can identify individual cases.","Два теста импортировали один модуль. Только один выполнил изменённую строку. По одной и той же записи оба инструмента нашли нужный файл. Repowise умеет указать и конкретный тест внутри файла."],"work":["Bind recordings to source hashes, handle multi-file changes and compare individual cases in Jest or Vitest, pytest, JUnit and Go.","Связать отчёт с версией кода, учесть правки в нескольких файлах, перейти к отдельным тестам в Jest или Vitest, pytest, JUnit и Go."],"gate":["100 changes across four environments. At least 98% recall and zero false claims that a test ran a line. Keep the full suite when evidence is incomplete.","100 изменений в четырёх средах. Минимум 98% полноты и ни одного ложного подтверждения выполнения. При неполных данных сохраняем полный прогон."],"link":"docs/IMPACT.md"},{"v":"1.7","w":2,"topic":["Retest","Сверка"],"q":["When can we claim an advantage?","Когда можно говорить о преимуществе?"],"now":["The four checks answer different questions. Their scores cannot be added into one overall rating.","Четыре проверки отвечают на разные вопросы. Складывать их в единый рейтинг было бы некорректно."],"work":["Freeze projects and criteria in advance. Repeat against the current stable competitor, report missed cases, speed, memory and setup costs on three operating systems.","Заранее закрепить проекты и критерии. Повторить сравнение с актуальной стабильной версией конкурента. Показать пропуски, скорость, память и затраты на настройку на трёх ОС."],"gate":["Meet each absolute target and keep the lower bound of the paired 95% interval within two percentage points of Repowise or higher. For an advantage, clear zero twice on independent sets without other regressions.","Выполнить пороги каждого этапа. Нижняя граница 95% интервала парной разницы должна быть не ниже −2 процентных пунктов. Для преимущества нужна граница выше нуля на двух независимых наборах без других ухудшений."],"link":"docs/ROADMAP_RU.md"}];
+const projects=[["sindresorhus/ky",42,280,228,234,228,234,234],["immerjs/immer",18,54,36,36,36,36,35],["fastify/fastify",23,91,61,62,63,64,60],["ai/nanoid",5,14,10,10,10,10,10],["ai/size-limit",24,64,20,20,41,41,39],["tj/commander.js",9,68,18,18,18,18,28],["postcss/postcss",10,25,16,16,16,16,17],["expressjs/express",18,247,192,195,192,195,197],["reduxjs/redux",3,14,3,3,3,3,2]];
+const $=id=>document.getElementById(id);
+let ru=location.hash==='#ru'||(location.hash!=='#en'&&navigator.language.toLowerCase().startsWith('ru')),active=0;
+const t=(en,rus)=>ru?rus:en;
+const labels=[...document.querySelectorAll('[data-ru]')].map(e=>[e,e.textContent]);
+const base='https://github.com/beta-tom2/albert-devcore/blob/b4188f8a057f2e1fd8dc6f9725ebdf2dc50278e2/';
+const buttons=stages.map((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+s.v+'</span><b></b>';
+ b.addEventListener('click',()=>{active=i;milestone()});$('steps').append(b);return b;
+});
+function milestone(){
+  buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===active));b.lastChild.textContent=t(...stages[i].topic)});
+  const s=stages[active],start=stages.slice(0,active).reduce((a,b)=>a+b.w,1);
+  $('effort').textContent=t('WEEKS ','НЕДЕЛИ ')+start+'–'+(start+s.w-1)+'  /  '+s.v;
+  $('question').textContent=t(...s.q);
+  for (const id of ['work','now','gate']) $(id).textContent=t(...s[id]);
+  $('guide').href=base+(active===4&&!ru?'ROADMAP.md':s.link);
+}
+function display(){
+ const rows=$('fresh').checked?projects.slice(0,3):projects;
+ const col=3+Number($('sparse').checked)+Number($('public').checked)*2;
+ const sum=k=>rows.reduce((s,p)=>s+p[k],0),value=(n,d)=>n+' / '+d;
+ $('a').textContent=value(sum(col),sum(2));$('b').textContent=value(sum(7),sum(2));
+ const bar=(n,d,c)=>'<i><b class="'+c+'" style="width:'+n/d*100+'%"></b></i>';
+ $('bars').innerHTML=rows.map(r=>'<div class="bars"><strong class="barname">'+r[0].split('/').pop()+'</strong><div>'+bar(r[col],r[2],'dc')+bar(r[7],r[2],'rw')+'</div><span><b class="dc" aria-label="DevCore '+value(r[col],r[2])+'">'+value(r[col],r[2])+'</b><b class="rw" aria-label="Repowise '+value(r[7],r[2])+'">'+value(r[7],r[2])+'</b></span></div>').join('');
+ $('note').textContent=sum(1)+t(' commits. DevCore is on top in each pair. The last two options change only DevCore.',' коммита. Вверху каждой пары — DevCore. Последние две настройки меняют только его результат.');
+}
+function render(){
+ document.documentElement.lang=ru?'ru':'en';document.title=t('DevCore · Roadmap and field tests','DevCore · Дорожная карта и сравнение');
+ $('back').href=ru?'../#ru':'../#en';$('old').href=ru?'../compare/#ru':'../compare/#en';
+ $('full').href=base+t('ROADMAP.md','docs/ROADMAP_RU.md');$('language').textContent=ru?'EN':'RU';
+ $('steps').setAttribute('aria-label',t('Milestones','Этапы разработки'));
+ labels.forEach(([e,en])=>{e.textContent=ru?e.dataset.ru:en});milestone();display();
+}
+for (const id of ['fresh','sparse','public']) $(id).onchange=display;
+$('language').onclick=()=>{ru=!ru;render();history.replaceState(null,'',ru?'#ru':'#en')};
+render();
+</script></body></html>
