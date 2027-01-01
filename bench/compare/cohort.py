@@ -1,0 +1,111 @@
+"""Evaluate the frozen v1.3 history cohort in a disposable environment."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+import history as h
+
+WINDOW = 200
+HERE = Path(__file__).resolve().parent
+
+
+def devcore(repo, env, queries):
+    process = subprocess.run(["node", HERE / "cohort.mjs"], cwd=repo, env=env, encoding="utf-8",
+                             input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
+    records = dict(zip(queries, json.loads(process.stdout), strict=True))
+    modes = records[queries[0]]["scores"]
+    return ({mode: {p: r["scores"][mode] for p, r in records.items()} for mode in modes},
+            {p: r["state"] for p, r in records.items()})
+
+
+def diagnostics(events, ranks, states):
+    """Classify every query once. Keep counts only, including filtered cases."""
+    eligible = {p for p, state in states.items() if state != "ineligible"}
+    summary = {}
+    for mode in ("baseline", "regular"):
+        counts = Counter()
+        for _, touched in events:
+            admitted = eligible.intersection(touched)
+            for path in touched:
+                choices = ranks[mode][path]
+                expected = admitted - {path}
+                if path not in admitted:
+                    reason = "filtered-focus"
+                elif not expected:
+                    reason = "filtered-targets"
+                elif expected.intersection(choices[:3]):
+                    reason = "hit"
+                elif not choices:
+                    reason = "empty-" + states[path]
+                elif expected.intersection(ranks["baseline"][path]):
+                    reason = "recurring-outside-top3"
+                else:
+                    reason = "no-listed-match"
+                counts[reason] += 1
+        summary[mode] = dict(counts)
+    return summary
+
+
+def per_commit(events, paths, predictions):
+    scores = []
+    for event in events:
+        counts = h.score([event], paths, predictions)
+        scores.append([counts[k] for k in ("queries", "answered", "hit_at_1", "hit_at_3")])
+    return scores
+
+
+def measure(project, group, train, tip, window=WINDOW):
+    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*", project)
+            or group not in ("mono", "single")
+            or not all(re.fullmatch(r"[0-9a-f]{40}", revision) for revision in (train, tip))):
+        raise ValueError("Invalid cohort entry")
+    with tempfile.TemporaryDirectory(prefix="devcore-cohort-") as tmp:
+        base = Path(tmp)
+        source = base / "history.git"
+        env = h.environment(base / "fetch")
+        h.command(base, env, "git", "init", "--quiet", "--bare", "--template=", source)
+        h.command(source, env, "git", "fetch", "--quiet", "--no-tags", "--no-recurse-submodules",
+                  "https://github.com/" + project + ".git", tip)
+        paths, events = h.split(source, env, train, tip, window=window)
+        if not events:
+            raise ValueError(f"{project} has no qualifying commits")
+        queries = sorted({p for _, touched in events for p in touched})
+
+        def isolated(engine):
+            repo = base / engine.__name__
+            local = h.environment(base / (engine.__name__ + "-home"))
+            local["GIT_ALLOW_PROTOCOL"] = "file"
+            h.checkout(repo, local, source, train, paths)
+            local["GIT_ALLOW_PROTOCOL"] = ""
+            return engine(repo, local, queries)
+
+        ranks, states = isolated(devcore)
+        ranks["repowise"] = isolated(h.repowise)
+        return dict(project=project, group=group, train=train, tip=tip, window=window,
+                    commits=[cid for cid, _ in events], diagnostics=diagnostics(events, ranks, states),
+                    scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
+    parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
+    args = parser.parse_args()
+    if args.training:
+        if args.indices:
+            parser.error("Training and holdout runs must be separate")
+        selected = [dict(project=name, group=group, train=h.SPLITS[name][0], tip=h.SPLITS[name][1],
+                         window=h.HOLDOUT) for name, group in (("tj/commander.js", "single"), ("ai/size-limit", "mono"))]
+    else:
+        entries = json.loads((HERE / "cohort.json").read_text(encoding="utf-8"))
+        if any(i < 0 or i >= len(entries) for i in args.indices) or len(set(args.indices)) != len(args.indices):
+            parser.error("Expected unique, valid indices")
+        selected = [entries[i] for i in args.indices] if args.indices else entries
+    for entry in selected:
+        print("ROW " + json.dumps(measure(**entry), separators=(",", ":")), flush=True)

@@ -1,0 +1,27 @@
+name: DevCore 1.3 paired history evaluation
+on:
+  push:
+    branches: [bench/cohort-v13]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        batch: ['--training', '0 6', '1 7', '2 8', '3 9', '4 10', '5 11']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
+      - run: python -B bench/compare/cohort.py ${{ matrix.batch }}
