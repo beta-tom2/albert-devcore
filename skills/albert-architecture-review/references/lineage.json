@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "skillName": "albert-architecture-review",
-  "adapter": "codex",
-  "contractVersion": "1.2.0",
-  "sourceRepository": "beta-tom2/albert-devcore",
-  "baselineSourceCommit": "3546dc49ce97220920afee44eca8907c6dca6dba"
-}
