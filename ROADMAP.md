@@ -1,5 +1,16 @@
 # Albert DevCore roadmap
 
+## 1.14 · Repeated mass changes and first suggestions
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_114.md) · [How to read the counts](docs/HISTORY.md)
+
+In two fresh groups DevCore led Repowise on all four estimates with
+default filters. Seven of eight lower confidence bounds were positive.
+The exception was the top-three rate by commit in AC. Both groups
+passed parity. In the 97+ slice DevCore gained 97 first hits on 1.13,
+and at least 62 remained after omitting any one eligible project.
+The independent stress sample gained 38 first hits in the same slice.
+
 ## 1.13 · Changes to three to five files
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_113.md) · [Ranking](docs/HISTORY.md)
@@ -119,7 +130,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.11 · Default Git history | Shipped. Retain all earlier choices, link exact pairs and show supporting evidence | T/U led on all four pooled estimates. T missed parity. No additional first hits on exact two-file changes |
 | 1.12 · First suggestions | Shipped. Preserve earlier files and use co-edit support to rank name matches | 528 of 1,120 first hits for pairs, versus 527 for 1.11 and 454 for Repowise |
 | 1.13 · Group edits | Shipped. Retain prior hints and check evidence from different edit sizes | 1,203 first hits for 3–5 files vs 1,196 for 1.12 and 1,190 for Repowise. Overall lead remains unproven |
-| Next | Diagnose the 268 first-hit deficit on changes of 97+ files | Separate filtered queries from ranking misses without recording hidden paths. Protect small changes and test the frozen rule on independent groups |
+| 1.14 · Mass changes | Shipped. Use repeated sweeps, keep earlier choices and measure filtered queries separately | 3,212 first hits vs 3,115 in 1.13 and 2,600 for Repowise on 97+ files. Lost 19 vs 1.13 on 2–5 files |
+| Next | Protect pairs and improve the top three per commit | Diagnose the 15 lost net first hits on pairs and four on 3–5 files. Preserve mass gains and default exclusions. Require two new independent cohorts |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.14.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.14.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.14.0/bench/compare/RELEASE_114.md)
+
+- Run `history --explain` to see when repeated large changes move a file to first place. A shared filename word backed by separate activity can fill a vacancy. All prior suggestions, recurring pairs and privacy filters are preserved.
+- On changes of 97+ files, first hits rose from 3,115 to 3,212 out of 4,771 queries. Repowise 0.66.0 scored 2,600. A separate twelve-project stress test gained another 38 first hits vs 1.13 on large changes.
+- On 48 fresh projects, 1.14 gained 86 first hits overall, 43 top-three hits and 40 answers vs 1.13. It lost 15 first hits on pairs and four on groups of three to five.
+- DevCore led on all four estimates in each group. Seven of the eight lower 95% bounds exceeded zero. The top-three rate by commit in AC remains uncertain. Both groups met the parity threshold.
+- The offline audit checks 180 previous project histories and counts reference hits on filtered queries without recording paths.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.14.0/devcore-portable-1.14.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.14.0/albert-devcore-1.14.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.14.0/devcore-skills-1.14.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.14.0/SHA256SUMS.txt)
+
 ## 1.13.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.13.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.13.0/bench/compare/RELEASE_113.md)

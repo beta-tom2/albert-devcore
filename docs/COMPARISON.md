@@ -60,6 +60,15 @@ hits overall. DevCore cleared all four thresholds for superiority in
 AB and none in AA. The project groups give different answers, so this
 comparison cannot establish a consistent lead.
 
+[Version 1.14](../bench/compare/RELEASE_114.md) compares 20,802 queries
+from 48 fresh JS/TS projects. DevCore had 10,717 correct first suggestions
+and Repowise 0.66.0 had 9,165. The pooled gaps for all four measures
+remained positive after removing any single project. In group AC, the
+95% interval for the top-three gap by commit ran from −1.73 to +7.12
+percentage points. This leaves consistent superiority unproven. Against
+1.13, the new version gained 97 first hits on large changes and lost
+19 on two to five files. All filtered queries still count.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
