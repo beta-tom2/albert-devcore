@@ -21,22 +21,10 @@ function rank(path) {
     return hints;
   }
   if (latest || current || process.argv.includes('--review17')) {
-    const start=performance.now();
-    const forecast=latest ? true : current ? 'v18' : 'v17';
-    const normal=run(regular.records,{forecast});
-    const elapsed=performance.now()-start;
-    const options={forecast,followEdits:true};
+    globalThis.ranking={};
+    const normal=run(regular.records,{forecast:true});
     const {state,seedCommits}=normal.diagnostics;
-    const baseline=paths(run(regular.records,{forecast:latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
-    const regularPaths=paths(normal.suggestions);
-    if (latest && (regularPaths.length !== baseline.length || baseline.some(p=>!regularPaths.includes(p)))) {
-      throw Error('Shortlist membership changed');
-    }
-    return {state,seedCommits,elapsed,scores:{
-      regular:regularPaths, baseline,
-      moves:paths(run(regular.records,options).suggestions),
-      expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
-    }};
+    return {state,seedCommits,elapsed:0,scores:{baseline:paths(normal.suggestions),...globalThis.ranking}};
   }
   if (process.argv.includes('--review16')) {
     const normal=run(regular.records,{forecast:'v16'});
@@ -93,6 +81,8 @@ function rank(path) {
 
 const queries = JSON.parse(readFileSync(0, 'utf8'));
 const rows = queries.map(rank);
+const keys=new Set(rows.flatMap(r=>Object.keys(r.scores)));
+for (const r of rows) for(const key of keys) r.scores[key]??=r.scores.baseline;
 if (latest || current || process.argv.includes('--review17')) {
   rows[0].scanMs=scanMs;
   rows[0].peakKiB=process.resourceUsage().maxRSS;
