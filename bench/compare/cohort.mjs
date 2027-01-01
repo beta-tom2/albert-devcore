@@ -17,6 +17,14 @@ function rank(path) {
     return hints;
   }
   const normal = run(regular.records);
+  if (process.argv.includes('--extra')) return {
+    state:normal.diagnostics.state,
+    scores:{
+      regular:paths(normal.suggestions),
+      module:paths(run(regular.records,{moduleTests:true}).suggestions),
+      both:paths(run(regular.records,{moduleTests:true,followEdits:true}).suggestions)
+    }
+  };
   const recent = run(regular.records, {}, 100);
   return {
     state: normal.diagnostics.state,

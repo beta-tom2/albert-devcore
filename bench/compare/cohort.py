@@ -15,8 +15,8 @@ WINDOW = 200
 HERE = Path(__file__).resolve().parent
 
 
-def devcore(repo, env, queries):
-    process = subprocess.run(["node", HERE / "cohort.mjs"], cwd=repo, env=env, encoding="utf-8",
+def devcore(repo, env, queries, extra=False):
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + (["--extra"] if extra else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
@@ -60,7 +60,7 @@ def per_commit(events, paths, predictions):
     return scores
 
 
-def measure(project, group, train, tip, window=WINDOW):
+def measure(project, group, train, tip, window=WINDOW, extra=False):
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*", project)
             or group not in ("mono", "single")
             or not all(re.fullmatch(r"[0-9a-f]{40}", revision) for revision in (train, tip))):
@@ -83,9 +83,12 @@ def measure(project, group, train, tip, window=WINDOW):
             local["GIT_ALLOW_PROTOCOL"] = "file"
             h.checkout(repo, local, source, train, paths)
             local["GIT_ALLOW_PROTOCOL"] = ""
-            return engine(repo, local, queries)
+            return devcore(repo, local, queries, extra=True) if extra else engine(repo, local, queries)
 
         ranks, states = isolated(devcore)
+        if extra:
+            return dict(project=project, commits=[cid for cid, _ in events],
+                        scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
         ranks["repowise"] = isolated(h.repowise)
         return dict(project=project, group=group, train=train, tip=tip, window=window,
                     commits=[cid for cid, _ in events], diagnostics=diagnostics(events, ranks, states),
@@ -94,11 +97,12 @@ def measure(project, group, train, tip, window=WINDOW):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extra", action="store_true", help="Replay optional module tests after confirmation")
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
     if args.training:
-        if args.indices:
+        if args.indices or args.extra:
             parser.error("Training and holdout runs must be separate")
         selected = [dict(project=name, group=group, train=h.SPLITS[name][0], tip=h.SPLITS[name][1],
                          window=h.HOLDOUT) for name, group in (("tj/commander.js", "single"), ("ai/size-limit", "mono"))]
@@ -108,4 +112,4 @@ if __name__ == "__main__":
             parser.error("Expected unique, valid indices")
         selected = [entries[i] for i in args.indices] if args.indices else entries
     for entry in selected:
-        print("ROW " + json.dumps(measure(**entry), separators=(",", ":")), flush=True)
+        print("ROW " + json.dumps(measure(**entry, extra=args.extra), separators=(",", ":")), flush=True)
