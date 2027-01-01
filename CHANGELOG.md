@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.11.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.11.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.11.0/bench/compare/RELEASE_111.md)
+
+- The default history command keeps all prior suggestions in place. It fills vacancies with evidence from independent activity, shared name words and two-file edits through recurring partners. Run `history --explain` to see the reason. Privacy filters are unchanged.
+- On 24 new projects DevCore led Repowise 0.66.0 on four pooled Git estimates. The 1.10 baseline also led on this sample. Version 1.11 gained 55 first hits and 100 top-three hits over 1.10 in 9,431 queries.
+- For changes to 2–5 files first hits rose from 1,064 to 1,066. Repowise scored 1,040 and still led on exactly two files. DevCore trailed on the primary metric in one group. The study could not establish consistent superiority.
+- The report includes both candidates, separate results for two-file changes, and checks for the influence of individual projects.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/devcore-portable-1.11.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/albert-devcore-1.11.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/devcore-skills-1.11.0.zip)
+
 ## 1.10.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.10.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.10.0/bench/compare/RELEASE_110.md)

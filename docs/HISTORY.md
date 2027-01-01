@@ -10,6 +10,51 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+Version 1.11 keeps the entire 1.10 list in its original order, then
+fills vacancies. This can produce a first suggestion when 1.10 returned
+nothing. It cannot change a first suggestion you already received.
+Path filters, the recurring evidence list and reading plans stay the same.
+
+For example, `checkout/tax.ts` and `ui/report.ts` changed together once.
+Two smaller changes touched the report without touching the tax module.
+If earlier rules left room, you can get this suggestion.
+
+```json
+{"kind":"active-pair","path":"ui/report.ts","count":1,"support":2}
+```
+
+`count` is the number of direct changes in the candidate history.
+`support` is the number of independent changes to the report touching
+at most twelve paths each. It is not a second count of joint edits.
+A single shared change of up to 96 paths can also qualify when the two
+file names contain a common word. Direct leads use the existing co-edit
+weight, which discounts older and broader changes. Only then can active
+names with no direct pair fill remaining slots, ordered by historical
+activity. Those names must share a package scope, which includes the
+case where both paths fall outside the recognized workspace roots.
+
+For word matching, `cartPrice.ts` and `cart-view.ts` share `cart`.
+`cartridge.ts` does not. The matcher splits camel case and separators,
+compares lower-case ASCII words of at least three characters and ignores
+numbers and generic terms such as `index`, `utils`, `test` and `spec`.
+A related name is a reason to check a file, with no guarantee of a
+dependency or a future change.
+
+Two more rules can fill the last vacancies. Suppose `cart.ts` regularly
+changes with `price.ts`. If a separate two-file commit touched `price.ts`
+and `tax.ts`, the result can include `tax.ts` via `price.ts`. This is a
+`pair-link`. The two-file commit must have two admitted paths and no
+rename. Only existing recurring suggestions serve as anchors. For a
+destination linked to several anchors the newest qualifying pair chooses
+the anchor. The count in `support` is for that anchor only. The rule takes
+one step and never chains another suggestion through `tax.ts`.
+
+A peer in the same package scope that also shared a sweep can fill a
+vacancy if it had two smaller edits without the focus. For this
+`sweep-active` rule `support` counts those independent edits. A shared
+sweep can involve 97–4,096 paths. A sweep touching at most 200 paths
+can already contribute to the observed candidate count.
+
 Version 1.10 keeps all previous suggestions available. For example, two
 files often change with `lib/clock.ts`. If only one also shared a recent
 large migration with it, that file may now come first. The default uses
@@ -79,7 +124,12 @@ A labeled structural suggestion can rank above a repeated pair.
 | `layout-peer` | In a shared change of 9–4,096 paths, the same trailing folder and filename occurred across parallel paths. Distinctive filenames can also match across different folders. |
 | `folder-prior` | No direct focus edit in the first 200-path tier. A path in this folder or package changed at least three times with others from this folder. |
 | `sweep-sibling` | A shared change of 97–4,096 paths and a separate change of at most 96 paths to a file in the same non-root folder. Only fills an open slot after earlier fallbacks. |
-| `active-sibling` | A last resort in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
+| `active-pair` | One joint edit of up to 96 paths plus at least two separate edits to the peer of at most 12 paths each. |
+| `word-pair` | One joint edit of up to 96 paths and a common filename word. |
+| `active-name` | A common filename word, same package scope and two or more separate edits of up to 12 paths. No direct pair within the 200-path candidate cap. |
+| `pair-link` | A recurring partner has an exact two-path change with another admitted file. Check `via` for the intermediate partner. |
+| `sweep-active` | A shared sweep and two separate edits of up to 12 paths to a file in the same package scope. |
+| `active-sibling` | A fallback in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
 | `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |
 | `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
 | `test-name` | A source and a possible test share a stem, such as `cart.ts` and `cart.spec.ts`. This can appear with zero commits. Generic stems and ambiguous candidates are skipped. The package check uses common folder conventions. |

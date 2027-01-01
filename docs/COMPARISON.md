@@ -42,6 +42,11 @@ default from explicit inclusion of tracked JS/TS output names. It checks
 that no 1.9 suggestion disappears on any query, compares two new groups
 and replays the prior windows, including 12 large-change projects.
 
+[The 1.11 report](../bench/compare/RELEASE_111.md) uses the default
+history settings throughout. It measures changes of two to five files,
+checks every earlier suggestion at its original position, and separates
+accuracy on newly answered queries from the rate across all queries.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
