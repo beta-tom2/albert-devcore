@@ -114,3 +114,17 @@ pay();`,
   assert.equal(stats.errors,0);
   assert.deepEqual(edges.map(e=>[e.from,e.to,e.line]),[['client.js','shop.js',4],['use.py','shop.py',3]]);
 });
+
+test('named generators keep their own calls and declaration lines when imported', {skip:!python},()=>{
+  for (const ext of ['mjs','ts']) {
+    const files=records({
+      ['src.'+ext]:'export function fee(){return 2}\nexport function* rates(){ yield fee(); }',
+      ['shop.'+ext]:"import {rates as fees} from './src';\nexport function* total(){yield* fees()}",
+      ['noise.'+ext]:"export function* rates(){yield 10}"
+    });
+    const {edges}=syntaxHints(python,files);
+    assert.deepEqual(edges.map(e=>[e.from,e.to,e.line,e.definition]),[
+      ['src.'+ext,'src.'+ext,2,1],['shop.'+ext,'src.'+ext,2,2]
+    ]);
+  }
+});

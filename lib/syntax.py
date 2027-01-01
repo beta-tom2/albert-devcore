@@ -20,7 +20,7 @@ GROUPS = {
     "starlark":"bzl"
 }
 GRAMMARS = {ext:lang for lang, exts in GROUPS.items() for ext in exts.split()}
-DECLARATIONS = set("""function_definition function_declaration function_item method_declaration
+DECLARATIONS = set("""generator_function_declaration function_definition function_declaration function_item method_declaration
     method method_definition function_signature function_statement function_clause function
     subroutine_declaration_statement subroutine_statement proc_declaration""".split())
 CALLS = set("""call call_expression method_invocation invocation_expression function_call_expression

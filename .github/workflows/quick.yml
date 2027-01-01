@@ -31,3 +31,5 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/ts/node_modules" node bench/compare/symbol_field.mjs sample
       - if: always()
         run: python -B bench/compare/review15.py --replay
+      - if: always()
+        run: node --test tests/{syntax,systems,bindings,nominal}.test.mjs
