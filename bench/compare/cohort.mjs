@@ -10,6 +10,7 @@ const expanded = trackedNames(process.cwd(), [], true);
 if (regular.truncated || expanded.truncated) throw Error('Partial inventory');
 const git = cacheGit(regular.git);
 const shortGit = cacheGit(regular.git);
+const latest = process.argv.includes('--review19');
 const current = process.argv.includes('--review18');
 const paths = results => results.map(x => x.path);
 
@@ -19,16 +20,20 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
-  if (current || process.argv.includes('--review17')) {
+  if (latest || current || process.argv.includes('--review17')) {
     const start=performance.now();
-    const forecast=current ? true : 'v17';
+    const forecast=latest ? true : current ? 'v18' : 'v17';
     const normal=run(regular.records,{forecast});
     const elapsed=performance.now()-start;
     const options={forecast,followEdits:true};
     const {state,seedCommits}=normal.diagnostics;
+    const baseline=paths(run(regular.records,{forecast:latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
+    const regularPaths=paths(normal.suggestions);
+    if (latest && (regularPaths.length !== baseline.length || baseline.some(p=>!regularPaths.includes(p)))) {
+      throw Error('Shortlist membership changed');
+    }
     return {state,seedCommits,elapsed,scores:{
-      regular:paths(normal.suggestions),
-      baseline:paths(run(regular.records,{forecast:current ? 'v17' : 'v16'}).suggestions),
+      regular:regularPaths, baseline,
       moves:paths(run(regular.records,options).suggestions),
       expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
     }};
@@ -88,7 +93,7 @@ function rank(path) {
 
 const queries = JSON.parse(readFileSync(0, 'utf8'));
 const rows = queries.map(rank);
-if (current || process.argv.includes('--review17')) {
+if (latest || current || process.argv.includes('--review17')) {
   rows[0].scanMs=scanMs;
   rows[0].peakKiB=process.resourceUsage().maxRSS;
 }
