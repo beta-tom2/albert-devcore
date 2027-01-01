@@ -86,7 +86,9 @@ jobs:
           [IO.Compression.ZipFile]::ExtractToDirectory("$base/devcore.vsix", "$base/vsix")
           $project = Join-Path ([IO.Path]::GetTempPath()) ('devcore-smoke-' + [guid]::NewGuid())
           New-Item -ItemType Directory -Path $project | Out-Null
-          $params = @('--disable-extensions', '--disable-gpu', '--skip-welcome', '--skip-release-notes',
+          # Only the empty, generated fixture in this disposable CI profile is trusted.
+          # The shipping extension still rejects untrusted workspaces.
+          $params = @('--disable-workspace-trust', '--disable-extensions', '--disable-gpu', '--skip-welcome', '--skip-release-notes',
             "--user-data-dir=$base/devcore-profile", "--extensions-dir=$base/extensions",
             "--extensionDevelopmentPath=$base/vsix/extension",
             "--extensionTestsPath=$PWD/tests/vscode-host.cjs", $project)
