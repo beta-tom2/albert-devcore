@@ -159,6 +159,7 @@ async function main([command, ...args]) {
       console.log('Focus edits · '+d.seedCommits+' eligible, '+d.soloCommits+' alone, '+d.noPartnerCommits+' without eligible peers, '+d.jointCommits+' with peers');
       console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
+      if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
     if (data.suggestions.length) console.log('Check first');
@@ -166,6 +167,11 @@ async function main([command, ...args]) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
         'local-pair':'tentative, one small edit in this folder',
         'context-pair':'one joint edit and '+item.support+' other changes with files in this folder',
+        'layout-peer':'tentative, repeated path layout in '+item.support+' shared changes',
+        'batch-local':'tentative, small folder group in '+item.support+' shared changes',
+        'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
+        'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
+        'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
         'folder-history':'indirect, '+item.support+' edits alongside other files in this folder',
         'broad-pair':'weak evidence including broad changes', 'module-test':'possible test counterpart in this folder',
         'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
