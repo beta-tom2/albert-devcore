@@ -1,0 +1,38 @@
+name: Freeze and measure H, I and the separate large-change sample
+on:
+  push:
+    branches: [bench/evaluate18]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["review18:0 review18:12","review18:1 review18:13","review18:2 review18:14","review18:3 review18:15","review18:4 review18:16","review18:5 review18:17","review18:6 review18:18","review18:7 review18:19","review18:8 review18:20","review18:9 review18:21","review18:10 review18:22","review18:11 review18:23","mass18:0","mass18:1","mass18:2","mass18:3","mass18:4","mass18:5","mass18:6","mass18:7","mass18:8","mass18:9","mass18:10","mass18:11"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
+      - name: Evaluate frozen project windows
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          failed=0
+          for item in $BATCH; do
+            mode="${item%:*}"
+            index="${item#*:}"
+            echo "PROJECT $mode $index"
+            python -B bench/compare/cohort.py "--$mode" "$index" || failed=1
+          done
+          exit "$failed"
