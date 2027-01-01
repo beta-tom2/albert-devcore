@@ -1,0 +1,25 @@
+name: Freeze two disjoint Git samples
+on:
+  push:
+    branches: [bench/freeze16]
+permissions:
+  contents: read
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        group: ["fastify/fastify sinonjs/sinon cheeriojs/cheerio jsdom/jsdom graphql/graphql-js mochajs/mocha lodash/lodash immerjs/immer","nestjs/nest react-hook-form/resolvers vitest-dev/vitest preactjs/signals graphql-hive/graphql-tools pmndrs/use-gesture remirror/remirror tamagui/tamagui","npm/node-semver uuidjs/uuid yargs/yargs eslint/eslint videojs/video.js fastify/fast-json-stringify marionettejs/backbone.marionette isaacs/rimraf","babel/babel pnpm/pnpm callstack/linaria TanStack/table adobe/react-spectrum statelyai/xstate ueberdosis/tiptap lerna-lite/lerna-lite"]
+    steps:
+      - name: Record tip and first-parent boundary without executing project code
+        env:
+          GROUP: ${{ matrix.group }}
+          GIT_TERMINAL_PROMPT: 0
+        run: |
+          for name in $GROUP; do
+            folder=$(mktemp -d)
+            if git clone -q --bare --single-branch --no-tags --filter=tree:0 "https://github.com/$name.git" "$folder"; then
+              echo "BOUNDARY $name $(git -C "$folder" rev-parse HEAD~200) $(git -C "$folder" rev-parse HEAD)"
+            fi
+          done
