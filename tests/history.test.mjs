@@ -693,3 +693,46 @@ test('1.12 explains a sweep and ordinary pair as separate changes on disk',t=>{
   assert.doesNotMatch(cli()+JSON.stringify(data),/secret|hidden-message|hidden-content|HiddenName/);
   assert.deepEqual(JSON.parse(cli('--json','--exclude','ui')).suggestions,[]);
 });
+
+test('1.13 a filtered third path cannot unlock a package suggestion on disk',t=>{
+  const f=fixture(t);
+  for (const dir of ['src','view','admin']) mkdirSync(join(f.root,'packages/shop',dir),{recursive:true});
+  const focus='packages/shop/src/cart.ts', peer='packages/shop/view/total.ts';
+  const other='packages/shop/admin/model.ts', secret='packages/shop/admin/auth.ts';
+  f.commit(1,focus,peer,other,secret);
+  f.commit(2,focus,peer,other,secret);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions.length,2);
+  assert.ok(data.suggestions.every(s=>s.kind==='package-edit'));
+  assert.deepEqual(data.matches,[]);
+  assert.match(cli(),/tentative, one small group edit in the same package/);
+  const filtered=cli('--json','--exclude',other);
+  assert.deepEqual(JSON.parse(filtered).suggestions,[]);
+  assert.ok(!filtered.includes(other));
+  assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
+});
+
+test('1.13 explains a first hit from different edit sizes without using hidden paths as peers',t=>{
+  const f=fixture(t);
+  mkdirSync(join(f.root,'src'));
+  const focus='src/core.ts', peer='src/z.ts', leader='src/a.ts', other='ui.ts';
+  const hidden='src/auth.ts';
+  f.commit(1,focus,peer,leader,other,hidden);
+  f.commit(2,focus,leader);
+  f.commit(3,focus,leader);
+  f.commit(4,focus,peer);
+  f.commit(5,focus,peer,other,hidden);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions[0].path,peer);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'group-support',jointEdits:2,groupEdits:1,priorEdits:2});
+  assert.match(cli(),/First suggestion · 1 group edit.*2 joint edits/);
+  const filtered=JSON.parse(cli('--json','--exclude',other));
+  assert.equal(filtered.suggestions[0].path,leader);
+  assert.equal(filtered.diagnostics.firstChoice,undefined);
+  assert.doesNotMatch(JSON.stringify(filtered),/ui\.ts/);
+  assert.doesNotMatch(cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
+});

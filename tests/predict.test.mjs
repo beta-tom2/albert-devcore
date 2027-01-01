@@ -486,3 +486,41 @@ test('1.12 keeps noisy recent pairs in their previous order without a word match
   const edits=[[focus,pair],[focus,pair],...Array.from({length:4},(_,i)=>[focus,hub,'src/c'+i+'.ts'])];
   assert.deepEqual(run(focus,edits,[],{forecast:true}),run(focus,edits,[],{forecast:'v111'}));
 });
+
+test('1.13 fills only free slots after a small co-edit inside a named package',()=>{
+  const focus='packages/ui/src/cart.ts', peer='packages/ui/view/total.ts';
+  const other='packages/admin/view/code.ts', anchor='lib/bill.ts';
+  const hints=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const group=[focus,peer,other];
+  assert.deepEqual(hints([group],'v112').suggestions,[]);
+  assert.deepEqual(hints([group]).suggestions,[{kind:'package-edit',path:peer,count:1}]);
+  assert.deepEqual(hints([[focus,peer]]).suggestions,[]);
+  assert.deepEqual(hints([group]).matches,[]);
+  const log=[[focus,anchor],[focus,anchor],group];
+  assert.deepEqual(hints(log).suggestions.map(x=>x.path),[anchor,peer]);
+  assert.deepEqual(hints(log).suggestions,hints(log.map(a=>[...a].reverse())).suggestions);
+  const extra=Array.from({length:10},(_,i)=>'shared/'+i+'.js');
+  assert.equal(hints([[...group,...extra.slice(1)]]).suggestions.length,1);
+  assert.deepEqual(hints([[...group,...extra]]).suggestions,[]);
+  assert.deepEqual(run('src/pay.ts',[['src/pay.ts','ui/rate.ts',other]],[],{forecast:true}).suggestions,[]);
+});
+
+test('1.13 group evidence breaks a close contest only with support at a different size',()=>{
+  const focus='src/core.ts', peer='src/z.ts', leader='src/a.ts';
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const hub=[focus,leader], pair=[focus,peer];
+  const group=n=>[...pair,...Array.from({length:n-2},(_,i)=>'ui/part'+i+'.ts')];
+  for (const n of [3,4,5]) {
+    const edits=[hub,hub,pair,group(n)];
+    const before=hints(edits,'v112'), after=hints(edits);
+    assert.equal(before.suggestions[0].path,leader);
+    assert.deepEqual(after.suggestions,[before.suggestions[1],before.suggestions[0]]);
+    assert.deepEqual(after.diagnostics.firstChoice,{reason:'group-support',jointEdits:2,groupEdits:1,priorEdits:2});
+    assert.deepEqual(after.matches,before.matches);
+    assert.deepEqual(after,hints(edits.map(e=>[...e].reverse())));
+    assert.deepEqual(hints([...edits,hub]),hints([...edits,hub],'v112'));
+  }
+  for (const edits of [[hub,hub,pair,pair],[hub,hub,pair,group(6)],[hub,hub,group(3),group(4)]]) {
+    assert.deepEqual(hints(edits),hints(edits,'v112'));
+  }
+});

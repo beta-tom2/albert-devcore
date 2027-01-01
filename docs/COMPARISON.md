@@ -53,6 +53,13 @@ version gained three first hits and lost two against 1.11 on independent
 projects. The report retains the earlier candidate and shows why we
 dropped its added recency boost.
 
+[Version 1.13](../bench/compare/RELEASE_113.md) compares 48 new projects.
+On changes to 3–5 eligible files DevCore led on four pooled point
+estimates. Across all sizes it led on three. Repowise led by 55 first
+hits overall. DevCore cleared all four thresholds for superiority in
+AB and none in AA. The project groups give different answers, so this
+comparison cannot establish a consistent lead.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

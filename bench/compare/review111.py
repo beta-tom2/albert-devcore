@@ -176,7 +176,7 @@ def split_sizes(rows):
             if n <= 5:
                 positions.setdefault("2–5", []).append(i)
         for key, indices in positions.items():
-            bands[key].append(dict(commits=[row["commits"][i] for i in indices],
+            bands[key].append(dict(project=row["project"], commits=[row["commits"][i] for i in indices],
                                    scores={k: [values[i] for i in indices] for k, values in row["scores"].items()}))
     return bands
 
@@ -223,7 +223,7 @@ def first_gain(rows, summary, full):
     return result
 
 
-def analyze(rows, sample, full=True, *, cohorts=("R", "S"), baseline="110"):
+def analyze(rows, sample, full=True, *, cohorts=("R", "S"), baseline="110", per_group=6):
     require(rows, "No projects in the selected sample")
     overall = describe(rows)
     groups = {k: describe(part) for k in ("single", "mono") if (part := [r for r in rows if r["group"] == k])}
@@ -243,9 +243,11 @@ def analyze(rows, sample, full=True, *, cohorts=("R", "S"), baseline="110"):
             modes[mode]["ci95_pp"] = bounds
         ci = modes["regular"]["ci95_pp"]
         checks = dict(fresh=sample in cohorts or sample == "".join(cohorts),
-                      complete_cohort=sample in cohorts and len(rows) == 12 and
-                      all(part["repositories"] == 6 for part in groups.values()),
-                      repositories=len(rows) >= paired.MIN_PROJECTS, commits=overall["commits"] >= paired.MIN_COMMITS,
+                      complete_cohort=sample in cohorts and len(rows) == 2*per_group and
+                      set(groups) == {"single", "mono"} and
+                      all(part["repositories"] == per_group for part in groups.values()),
+                      repositories=len(rows) >= max(paired.MIN_PROJECTS, 2*per_group),
+                      commits=overall["commits"] >= paired.MIN_COMMITS,
                       **{metric: ci[metric][0] >= paired.MARGIN for metric in METRICS})
         data["gate"] = dict(mode="regular", minimum_lower_pp=paired.MARGIN, checks=checks, passed=all(checks.values()))
         data["superior_on_cohort"] = data["gate"]["passed"] and all(lo > 0 for lo, _ in ci.values())
@@ -273,7 +275,7 @@ def markdown(data, sizes, *, version="1.11", baseline="1.10", cohorts=("R", "S")
             values.extend(f"{entry[k]} ({rates[m]:.2f}%)"
                           for k, m in zip(("hit_at_3", "hit_at_1", "answered"), METRICS[1:]))
             lines.append(f"| {key} | {mode} | {part.get('commits','—')} | {part['queries']} | " + " | ".join(values) + " |")
-    for label, prefix in (("All", ""), ("2", "two_"), ("2–5", "small_")):
+    for label, prefix in (("All", ""), ("2", "two_"), ("3–5", "three_five_"), ("2–5", "small_")):
         first = data.get(prefix + "first_vs_" + baseline.replace(".", ""))
         if first:
             lines.extend(["", f"{label} first hits vs {baseline} {first['hit_delta']:+d} ({first['delta_pp']:+.2f} pp)"])
