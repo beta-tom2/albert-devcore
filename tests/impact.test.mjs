@@ -315,3 +315,17 @@ test('committed range reports deletion-only hunks, exact moves and filtered file
   assert.doesNotMatch(JSON.stringify(r),/private|delete-me|old\.mjs/);
   assert.equal(r.recommendation,'full-suite');
 });
+
+test('a change to the test itself never certifies execution of its own lines',t=>{
+  const {cwd,write,git}=fixture(t);
+  write('math.mjs','export const x = 1;\n');
+  write('a.test.mjs','import "./math.mjs";\n');
+  git('add','*.mjs');
+  git('commit','-qm','Implementation and test');
+  write('coverage/a.info',sampleReport(1)+'SF:a.test.mjs\nDA:1,1\nend_of_record\n');
+  const r=JSON.parse(execFileSync(process.execPath,[cli,'impact','--project',cwd,'--changes','--last-commit',...singleReport,'--json'],{encoding:'utf8'}));
+  const self=r.files.find(f=>f.focus==='a.test.mjs');
+  assert.deepEqual(self.tests,[]);
+  assert.deepEqual(self.unattributed,[1]);
+  assert.deepEqual(r.files.find(f=>f.focus==='math.mjs').tests,[{path:'a.test.mjs',lines:[1]}]);
+});

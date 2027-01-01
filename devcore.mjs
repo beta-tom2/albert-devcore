@@ -40,7 +40,8 @@ function print(result) {
     if (file.trace?.length > 2) console.log('    ' + file.trace.join(file.direction === 'consumers' ? ' <- ' : ' -> '));
   }
   if (result.history) console.log('History: ' + result.history.commits + ' commits, ' + result.history.matches + ' partners' + (result.history.truncated ? ' (partial)' : '') + (result.history.unavailable ? ' (unavailable)' : ''));
-  if (result.syntax) console.log('Syntax: ' + result.syntax.parsed + ' parsed, ' + result.syntax.edges + ' possible call links, ' + result.syntax.errors + ' skipped with parse errors.');
+  if (result.syntax) console.log('Syntax: ' + result.syntax.parsed + ' parsed, ' + result.syntax.edges + ' possible call links, ' + result.syntax.errors + ' skipped with parse errors.' +
+    (result.syntax.powershellNormalized ? ' PowerShell compatibility pass used on ' + result.syntax.powershellNormalized + ' files.' : ''));
   if (!result.files.length) console.log('No matches fit. Try a specific identifier or a larger budget.');
   console.log(`Picked ${result.selectedCount} of ${result.scannedCount} scanned files. Skipped duplicate bytes: ${result.duplicateBytes}`);
   if (result.omittedForBudget) console.log('Candidates over budget: ' + result.omittedForBudget);

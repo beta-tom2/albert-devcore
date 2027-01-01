@@ -204,3 +204,40 @@ test('Kotlin top-level imports resolve declarations, excluding members and ambig
   files['more.kt']='package shop\nfun calculate(a: Int) = a';
   assert.deepEqual(targets(files),[['b.kt','src/shop.kt',1]]);
 });
+
+test('PowerShell follows script-root paths, stable local bindings and module manifests',()=>{
+  const files={
+    'cli/run.ps1':[
+      '$common = Join-Path $PSScriptRoot "..\\common.ps1"',
+      '. $COMMON',
+      'Import-Module -Name (Join-Path $PSScriptRoot "cost.psd1") -Force',
+      '. (Join-Path -Path $PSScriptRoot -ChildPath \'lib/sum.ps1\')'
+    ].join('\r\n'),
+    'cli/cost.psd1':"@{\n RootModule = 'cost.psm1'\n}",
+    'cli/cost.psm1':'function Get-Cost { 1 }',
+    'cli/lib/sum.ps1':'function Get-Sum { 3 }',
+    'common.ps1':'function Show-Cost { Get-Cost }'
+  };
+  assert.deepEqual(targets(files),[
+    ['cli/run.ps1','common.ps1',2],
+    ['cli/run.ps1','cli/cost.psd1',3],
+    ['cli/run.ps1','cli/lib/sum.ps1',4],
+    ['cli/cost.psd1','cli/cost.psm1',2]
+  ]);
+});
+
+test('PowerShell rejects module searches, escaped roots, rebinding, wildcards, comments and here strings',()=>{
+  const files={
+    'helper.psm1':'function Get-Cost { 2 }',
+    'oops.ps1':[
+      '@"','Import-Module "$PSScriptRoot/helper.psm1"','"@',
+      '<#','Import-Module "$PSScriptRoot/helper.psm1"','#>',
+      'Import-Module helper', 'Import-Module "$PSScriptRoot/../helper.psm1"',
+      'Import-Module "$PSScriptRoot/$helper.psm1"',
+      'Import-Module "$PSScriptRoot/*.psm1"',
+      '$p = Join-Path $PSScriptRoot "helper.psm1"', '$P = $unknown', '. $p',
+      '. (Join-Path $PSScriptRoot ("helper.psm1" + $suffix))'
+    ].join('\n')
+  };
+  assert.deepEqual(read(files),[]);
+});

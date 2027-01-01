@@ -13,7 +13,7 @@ GROUPS = {
     "python":"py pyi", "javascript":"js jsx cjs mjs", "typescript":"ts cts mts", "tsx":"tsx",
     "java":"java", "kotlin":"kt kts", "go":"go", "rust":"rs", "c":"c h", "cpp":"cc cpp cxx hh hpp hxx",
     "csharp":"cs", "ruby":"rb", "php":"php", "scala":"scala", "swift":"swift", "dart":"dart",
-    "lua":"lua", "luau":"luau", "bash":"bash sh", "powershell":"ps1 psm1", "elixir":"ex exs",
+    "lua":"lua", "luau":"luau", "bash":"bash sh", "powershell":"ps1 psm1 psd1", "elixir":"ex exs",
     "erlang":"erl", "haskell":"hs", "ocaml":"ml", "julia":"jl", "r":"r", "perl":"pl", "zig":"zig",
     "gdscript":"gd", "solidity":"sol", "fortran":"f90", "objc":"m", "cuda":"cu", "clojure":"clj",
     "fsharp":"fs fsx", "nim":"nim", "d":"d", "matlab":"matlab", "glsl":"glsl", "hlsl":"hlsl",
@@ -99,7 +99,8 @@ def adapters(data):
     root = Path(__file__).resolve().parent
     nominal = runpy.run_path(str(root / "nominal.py"))["Nominal"](data)
     systems = runpy.run_path(str(root / "systems.py"))["Systems"](data)
-    return dict(java=nominal, csharp=nominal, kotlin=nominal, go=systems, rust=systems)
+    powershell = runpy.run_path(str(root / "powershell.py"))["PowerShell"](data)
+    return dict(powershell=powershell, java=nominal, csharp=nominal, kotlin=nominal, go=systems, rust=systems)
 
 
 def bindings(node, family, modules):
@@ -378,7 +379,7 @@ class Scope:
 
 def analyze(data):
     parsers, definitions, calls = {}, defaultdict(list), []
-    stats = dict(parsed=0, errors=0, unsupported=0, truncated=data.get("partial", False), ambiguous=0,
+    stats = dict(parsed=0, errors=0, powershellNormalized=0, unsupported=0, truncated=data.get("partial", False), ambiguous=0,
                  imported=0, local=0, qualified=0, fallback=0, shadowed=0, unresolved=0)
     scope = Scope()
     resolvers = adapters(data)
@@ -399,7 +400,9 @@ def analyze(data):
             continue
         if lang not in parsers:
             parsers[lang] = get_parser(lang)
-        tree = parsers[lang].parse(source.encode("utf-8"))
+        raw = source.encode("utf-8")
+        tree = (resolvers[lang].parse(parsers[lang],raw,stats) if lang == "powershell"
+                else parsers[lang].parse(raw))
         if tree.root_node.has_error:
             stats["errors"] += 1
             stats["truncated"] = True
