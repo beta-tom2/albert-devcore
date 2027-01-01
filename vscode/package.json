@@ -2,7 +2,7 @@
   "name": "albert-devcore",
   "displayName": "Albert DevCore",
   "description": "Rank files and related tests for a task or Git change, jump to a match and copy a size-limited reading list.",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "publisher": "beta-tom2",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/beta-tom2/albert-devcore.git" },

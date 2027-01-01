@@ -51,3 +51,24 @@ test('invalid new options fail before a filesystem read',()=>{
     assert.throws(()=>makePlan('missing', {focus:'price.ts',...opts}),/depth|history/i);
   }
 });
+
+test('component scripts connect consumers through aliases and TS re-exports in both directions',()=>{
+  const data = Object.entries({
+    'tsconfig.json':'{"compilerOptions":{"paths":{"@shop/*":["src/*"]}}}',
+    'src/price.ts':'export const price = 3',
+    'src/api/index.ts':'export { price } from "../price.js"',
+    'ui/Panel.vue':'<template>price</template>\r\n<script setup lang="ts">\r\nimport {\r\n  price\r\n} from "@shop/api";\r\n</script>',
+    'ui/App.svelte':'<script>\nconst load = () => import("./Panel.vue");\n</script>',
+    'tests/app.spec.ts':'import App from "../ui/App.svelte"'
+  }).map(([path,text])=>({path,text}));
+  const trace = ['src/price.ts','src/api/index.ts','ui/Panel.vue','ui/App.svelte','tests/app.spec.ts'];
+  const files = (focus,depth) => plan({records:data},'',32768,{focus,depth}).files;
+  const consumers = files(trace[0],4);
+  assert.deepEqual(consumers.find(f=>f.path===trace.at(-1))?.trace, trace);
+  assert.equal(consumers.find(f=>f.path==='ui/Panel.vue').line,3);
+  assert.equal(consumers.find(f=>f.path==='ui/App.svelte').line,2);
+  assert.ok(!files(trace[0],3).some(f=>f.path===trace.at(-1)));
+  const dependency = files(trace.at(-1),4).find(f=>f.path===trace[0]);
+  assert.equal(dependency.direction,'dependencies');
+  assert.deepEqual(dependency.trace,[...trace].reverse());
+});

@@ -9,6 +9,21 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 ```
 
 Read `suggestions` first. The standalone command returns up to three paths.
+
+In 1.9 the same three paths can appear in a different order. A module
+named `cart-price.ts` can have a companion called `cart_price.spec.ts`.
+DevCore compares lower-case stems after dropping the extension, test
+affixes and separators (periods, hyphens and underscores). A distinctive
+match gets double weight only if it already has a joint edit. Generic
+names such as `index`, `main` and `types` are skipped. The existing test
+counterpart cannot collect a second name bonus.
+
+Only the initial weighted shortlist is reordered. Ties keep their previous
+order. Fallbacks, recurring pairs and reading plans stay unchanged.
+When the winner changes, `--explain` prints why. The corresponding JSON
+field `diagnostics.firstChoice` gives the reason (`module-name`) and
+`jointEdits`, the winning candidate's observed co-edit count.
+
 Version 1.8 combines recent activity with long-running co-edits. A
 commit's contribution falls with the number of paths it touches. This
 penalty grows more slowly than in 1.4, so repeated changes across several
@@ -163,6 +178,13 @@ batches of 3,000. It stops after the batch where the file's creation is seen,
 three partners are found, the history ends or the total reaches 12,000.
 A request with multiple starting files keeps the first batch only. The
 planner uses the same rule when you enable `--history`.
+
+If one Git log exceeds 8 MiB, DevCore 1.9 retries smaller adjacent
+commit ranges against the same revision. The limit per command stays
+at 8 MiB. A logical batch has a 15-second deadline, at most 15 attempts
+and at most 32 MiB of accepted output. A single oversized commit cannot
+be split. If any range fails the batch is discarded. Other Git errors
+do not trigger subdivision.
 
 All batches use the same starting Git revision. A pure rename at the very
 end of one batch can still connect edits from the next batch to the current

@@ -27,6 +27,24 @@ The combined graph is capped at 65,536 edge attempts. [Import rules](IMPORTS.md)
 and [workspace aliases](ALIASES.md) have additional limits.
 `--no-links` keeps name matching and any requested Git hints.
 
+## Example across four imports
+
+Suppose `src/api/index.ts` re-exports `price` from `../price.js`, with
+`src/price.ts` the only matching source. A Vue panel imports `price` from
+`@shop/api` in a multiline script import. The local `tsconfig.json` maps
+`@shop/*` to `src/*`. A Svelte app loads the panel with
+`import("./Panel.vue")`, and an app test imports the Svelte component.
+
+With `--focus src/price.ts --depth 4`, the test can have this consumer trace.
+
+```json
+["src/price.ts", "src/api/index.ts", "ui/Panel.vue", "ui/App.svelte", "tests/app.spec.ts"]
+```
+
+With the test in focus, the dependency trace runs in reverse. Depth three
+stops one hop short in either direction. A missing or ambiguous alias breaks
+the chain. See the [graph fixture](../tests/graph.test.mjs) for both walks.
+
 ## History is a separate signal
 
 `--history` starts with up to 3,000 non-merge commits reachable from HEAD.

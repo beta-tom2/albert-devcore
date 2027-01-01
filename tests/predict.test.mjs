@@ -255,3 +255,34 @@ test('1.8 recent hub activity cannot reorder a sweep-only focus or one isolated 
     assert.equal(now.matches.length,0);
   }
 });
+
+test('1.9 promotes a matching module name within the existing three paths only', () => {
+  const focus='src/cart-price.ts', peer='tests/cart_price.spec.ts';
+  const edit=[focus,'src/model.ts',peer,'src/order.ts'];
+  const events=[edit,edit];
+  const before=run(focus,events,[],{forecast:'v18'});
+  const now=run(focus,events,[],{forecast:true});
+  assert.equal(before.suggestions[0].path,'src/model.ts');
+  assert.equal(now.suggestions[0].path,peer);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'module-name',jointEdits:2});
+  assert.deepEqual(now.matches,before.matches);
+  assert.equal(now.suggestions.length,3);
+  assert.deepEqual(new Set(now.suggestions),new Set(before.suggestions));
+  assert.equal(before.diagnostics.firstChoice,undefined);
+  const larger=[...edit,'src/total.ts'];
+  const capped=run(focus,[larger,larger],[],{forecast:true});
+  assert.ok(!capped.suggestions.some(item=>item.path===peer));
+  assert.equal(capped.diagnostics.firstChoice,undefined);
+});
+
+test('1.9 ignores generic roles and leaves ordinary test and source pairs alone', () => {
+  for (const [focus,peer] of [['src/index.ts','tests/index.spec.ts'],
+    ['src/cart.ts','tests/pricing.spec.ts'],['src/types.ts','shared/types.ts'],
+    ['src/cart.ts','tests/cart.spec.ts']]) {
+    const group=[focus,'src/model.ts',peer];
+    const data=[group,group];
+    const now=run(focus,data,[],{forecast:true});
+    assert.deepEqual(now.suggestions,run(focus,data,[],{forecast:'v18'}).suggestions);
+    assert.equal(now.diagnostics.firstChoice,undefined);
+  }
+});

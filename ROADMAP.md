@@ -1,5 +1,20 @@
 # Albert DevCore roadmap
 
+## 1.9 · First suggestions, large Git logs and import chains
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Git comparison](bench/compare/RELEASE_19.md) · [Python line attribution](bench/compare/IMPACT_19.md)
+
+On 23 new histories 1.9 gained 22 first hits over 1.8 on 8,013 queries,
+including 10 on small changes. Large edits lost eight. Repowise led by
+731 first hits overall. The two largest deficits came from Fuse and
+webpack-cli. Keep both in the study. A bounded subdivision of Git logs
+restored the missing Puppeteer window in a separate run.
+
+Vue and Svelte now share JS/TS alias resolution across complete script
+blocks. The graph handles renamed members of flat Rust use groups. In
+two Python projects 1,679 links between tests and changed lines matched
+a separate CPython trace.
+
 ## 1.8 · Small edits and large-change checks
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Results and limitations](bench/compare/RELEASE_18.md)
@@ -45,7 +60,9 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.6 · Tests | Shipped. Revision fingerprints, per-case IDs and multi-file changes | [100 controlled patches](bench/compare/IMPACT_16.md) across four stacks. 136/136 links, zero false attributions. Compare independent projects and competing selectors next |
 | 1.7 · Recheck | Shipped. Two fresh Git groups, a replay and an integrated check of services, calls and coverage | Group G cleared the default parity thresholds. Group F and the pool did not. The other three areas still need independent paired field measurements |
 | 1.8 · Git suggestions | Shipped. Bounded activity adjustment, small package clusters and a separate mass stress test | J and the pool met the parity thresholds. K missed by 0.07 points on the first suggestion |
-| Next | Investigate the loss of three first hits on small changes, then test on new projects and languages | Preserve exclusions and repeat paired field checks for service traces, calls and coverage |
+| 1.9 · First suggestions and graph | Shipped. Module names, bounded Git retries and component imports | N led on four estimates, O was incomplete. Parity unproven |
+| Next | Investigate filtered queries in Fuse and webpack-cli and large-edit losses without exposing private paths | Check fresh Git histories, service routes, call targets and test attribution independently on additional projects |
+
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

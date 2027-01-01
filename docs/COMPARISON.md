@@ -31,6 +31,12 @@ for rare files, separate query and commit averages and both fresh groups.
 from larger ones. It compares two new groups, replays the prior study and
 tests repositories deliberately selected for mass edits in a separate sample.
 
+[The 1.9 report](../bench/compare/RELEASE_19.md) tests first-hit ranking
+on two new groups. The collector checks that every query retains the 1.8
+shortlist. A [separate Python study](../bench/compare/IMPACT_19.md) compares
+DevCore with independent line events from two upstream test suites.
+That study did not run the Repowise selector.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
