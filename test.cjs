@@ -207,7 +207,7 @@ const currentSamples=[...pairSamples,'TU','T111','U111','RS2','PQ2','MASS2','RS'
  await choose('band','all');
  await choose('metric','0');
  for(const [preset,cohort,which,band,metric] of [
-      ['compact',all,'5','5',2],['pair',all,'2','2',2],['small',all,'small','small',2],['mass','MASS113','large','97',2],['recheck','XY113','5','2',2],['rare',all,'rare','rare',2]]){
+      ['compact',all,'5','5',2],['pair',all,'2','2',2],['small',all,'small','small',2],['mass','MASS113','large','97',2],['recheck','XY113','5','5',2],['rare',all,'rare','rare',2]]){
    await page.click('#'+preset);
    const v=expected[cohort][which];
    assert.equal(await page.inputValue('#cohort'),cohort);
