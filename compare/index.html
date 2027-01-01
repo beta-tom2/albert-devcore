@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevCore 1.1 and Repowise 0.66 · Git edit history</title>
+<meta name="description" content="Compare file discovery on six Git histories and two import exercises. See the first run, the follow-up and the limits of each result.">
+<link rel="canonical" href="https://beta-tom2.github.io/albert-devcore/compare/">
+<link rel="stylesheet" href="../style.css">
+<style>
+.frame{width:min(980px,90%)}
+main{padding:42px 0}
+h1,:lang(ru) h1{font-size:clamp(39px,5.9vw,76px);margin:14px 0 25px;line-height:1.04}
+h2{font-size:clamp(25px,3.8vw,40px);margin:40px 0 12px;letter-spacing:-.04em}
+p{font-size:clamp(16px,1.8vw,19px);line-height:1.56;color:var(--slate);max-width:76ch;margin-block:12px}
+a.link{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+figure.panel{margin:28px 0 16px;padding:24px 4%}
+.panel .filters,.panel .legend,.pair,.board,.rowhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filters,.board,.rowhead{justify-content:space-between}
+.filters{border-bottom:1px solid #405776;padding-bottom:20px}
+.filters button{color:#dbe5f4;padding:9px 13px;border:1px solid #637790;border-radius:7px;font:600 14px var(--mono)}
+.filters button[aria-pressed=true]{color:var(--ink);background:#dbe5f4}
+.filters label{font-size:15px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.filters input,.weights input{flex-shrink:0}.filters input{accent-color:var(--mint);width:18px;height:18px}
+.weights{margin-top:16px;font-size:15px}.weights label{display:flex;align-items:center;gap:8px;cursor:pointer}.weights input{width:18px;height:18px;accent-color:var(--mint)}.board{padding:22px 0}
+.board b{font:600 clamp(28px,4.2vw,49px) var(--mono);letter-spacing:-.04em;display:block}
+.board small{font-size:13px;font-weight:bold}
+.a{color:var(--mint)}.b{color:#9fc4ff}
+.series{border-top:1px solid #344863;padding:15px 0;display:grid;grid-template-columns:158px 1fr;gap:18px;align-items:center}
+.rowhead{font-size:15px;font-weight:bold}
+.pair{flex-wrap:nowrap;gap:9px}
+.pair+.pair{margin-top:5px}
+.track{background:#263c52;flex:auto;height:10px;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:currentColor}
+.value{font:14px var(--mono);text-align:right;width:9ch}
+.panel figcaption{color:#c6d6ec;font-size:14px;line-height:1.5;border-top:1px solid #344863;padding-top:16px}
+aside{margin-top:34px;border-top:1px solid var(--rule)}
+@media(max-width:620px){.series{grid-template-columns:1fr;gap:10px}.board small{font-size:12px}.panel .board{gap:7px}.value{font-size:13px}.brand{font-size:17px}main{padding:32px 0}}
+</style></head>
+<body>
+<header class="frame"><a href="../" class="brand" id="back">← Albert <strong>DevCore</strong></a><button type="button" id="language">RU</button></header>
+<main class="frame">
+<span class="kicker">DEVCORE 1.1.0 / REPOWISE 0.66.0</span>
+<h1><span data-ru="Изменили файл.">One file changed.</span><br><em data-ru="Что ещё проверить?">What else changed?</em></h1>
+<p data-ru="Мы скрыли последние 50 коммитов в каждом из шести проектов. Для каждой подходящей правки показали инструменту один изменённый файл. Смог ли он по прошлым правкам подсказать хотя бы один другой файл из того же коммита?">We withheld 50 commits per project. For every qualifying change, we gave each tool one modified path. Could past edits predict at least one other file modified in the same commit?</p>
+<figure class="panel">
+<div class="filters">
+<div><button id="first" type="button" data-ru="Топ-1">Top 1</button> <button id="three" type="button" data-ru="Топ-3">Top 3</button></div>
+<label><input id="public" type="checkbox"><span data-ru="Учитывать имена с config и settings">Public names mode</span></label>
+</div>
+<div class="weights"><label><input id="balanced" type="checkbox"><span data-ru="Дать каждому коммиту одинаковый вес">Weight each commit equally</span></label></div>
+<div class="board" aria-live="polite">
+<div class="a"><small>DevCore 1.1</small><b id="a"></b></div>
+<div class="b"><small>Repowise 0.66</small><b id="b"></b></div>
+</div>
+<div id="bars"></div>
+<figcaption id="note"></figcaption>
+</figure>
+<p data-ru="Вверху каждой пары — DevCore, внизу — Repowise. Длина полосы показывает долю попаданий. Флажок про имена меняет только режим DevCore. Отдельная команда history с флагом --public-names учитывает имена со словами config и settings. В основной программе фильтр остаётся включённым.">DevCore is the upper bar, Repowise the lower one. Each bar shows the hit rate for that repository. The public names switch changes only DevCore. The separate history command with --public-names includes configuration filenames that the regular planner excludes.</p>
+<p data-ru="Зачем менять вес? Один большой коммит Express дал 139 запросов из 432. По умолчанию каждый запрос весит одинаково. Если включить равный вес коммитов, мы сначала считаем долю попаданий внутри каждой правки, а потом берём среднее по всем правкам.">One Express commit accounts for 139 of 432 queries. Each query counts equally by default. Switch to equal commit weights to calculate a hit rate for each commit first and average those rates.</p>
+<aside>
+<h2 data-ru="Какие файлы мы пропускаем">Where DevCore misses</h2>
+<p data-ru="В обычном режиме в 46 запросах Repowise нашёл нужный файл в первой тройке, а DevCore его упустил. В 36 из этих 46 случаев DevCore вообще не дал подсказки. В обратную сторону получилось 12 запросов, где помог только DevCore.">For 46 queries, Repowise found a match in the first three results and the default DevCore history score missed. For 36 of those 46, DevCore offered no hint. DevCore was the only tool to find a match on 12 queries.</p>
+<p data-ru="На Size Limit учёт имён с config и settings повышает наш результат с 20 до 41 попадания из 64. На Commander.js по-прежнему 18 из 68 против 28 у Repowise. Там стоит изучить случаи, когда сигнала по истории мало.">On Size Limit, including configuration names raises our top-three count from 20 to 41 out of 64. On Commander.js it stays at 18 of 68 against 28 for Repowise. Sparse history is worth investigating there.</p>
+<h2 data-ru="А если идти по импортам?">What about imports?</h2>
+<p data-ru="В первом наборе DevCore нашёл 15 из 15 нужных файлов, Repowise — 13. Обе программы прошли цепочку из трёх импортов. Во втором наборе с более сложным синтаксисом первая попытка дала 7 из 12 у DevCore и 12 из 12 у Repowise.">In the initial exercise, DevCore found 15 of 15 consumers and Repowise found 13. Both reached a file three imports away. On harder cases DevCore initially found 7 of 12 and Repowise found all 12.</p>
+<p data-ru="Мы добавили пути TypeScript, экспорты пакетов и новые правила для Java, Kotlin и Python. Повторный результат DevCore — 12 из 12. Оба инструмента обошли все 12 ложных вариантов. Примеры уже были известны разработчикам.">After adding TypeScript aliases, workspace exports and more Java, Kotlin and Python rules, DevCore found all 12 in a replay. Both tools ignored the 12 named decoys. The replay used known examples.</p>
+<p data-ru="Сравнивали связи файлов по импортам на глубине до четырёх шагов. Остальные способы поиска связей в Repowise в этот замер не входили.">This exercise followed file imports for up to four hops. Repowise may find other connections through symbol queries.</p>
+<h2 data-ru="До какой глубины видит DevCore">How far can DevCore follow a change?</h2>
+<p data-ru="Представь, что поменялась формула цены. Её использует корзина, а корзину проверяет тест оформления заказа. DevCore покажет оба шага. Можно проследить до восьми переходов, отдельно по зависимостям и по тем, кто их использует.">Suppose the basket imports a pricing formula and a checkout test imports the basket. Start from the formula to see both steps. DevCore can follow up to eight hops, keeping dependencies and consumers separate.</p>
+<p data-ru="Встроенный анализ распознаёт отдельные виды импортов для 35 групп языков и форматов, включая Python, Go, Rust, Java и C#. Для поиска возможных вызовов функций нужен отдельный Python с Tree-sitter. Для 41 грамматики, включая диалекты, проверили по одной паре файлов. Сложные вызовы и перегрузки функций могут остаться незамеченными.">Built-in rules recognize selected imports in 35 language and format families, including Python, Go, Rust, Java and C#. Possible function calls need an optional Python environment with Tree-sitter. We tested one file pair in each of 41 grammars including dialects. Overloads and dynamic calls can be missed.</p>
+<div class="refs"><a class="link" href="https://github.com/beta-tom2/albert-devcore/blob/4143534de771d8c395199a4bfc5c406c6554c986/docs/IMPORTS.md" data-ru="Какие импорты поддерживаются ↗">Supported imports ↗</a><a class="link" href="https://github.com/beta-tom2/albert-devcore/blob/4143534de771d8c395199a4bfc5c406c6554c986/docs/GRAPH.md" data-ru="Настроить поиск вызовов ↗">Set up function tracing ↗</a></div>
+<p data-ru="Repowise заявляет полный разбор 31 языка и умеет связывать точки входа веб-сервисов между репозиториями. В DevCore пока нельзя проследить такой переход или загрузить отчёт о том, какие строки кода выполнил конкретный тест.">Repowise reports full parsing in 31 languages and can match web routes across repositories. DevCore does not yet follow those routes or ingest coverage by individual test.</p>
+<div class="refs"><a class="link" href="https://github.com/repowise-dev/repowise" data-ru="Возможности Repowise ↗">Repowise feature list ↗</a></div>
+<h2 data-ru="Что значат эти числа">Reading the numbers</h2>
+<p data-ru="Одна правка может дать несколько запросов. Пропущенный ответ считается промахом. Учитываются обычные файлы JavaScript (JS) и TypeScript (TS), которые уже существовали до проверки и изменились вместе. Эти замеры не показывают качество подсказок ИИ, стоимость работы или скорость анализа.">One edit may produce multiple queries. An empty result counts as a miss. Only pre-existing regular JavaScript and TypeScript files that were modified together count. These results do not measure model quality, cost or speed.</p>
+<p id="caveat"></p>
+<div class="refs"><a class="link" href="https://github.com/beta-tom2/albert-devcore/tree/4143534de771d8c395199a4bfc5c406c6554c986/bench/compare" data-ru="Методика и исходные данные ↗">Methods and raw results ↗</a><a class="link" href="https://github.com/beta-tom2/albert-devcore/tree/4143534de771d8c395199a4bfc5c406c6554c986" data-ru="Исходный код DevCore ↗">DevCore source ↗</a></div>
+</aside>
+</main><footer class="frame"><strong>Albert DevCore</strong><a href="https://github.com/beta-tom2/albert-devcore/issues/21" data-ru="Рассказать о своём опыте ↗">Share your experience ↗</a></footer>
+<script>
+// Per commit: queries, DevCore @1/@3, public names @1/@3, Repowise @1/@3.
+const edits={"ai/nanoid":[[4,1,2,1,2,1,2],[3,3,3,3,3,3,3],[2,0,0,0,0,0,0],[2,2,2,2,2,2,2],[3,3,3,3,3,3,3]],"ai/size-limit":[[2,2,2,2,2,2,2],[5,1,3,3,5,2,4],[3,0,0,0,0,0,0],[6,0,3,0,4,0,2],[7,0,3,0,5,1,6],[2,2,2,2,2,2,2],[2,0,0,0,0,0,0],[3,0,0,2,3,3,3],[2,0,2,0,2,1,2],[2,0,2,0,2,1,2],[3,0,0,2,3,3,3],[2,0,0,0,0,0,0],[3,0,0,0,0,0,0],[2,1,1,1,1,1,1],[2,0,0,0,0,0,0],[2,0,0,2,2,2,2],[2,0,0,2,2,2,2],[2,0,0,2,2,2,2],[2,0,0,2,2,2,2],[2,0,0,0,0,0,0],[2,0,0,0,0,0,0],[2,0,1,0,1,0,1],[2,1,1,1,1,1,1],[2,0,0,2,2,2,2]],"expressjs/express":[[2,1,2,1,2,1,2],[7,1,3,1,3,1,2],[5,2,4,2,4,1,3],[6,1,4,1,4,1,2],[4,1,2,1,2,1,2],[3,0,1,0,1,0,1],[2,0,1,0,1,0,0],[24,15,17,15,17,14,21],[2,0,0,0,0,0,0],[2,1,2,1,2,1,2],[2,0,0,0,0,0,0],[2,0,0,0,0,0,0],[3,0,1,0,1,0,1],[2,0,1,0,1,1,2],[139,127,127,128,128,132,132],[6,0,1,0,1,0,1],[12,2,7,2,6,1,5],[24,11,19,11,19,16,21]],"postcss/postcss":[[2,2,2,2,2,2,2],[2,0,0,0,0,0,0],[2,2,2,2,2,2,2],[2,1,1,1,1,0,1],[3,2,3,2,3,2,3],[2,2,2,2,2,2,2],[3,0,1,0,1,0,2],[4,0,1,0,1,0,1],[3,2,3,2,3,2,3],[2,0,1,0,1,0,1]],"reduxjs/redux":[[8,0,0,0,0,0,0],[4,0,1,0,1,0,1],[2,1,2,1,2,0,1]],"tj/commander.js":[[2,0,0,0,0,0,0],[2,0,1,0,1,0,1],[37,4,13,4,13,8,20],[15,1,2,1,2,1,3],[4,1,2,1,2,1,2],[2,0,0,0,0,0,0],[2,0,0,0,0,0,0],[2,0,0,0,0,1,1],[2,0,0,0,0,0,1]]};
+const data=Object.entries(edits);
+data.push(['Total',Object.values(edits).flat()]);
+const $=id=>document.getElementById(id);
+let ru=location.hash==='#ru'||(location.hash!=='#en'&&navigator.language.toLowerCase().startsWith('ru'));
+let top3=true;
+const local=(en,rus)=>ru?rus:en;
+const labels=[...document.querySelectorAll('[data-ru]')].map(e=>[e,e.textContent]);
+function render(){
+  document.documentElement.lang=ru?'ru':'en';
+  document.title=local('DevCore and Repowise · Git history','DevCore и Repowise · История Git');
+  $('back').href=ru?'../#ru':'../#en';
+  $('language').textContent=ru?'EN':'RU';
+  labels.forEach(([e,en])=>{e.textContent=ru?e.dataset.ru:en});
+  $('first').setAttribute('aria-pressed',String(!top3));
+  $('three').setAttribute('aria-pressed',String(top3));
+  const equal=$('balanced').checked;
+  const x=($('public').checked?3:1)+Number(top3);
+  const y=5+Number(top3);
+  const score=(changes,k)=>{
+    const count=changes.reduce((s,c)=>s+c[0],0);
+    const hits=changes.reduce((s,c)=>s+c[k],0);
+    const fraction=equal?changes.reduce((s,c)=>s+c[k]/c[0],0)/changes.length:hits/count;
+    const percent=(100*fraction).toFixed(1);
+    return {fraction,caption:equal?(ru?percent.replace('.',','):percent)+'%':hits+' / '+count};
+  };
+  const total=data.at(-1)[1];
+  $('a').textContent=score(total,x).caption;
+  $('b').textContent=score(total,y).caption;
+  const bar=({fraction,caption},key)=>'<div class="pair '+key+'" aria-label="'+(key==='a'?'DevCore':'Repowise')+'"><div class="track"><i style="width:'+(100*fraction)+'%"></i></div><span class="value">'+caption+'</span></div>';
+  $('bars').innerHTML=data.slice(0,-1).map(([name,changes])=>'<div class="series"><div class="rowhead">'+name.split('/').pop()+'</div><div>'+bar(score(changes,x),'a')+bar(score(changes,y),'b')+'</div></div>').join('');
+  $('note').textContent=local((top3?'Top 3':'Top 1')+' · '+(equal?'Mean hit rate across 69 equally weighted commits.':'Hits out of 432 queries across 69 commits.'),(top3?'Топ-3':'Топ-1')+' · '+(equal?'Средняя доля попаданий по 69 коммитам. Каждый коммит весит одинаково.':'Попадания по 432 запросам из 69 коммитов.'));
+  $('caveat').textContent=local('We refined the score on Nano ID, Size Limit, PostCSS and Commander. Express and Redux were added after the scoring rules were fixed.','Мы дорабатывали алгоритм на Nano ID, Size Limit, PostCSS и Commander. Express и Redux добавили после того, как зафиксировали правила оценки.');
+}
+$('first').onclick=()=>{top3=false;render()};
+$('three').onclick=()=>{top3=true;render()};
+$('public').onchange=render;
+$('balanced').onchange=render;
+$('language').onclick=()=>{ru=!ru;render();history.replaceState(null,'',ru?'#ru':'#en')};
+render();
+</script></body></html>
