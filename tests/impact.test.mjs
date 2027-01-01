@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, utimesSync, linkSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, utimesSync, linkSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,4 +106,18 @@ test('each LCOV source block needs a fresh identity, including appended aggregat
   assert.deepEqual(data(...args).unattributed,[5]);
   write(info,'TN:b.test.mjs\n'+rows);
   assert.equal(run(...args).status,1);
+});
+
+test('LCOV accepts the user-selected root alias but rejects unrelated absolute paths', {skip:process.platform==='win32'},t=>{
+  const {cwd,write}=fixture(t);
+  const parent=mkdtempSync(join(tmpdir(),'impact-link-'));
+  t.after(()=>rmSync(parent,{recursive:true,force:true}));
+  const alias=join(parent,'checkout');
+  symlinkSync(cwd,alias,'dir');
+  const record=path=>'TN:a.test.mjs\nSF:'+path+'\nDA:2,1\nend_of_record\n';
+  write('coverage/link.info',record(join(alias,'math.mjs'))+record(join(parent,'elsewhere','math.mjs')));
+  const r=JSON.parse(execFileSync(process.execPath,[cli,'impact','--project',alias,'--focus','math.mjs',
+    '--lines','2','--lcov','coverage/link.info','--json'],{encoding:'utf8'}));
+  assert.equal(r.matchedRecords,1);
+  assert.deepEqual(r.tests,[{path:'a.test.mjs',lines:[2]}]);
 });
