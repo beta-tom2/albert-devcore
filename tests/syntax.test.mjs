@@ -172,3 +172,65 @@ test('CommonJS namespace and destructured imports respect explicit exports and s
     ['a.cjs','sales.cjs'],['b.cjs','sales.cjs'],['c.cjs','other.cjs']
   ]);
 });
+
+test('PowerShell uses case-insensitive scopes, manifest imports and literal export lists', {skip:!python},()=>{
+  const files=filesFrom({
+    'cost.psm1': "function Get-Cost { Get-Base }\nfunction Get-Base { 3 }\nExport-ModuleMember -Function Get-Cost",
+    'cost.psd1': "@{\n RootModule = 'cost.psm1'\n FunctionsToExport = 'Get-Cost'\n}",
+    'copy.psm1': "function Get-Cost { 99 }",
+    'entry.ps1': 'Import-Module -Name "$PSScriptRoot/cost.psd1" -Force\nfunction Read-Price { get-cost }\nGet-Base\n& $callback',
+    'client.ps1': "$common = Join-Path $PSScriptRoot 'entry.ps1'\n. $common\nREAD-price",
+    'broken.ps1': "function Get-Missing {"
+  });
+  const {edges,stats}=syntaxHints(python,files,'cost.psm1','get-COST@1',4);
+  assert.equal(stats.errors,1);
+  assert.equal(stats.parsed,5);
+  assert.equal(stats.truncated,true);
+  assert.equal(stats.imported,2);
+  assert.equal(stats.local,1);
+  assert.deepEqual(edges.map(e=>[e.from,e.to,e.line,e.definition]),[
+    ['cost.psm1','cost.psm1',1,2],['entry.ps1','cost.psm1',2,1],['client.ps1','entry.ps1',3,2]
+  ]);
+  assert.deepEqual(files.find(f=>f.path==='client.ps1').trace,['cost.psm1','entry.ps1','client.ps1']);
+});
+
+test('PowerShell preserves positions through grammar retries and rejects malformed code', {skip:!python},()=>{
+  const files=filesFrom({
+    'shared.ps1':'function Get-Price { 1 }',
+    'list.ps1':[
+      '. (Join-Path $PSScriptRoot "shared.ps1")',
+      'function Get-List {',
+      '  & git log --date=iso-strict --pretty=format:\'%h %ad\' --name-only',
+      '  $items | Sort-Object name, file, line',
+      '  $text = "$heading`r`n## Details"',
+      '  if ($kind -cnotin $allowed) { Get-Price }',
+      '}'
+    ].join('\r\n'),
+    'noise.ps1':"# Get-Price\n'Get-Price'\n$fn = 'Get-Price'\n& $fn"
+  });
+  const {edges,stats}=syntaxHints(python,files);
+  assert.equal(stats.powershellNormalized,1);
+  assert.equal(stats.errors,0);
+  assert.equal(stats.truncated,false);
+  assert.deepEqual(edges.map(e=>[e.from,e.to,e.line,e.definition]),[['list.ps1','shared.ps1',6,1]]);
+  files.push({path:'broken.ps1',text:'function Broken { Get-Price --arg=value'});
+  const next=syntaxHints(python,files);
+  assert.equal(next.stats.errors,1);
+  assert.equal(next.stats.truncated,true);
+  assert.deepEqual(next.edges,edges);
+});
+
+test('PowerShell leaves dynamic and conflicting imports unresolved', {skip:!python},()=>{
+  const files=filesFrom({
+    'a.ps1':'function Get-Cost { 1 }',
+    'b.ps1':'function Get-Cost { 2 }',
+    'c.ps1':'function Get-Value { 3 }',
+    'ambiguous.ps1':'. "$PSScriptRoot/a.ps1"\n. "$PSScriptRoot/b.ps1"\nGet-Cost',
+    'missing.ps1':'Import-Module "$PSScriptRoot/filtered.psm1"\nGet-Value',
+    'dynamic.ps1':'Import-Module $name\nGet-Value'
+  });
+  const {edges,stats}=syntaxHints(python,files);
+  assert.equal(stats.errors,0);
+  assert.equal(stats.ambiguous,1);
+  assert.deepEqual(edges,[]);
+});

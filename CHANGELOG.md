@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.6.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/bench/compare/RELEASE_16.md)
+
+- Ask `history --explain` which files changed alongside other files in the same folder. Look for `context-pair` and `folder-history` to distinguish weak signals from frequent co-edits.
+- Across 1631 changes in 24 new projects, the mean top-three hit rate by commit was 55.77% for the previous default, 57.51% for 1.6 and 56.88% for Repowise 0.66.0. The expanded profile reached 59.42%. A consistent advantage remains unproven.
+- [Trace PowerShell functions](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/docs/POWERSHELL.md) across scripts and modules without executing them. The optional parser reports grammar retries.
+- Use `impact --changes --last-commit` with isolated coverage. Save a fingerprint with `--capture` and verify it later with `--recording`. Keep full-suite verification.
+- [100 controlled patches](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/bench/compare/IMPACT_16.md) across Jest, pytest, JUnit and Go returned all 136 expected case-to-line links, with no extras.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/devcore-portable-1.6.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/albert-devcore-1.6.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/devcore-skills-1.6.0.zip)
+
 ## 1.5.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.5.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.5.0/bench/compare/RELEASE_15.md)

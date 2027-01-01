@@ -9,10 +9,19 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 ```
 
 Read `suggestions` first. The standalone command returns up to three paths.
-Version 1.4 scores more recent commits by their distance from HEAD in the
-inspected stream. Each contribution is divided by the number of other changed
-paths. Same-folder candidates, a shared package and a matching test name can
-raise a candidate. The score is a ranking signal, not a probability.
+Version 1.6 combines recent activity with long-running co-edits. A
+commit's contribution falls with the number of paths it touches. This
+penalty grows more slowly than in 1.4, so repeated changes across several
+layers retain more weight. A shared folder, package or matching test
+name can raise a candidate. The score is a ranking signal, not a probability.
+
+Suppose you just edited `src/fare.ts`. It changed once with `ui/panel.ts`.
+Two *other* commits changed the panel with files in `src/`. A
+`context-pair` suggestion reports one direct edit and two supporting
+changes. With no direct edit at all, the same history can offer a
+`folder-history` suggestion in a free slot. This does not establish an
+import, dependency or actual execution of a test.
+
 A labeled structural suggestion can rank above a repeated pair.
 `--classic` restores the 1.3 order and fills only free slots. The recurring
 `matches` list, reading plans and editor continue to use their earlier weights.
@@ -21,10 +30,18 @@ A labeled structural suggestion can rank above a repeated pair.
 | --- | --- |
 | `recurring` | Two or more joint edits within the ordinary 96-path cap. |
 | `local-pair` | One joint edit of at most eight paths in a shared non-root directory. Check for coincidence. |
+| `context-pair` | One joint edit of up to 24 paths and at least two other edits with peers of the focus. |
+| `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |
 | `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
 | `test-name` | A source and a possible test share a stem, such as `cart.ts` and `cart.spec.ts`. This can appear with zero commits. Generic stems and ambiguous candidates are skipped. The package check uses common folder conventions. |
 | `single-pair` | Available only with `--sparse` and without recurring pairs. See the limits below. |
 | `shared-neighbor` | A recurring partner in `via` also changed with the suggested file in independent commits without the focus. For changes touching 2–8 files, the sum of 1 / (files touched − 1) must reach 1.5. |
+
+For these two folder signals, `support` counts independent changes without
+the focus. Each contributes at most one vote, regardless of how many
+siblings changed. Only changes touching at most 24 paths qualify. The
+root folder can supply evidence as well. A file without an observed
+edit gets no folder-based fallback. All counts use admitted paths.
 
 A forecast count includes direct changes up to 200 paths. Changes above 200
 contribute nothing. `skippedBroad`, `diagnostics` and `matches` continue to
@@ -74,7 +91,7 @@ focus gets the same generic error.
 
 ### Checking a folder with an index and a test
 
-The default 1.4 shortlist (or `--classic --module-tests`) can suggest a same-folder companion for `src/cart/index.ts`
+The default shortlist (or `--classic --module-tests`) can suggest a same-folder companion for `src/cart/index.ts`
 and `src/cart/test.ts`. It also accepts `index.test` and `index.spec` stems.
 Both paths must have the same JS/TS extension. There must be exactly one
 eligible index and one such test inside a non-root directory. In classic mode the

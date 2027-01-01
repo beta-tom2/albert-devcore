@@ -36,7 +36,8 @@ def pack(filename, files):
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n'
 
-portable = ['lib/nominal.py','lib/systems.py',
+portable = ['lib/powershell.py','docs/POWERSHELL.md','lib/impact-reports.mjs','docs/IMPACT_NATIVE.md',
+            'lib/nominal.py','lib/systems.py',
             'tests/nominal.test.mjs','tests/systems.test.mjs','tests/bindings.test.mjs',
             'lib/service-data.mjs','lib/service-mounts.mjs','lib/frameworks.mjs','lib/messaging.mjs','lib/http-client.mjs',
             'tests/frameworks.test.mjs','tests/messaging.test.mjs','tests/http-client.test.mjs',
@@ -47,7 +48,8 @@ portable = ['lib/nominal.py','lib/systems.py',
             'tests/portable.test.mjs','tests/mcp.test.mjs','tests/history.test.mjs','tests/predict.test.mjs',
             'tests/languages.test.mjs','tests/aliases.test.mjs','tests/graph.test.mjs',
             'tests/syntax.test.mjs','tests/syntax.json']
-pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable])
+pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable] +
+     [('bench/compare/impact_native.py','scripts/impact_native.py')])
 skills = [(folder,folder.removeprefix('skills/')) for folder in
           sorted(p.relative_to(root).as_posix() for p in (root / 'skills').glob('albert-*/**/*')
                  if p.is_file() and p.suffix in ('.md','.json'))]

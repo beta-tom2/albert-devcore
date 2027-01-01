@@ -62,7 +62,7 @@ def build(output):
     ]}
     files["devcore.mjs"] = ROOT / "devcore.mjs"
     files["LICENSE.txt"] = ROOT / "LICENSE"
-    for name in ("syntax.py","nominal.py","systems.py"):
+    for name in ("syntax.py","nominal.py","systems.py","powershell.py"):
         files["lib/"+name] = ROOT / "lib" / name
     for module in (ROOT / "lib").glob("*.mjs"):
         if not module.name.startswith("."):
