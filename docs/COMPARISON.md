@@ -29,7 +29,10 @@ The 8,192 bytes cover selected whole files. The command returns a plan
 without copying their source into the output. A missing test could be over
 budget, excluded, or connected through a path the planner cannot resolve.
 
-**Which tests actually executed the changed lines?** For a committed
+**Which tests actually executed the changed lines?** DevCore 1.2 accepts
+[per-test recordings](IMPACT.md). Use `impact` with `--last-commit` or
+`--base` on a clean source file, or specify current line numbers.
+For a committed
 change in an indexed checkout, Repowise can use
 `repowise impacted-tests main...HEAD` with a [per-test coverage map][tests].
 A file-level coverage percentage alone cannot answer this question.
@@ -42,16 +45,18 @@ report matches the code under review.
 | Decision | DevCore portable planner | Repowise |
 | --- | --- | --- |
 | Setup | Node.js 20+ and Git. Each invocation scans eligible files afresh, with no persistent DevCore index. | Python 3.11+ and Git. [Build an index][setup] and keep it current for repeated queries. |
-| Relationships | [File links](IMPORTS.md) with up to eight hops and [optional call tracing](GRAPH.md). Uniqueness by name can miss overloads or match an unrelated receiver. | [File and symbol graphs][graph] include evidence for links and support tracing callers. Dynamic calls can still be unresolved. |
+| Relationships | [File links](IMPORTS.md) with up to eight hops and [optional call tracing](GRAPH.md). Import bindings and simple scopes in selected languages. Name fallback can miss overloads or match an unrelated receiver. | [File and symbol graphs][graph] include evidence for links and support tracing callers. Dynamic calls can still be unresolved. |
 | History | Repeated joint edits with age and commit-width weighting. A separate history command works from names. Exact Git moves keep prior evidence. | The [full history pass][history] weights files edited together by recency. Frequent co-edits can suggest a missing change even without an import. |
 | Automation | Inspect versioned JSON in a script, or launch `node devcore.mjs mcp --project ../shop` for one read-only tool, `devcore_plan`, over stdio. | [MCP tools][mcp] can query symbols, decisions and change risk from the same index. |
 
-DevCore 1.1 uses built-in import hints across languages, components, styles
-and schema formats. The optional parser was tested on a small declaration
-and call pair in each of 41 grammars including dialects. This is different
-from Repowise's full symbol and framework support. In particular, DevCore
-does not ingest per-test runtime coverage, connect services by their routes
-or maintain a persistent multi-repository graph.
+DevCore 1.2 follows selected [HTTP requests](SERVICES.md) between up to
+five local roots. It extracts simple data-store references inside a handler.
+Repowise supports a wider set of frameworks and a persistent workspace index.
+The optional [DevCore parser](SYMBOLS.md) has smoke tests for 41 grammars
+including dialects. This count cannot establish language-wide equivalence.
+
+See [nine Git histories and a shared coverage recording](../bench/compare/FIELD.md).
+The [roadmap](ROADMAP_RU.md) sets separate targets for all four areas.
 
 ## Comparing measurements
 

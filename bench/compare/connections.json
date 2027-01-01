@@ -1,0 +1,602 @@
+{
+  "before": {
+    "devcore": {
+      "cases": {
+        "alias": {
+          "callers": [
+            "alias/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "bare": {
+          "callers": [
+            "bare/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "callback": {
+          "callers": [
+            "callback/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "common": {
+          "callers": [],
+          "decoy": false,
+          "hit": false
+        },
+        "finance": {
+          "callers": [
+            "finance/Report.java"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "module": {
+          "callers": [
+            "module/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "named": {
+          "callers": [
+            "named/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "namespace": {
+          "callers": [
+            "namespace/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "relative": {
+          "callers": [
+            "relative/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "warehouse": {
+          "callers": [
+            "warehouse/Pickup.cs"
+          ],
+          "decoy": false,
+          "hit": true
+        }
+      },
+      "decoys": 0,
+      "fixture": "9b6387cdc5018964bbc57fb4e4d94c0393e08b09",
+      "hits": 9,
+      "queries": 10,
+      "version": "1.2.0"
+    },
+    "repowise": {
+      "cases": {
+        "alias": {
+          "callers": [
+            "alias/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "bare": {
+          "callers": [
+            "bare/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "callback": {
+          "callers": [
+            "callback/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "common": {
+          "callers": [
+            "common/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "finance": {
+          "callers": [
+            "finance/Report.java"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "module": {
+          "callers": [
+            "module/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "named": {
+          "callers": [
+            "named/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "namespace": {
+          "callers": [
+            "namespace/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "relative": {
+          "callers": [
+            "relative/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "warehouse": {
+          "callers": [
+            "warehouse/Pickup.cs"
+          ],
+          "decoy": false,
+          "hit": true
+        }
+      },
+      "decoys": 0,
+      "fixture": "9b6387cdc5018964bbc57fb4e4d94c0393e08b09",
+      "hits": 10,
+      "queries": 10,
+      "version": "0.66.0"
+    }
+  },
+  "routes": {
+    "devcore": {
+      "found": {
+        "create.js": [
+          "node/create.js"
+        ],
+        "edit.ts": [
+          "python/edit.py"
+        ],
+        "list.js": [
+          "node/list.js"
+        ],
+        "missing.ts": [],
+        "mounted.ts": [
+          "node/reviews.js"
+        ],
+        "prefix.js": [
+          "python/receipts.py"
+        ],
+        "query.ts": [
+          "python/query.py"
+        ],
+        "read.ts": [
+          "python/read.py"
+        ],
+        "remove.js": [
+          "node/remove.js"
+        ],
+        "wrong.js": []
+      },
+      "heads": {
+        "node": "5073ddcab472dc0ca6c73e55bd5dfdfcb9f94aa7",
+        "python": "17e48fae00a209da9d9e233e937914890ad4fcde",
+        "web": "cc08b0f61dbac0af81159fb8fa6b00f48ac7bdd0"
+      },
+      "hits": 8,
+      "statuses": {
+        "create.js": [
+          "matched"
+        ],
+        "edit.ts": [
+          "matched"
+        ],
+        "list.js": [
+          "matched"
+        ],
+        "missing.ts": [
+          "unresolved"
+        ],
+        "mounted.ts": [
+          "matched"
+        ],
+        "prefix.js": [
+          "matched"
+        ],
+        "query.ts": [
+          "matched"
+        ],
+        "read.ts": [
+          "matched"
+        ],
+        "remove.js": [
+          "matched"
+        ],
+        "wrong.js": [
+          "unresolved"
+        ]
+      },
+      "unexpected": {},
+      "version": "1.2.0"
+    },
+    "expected": {
+      "create.js": "node/create.js",
+      "edit.ts": "python/edit.py",
+      "list.js": "node/list.js",
+      "missing.ts": null,
+      "mounted.ts": "node/reviews.js",
+      "prefix.js": "python/receipts.py",
+      "query.ts": "python/query.py",
+      "read.ts": "python/read.py",
+      "remove.js": "node/remove.js",
+      "wrong.js": null
+    },
+    "repowise": {
+      "contracts": [
+        [
+          "node",
+          "create.js",
+          "provider",
+          "http::POST::/cart/items"
+        ],
+        [
+          "node",
+          "list.js",
+          "provider",
+          "http::GET::/catalog/items"
+        ],
+        [
+          "node",
+          "other.js",
+          "provider",
+          "http::GET::/cart/items"
+        ],
+        [
+          "node",
+          "other.js",
+          "provider",
+          "http::POST::/catalog/archive"
+        ],
+        [
+          "node",
+          "remove.js",
+          "provider",
+          "http::DELETE::/cart/lines/{param}"
+        ],
+        [
+          "node",
+          "reviews.js",
+          "provider",
+          "http::GET::/store/reviews"
+        ],
+        [
+          "python",
+          "edit.py",
+          "provider",
+          "http::PATCH::/accounts/profile"
+        ],
+        [
+          "python",
+          "other.py",
+          "provider",
+          "http::POST::/catalog/items"
+        ],
+        [
+          "python",
+          "query.py",
+          "provider",
+          "http::GET::/library/search"
+        ],
+        [
+          "python",
+          "read.py",
+          "provider",
+          "http::GET::/billing/orders/{param}"
+        ],
+        [
+          "python",
+          "receipts.py",
+          "provider",
+          "http::GET::/v2/receipts"
+        ],
+        [
+          "web",
+          "create.js",
+          "consumer",
+          "http::POST::/cart/items"
+        ],
+        [
+          "web",
+          "edit.ts",
+          "consumer",
+          "http::PATCH::/accounts/profile"
+        ],
+        [
+          "web",
+          "list.js",
+          "consumer",
+          "http::GET::/catalog/items"
+        ],
+        [
+          "web",
+          "missing.ts",
+          "consumer",
+          "http::GET::/cart/unlisted"
+        ],
+        [
+          "web",
+          "mounted.ts",
+          "consumer",
+          "http::GET::/store/reviews"
+        ],
+        [
+          "web",
+          "prefix.js",
+          "consumer",
+          "http::GET::/v2/receipts"
+        ],
+        [
+          "web",
+          "query.ts",
+          "consumer",
+          "http::GET::/library/search"
+        ],
+        [
+          "web",
+          "read.ts",
+          "consumer",
+          "http::GET::/billing/orders/{param}"
+        ],
+        [
+          "web",
+          "remove.js",
+          "consumer",
+          "http::DELETE::/cart/lines/42"
+        ],
+        [
+          "web",
+          "wrong.js",
+          "consumer",
+          "http::GET::/catalog/archive"
+        ]
+      ],
+      "found": {
+        "create.js": [
+          "node/create.js"
+        ],
+        "edit.ts": [
+          "python/edit.py"
+        ],
+        "list.js": [
+          "node/list.js"
+        ],
+        "missing.ts": [],
+        "mounted.ts": [
+          "node/reviews.js"
+        ],
+        "prefix.js": [
+          "python/receipts.py"
+        ],
+        "query.ts": [
+          "python/query.py"
+        ],
+        "read.ts": [
+          "python/read.py"
+        ],
+        "remove.js": [
+          "node/remove.js"
+        ],
+        "wrong.js": []
+      },
+      "heads": {
+        "node": "5073ddcab472dc0ca6c73e55bd5dfdfcb9f94aa7",
+        "python": "17e48fae00a209da9d9e233e937914890ad4fcde",
+        "web": "cc08b0f61dbac0af81159fb8fa6b00f48ac7bdd0"
+      },
+      "hits": 8,
+      "unexpected": {},
+      "version": "0.66.0"
+    }
+  },
+  "after": {
+    "devcore": {
+      "cases": {
+        "alias": {
+          "callers": [
+            "alias/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "bare": {
+          "callers": [
+            "bare/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "callback": {
+          "callers": [
+            "callback/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "common": {
+          "callers": [
+            "common/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "finance": {
+          "callers": [
+            "finance/Report.java"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "module": {
+          "callers": [
+            "module/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "named": {
+          "callers": [
+            "named/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "namespace": {
+          "callers": [
+            "namespace/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "relative": {
+          "callers": [
+            "relative/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "warehouse": {
+          "callers": [
+            "warehouse/Pickup.cs"
+          ],
+          "decoy": false,
+          "hit": true
+        }
+      },
+      "decoys": 0,
+      "fixture": "9b6387cdc5018964bbc57fb4e4d94c0393e08b09",
+      "hits": 10,
+      "queries": 10,
+      "version": "1.2.0"
+    },
+    "repowise": {
+      "cases": {
+        "alias": {
+          "callers": [
+            "alias/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "bare": {
+          "callers": [
+            "bare/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "callback": {
+          "callers": [
+            "callback/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "common": {
+          "callers": [
+            "common/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "finance": {
+          "callers": [
+            "finance/Report.java"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "module": {
+          "callers": [
+            "module/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "named": {
+          "callers": [
+            "named/consumer.js"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "namespace": {
+          "callers": [
+            "namespace/consumer.ts"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "relative": {
+          "callers": [
+            "relative/consumer.py"
+          ],
+          "decoy": false,
+          "hit": true
+        },
+        "warehouse": {
+          "callers": [
+            "warehouse/Pickup.cs"
+          ],
+          "decoy": false,
+          "hit": true
+        }
+      },
+      "decoys": 0,
+      "fixture": "9b6387cdc5018964bbc57fb4e4d94c0393e08b09",
+      "hits": 10,
+      "queries": 10,
+      "version": "0.66.0"
+    }
+  },
+  "coverage": {
+    "devcore": {
+      "schemaVersion": 1,
+      "focus": "maths.py",
+      "lines": [
+        2
+      ],
+      "tests": [
+        {
+          "path": "test_double.py",
+          "lines": [
+            2
+          ]
+        }
+      ],
+      "unattributed": [],
+      "matchedRecords": 1,
+      "ignoredRecords": 0,
+      "truncated": false,
+      "revision": "unverified"
+    },
+    "repowise": [
+      {
+        "test_id": "test_double.py::case",
+        "test_file": "test_double.py",
+        "source_files": [
+          "maths.py"
+        ],
+        "via": "coverage"
+      }
+    ]
+  }
+}

@@ -29,7 +29,9 @@ and [workspace aliases](ALIASES.md) have additional limits.
 
 ## History is a separate signal
 
-`--history` inspects up to 3,000 non-merge commits reachable from HEAD. It
+`--history` starts with up to 3,000 non-merge commits reachable from HEAD.
+For one starting file with few matches, [adaptive history](HISTORY.md)
+can inspect up to 12,000. It
 looks at dates, file statuses and paths only. Neither commit messages nor
 patches go into the plan. It matches paths against files allowed in the
 current scan. A seed is a focus file, matching task file or working change.
@@ -103,10 +105,10 @@ and callees separately, without mixing imports, filename guesses or unrelated
 functions in the same module. Consecutive hops inside one file collapse to
 one path in the trace. Optional history still uses the entire focus file.
 
-These are **call hypotheses**. A call has to match one recognized declaration
-by name in its language group. JS, TS and TSX share a group. A repeated
-declaration can suppress a true call. A unique local name can also match an
-unrelated method. The scanner cannot establish scope, runtime dispatch,
+These are **call hypotheses**. [Scope and import resolution](SYMBOLS.md)
+uses module identity and local bindings in selected language families.
+The fallback still uses a unique name and may select an unrelated function.
+The scanner cannot establish complete scope, runtime dispatch,
 overloads, reflection, code generated at build time or test coverage. Very
 large or partly parsed repositories can hide ambiguities. Some grammars
 represent a signature and body as siblings. In those cases follow-up traversal

@@ -7,8 +7,8 @@ in the current window.
 
 ## Install
 
-1. Download `albert-devcore-1.1.0.vsix` from the
-   [GitHub release](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.1.0).
+1. Download `albert-devcore-1.2.0.vsix` from the
+   [GitHub release](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.2.0).
 2. In VS Code desktop 1.96 or later, open **Extensions → … → Install from VSIX…**.
    Select the downloaded file. Only install extensions from sources you trust.
 3. Open a trusted local Git checkout at its root. Git must be on PATH.
@@ -46,7 +46,9 @@ which uses the price. Follow the indicated lines to check the relationship.
 DevCore cannot establish runtime coverage from static links.
 
 A history hint shows the companion path, commit count and strength of the
-association. It requires two shared edits among up to 3,000 non-merge commits.
+association. It requires two shared edits in the scanned history.
+The initial window is 3,000 non-merge commits. For a single starting file
+with few matches the search can reach 12,000.
 Initial snapshots and edits to more than 96 paths do not count as evidence.
 The score favors recent pairs and discounts files that frequently change on
 their own. Use this score to compare candidates within a single run.
@@ -81,14 +83,14 @@ The planner reads eligible files on disk. It never uploads files or runs
 project scripts. The command prompt may contain your
 selection, so avoid secrets. File filters cannot guarantee that a repository
 is safe to open. Remote and virtual workspaces are outside this release.
-See the [portable guide](https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/PORTABLE.md)
+See the [portable guide](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/docs/PORTABLE.md)
 for scan limits and the
 [issue form](https://github.com/beta-tom2/albert-devcore/issues/new/choose)
 to report missed files using a small synthetic example.
 
 ## По-русски
 
-Скачайте файл `.vsix` из [релиза](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.1.0).
+Скачайте файл `.vsix` из [релиза](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.2.0).
 В VS Code перейдите в **Расширения → … → Установить из VSIX…**.
 Откройте корень доверенного локального репозитория Git и сохраните изменения.
 Выделите имя функции, нажмите **Ctrl+Shift+P** (на Mac **⇧⌘P**), введите
@@ -110,7 +112,7 @@ to report missed files using a small synthetic example.
 покрывает ли тест конкретную строку, нужно отдельно.
 
 Команда проходит до четырёх связей в каждом направлении и проверяет до
-3 000 коммитов без слияний. Если два файла меняли вместе хотя бы дважды,
+12 000 коммитов без слияний при нехватке связей в первых 3 000. Если два файла меняли вместе хотя бы дважды,
 появятся число таких коммитов и оценка связи. Начальный снимок и изменения
 более чем 96 путей пропускаются. Свежие изменения весят больше.
 
