@@ -6,10 +6,12 @@ import { cacheGit, historyHints } from '../../lib/history.mjs';
 const startScan=performance.now();
 const regular = trackedNames(process.cwd());
 const scanMs=performance.now()-startScan;
+const defaults = process.argv.includes('--review111');
+const admitted = defaults ? new Set(regular.records.map(item=>item.path)) : null;
 const release = process.argv.includes('--review110');
 const outputs = release ? trackedNames(process.cwd(), [], false, true) : null;
 if (outputs?.truncated) throw Error('Partial output inventory');
-const expanded = trackedNames(process.cwd(), [], true);
+const expanded = defaults ? regular : trackedNames(process.cwd(), [], true);
 if (regular.truncated || expanded.truncated) throw Error('Partial inventory');
 const git = cacheGit(regular.git);
 const shortGit = cacheGit(regular.git);
@@ -23,15 +25,25 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
-  if (release || latest || current || process.argv.includes('--review17')) {
+  if (defaults || release || latest || current || process.argv.includes('--review17')) {
     const start=performance.now();
-    const forecast=release ? true : latest ? 'v19' : current ? 'v18' : 'v17';
+    const forecast=defaults ? true : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
     const normal=run(regular.records,{forecast});
     const elapsed=performance.now()-start;
     const options={forecast,followEdits:true};
     const {state,seedCommits}=normal.diagnostics;
-    const baseline=paths(run(regular.records,{forecast:release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
+    const baseline=paths(run(regular.records,{forecast:defaults ? 'v110' : release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
     const regularPaths=paths(normal.suggestions);
+    if (defaults) {
+      if (baseline.some((p,i)=>regularPaths[i]!==p)) throw Error('Prior suggestion order changed');
+      for (const list of [regularPaths,baseline]) {
+        if (list.length>3 || new Set(list).size!==list.length ||
+            list.some(p=>p===path || !admitted.has(p)) || (!admitted.has(path) && list.length)) {
+          throw Error('Invalid suggestion or changed path policy');
+        }
+      }
+      return {state,seedCommits,elapsed,scores:{regular:regularPaths,baseline}};
+    }
     if (release && baseline.some(p=>!regularPaths.includes(p))) throw Error('Prior suggestion removed');
     if (latest && (regularPaths.length !== baseline.length || baseline.some(p=>!regularPaths.includes(p)))) {
       throw Error('Shortlist membership changed');
@@ -98,7 +110,7 @@ function rank(path) {
 
 const queries = JSON.parse(readFileSync(0, 'utf8'));
 const rows = queries.map(rank);
-if (release || latest || current || process.argv.includes('--review17')) {
+if (defaults || release || latest || current || process.argv.includes('--review17')) {
   rows[0].scanMs=scanMs;
   rows[0].peakKiB=process.resourceUsage().maxRSS;
 }
