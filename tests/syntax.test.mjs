@@ -5,7 +5,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { syntaxHints } from '../lib/syntax.mjs';
+import { syntaxHints, syntaxModules } from '../lib/syntax.mjs';
 
 const python = process.env.DEVCORE_TEST_PYTHON;
 const cases = JSON.parse(readFileSync(new URL('./syntax.json',import.meta.url)));
@@ -16,6 +16,27 @@ test('a checkout cannot supply its own parser runtime',t=>{
   const root=mkdtempSync(join(tmpdir(),'devcore interpreter '));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   assert.throws(()=>syntaxHints(join(root,'python'),[],undefined,undefined,1,root),/outside/);
+});
+
+function filesFrom(sources) {
+  return Object.entries(sources).map(([path,text])=>({path,text,reasons:[]}));
+}
+test('syntax hints reuse filtered checkout resolution and send numeric destinations',()=>{
+  const files=filesFrom({
+    'src/pay.ts':'export const pay = () => 1;',
+    'tsconfig.json':'{"compilerOptions":{"paths":{"@src/*":["src/*"]}}}',
+    'shop.ts':'import { pay } from "@src/pay"; import x from "./absent.js";',
+    'pkg/pay.py':'def pay(): pass',
+    'pkg/ui/shop.py':'from ..pay import pay as charge\nfrom ...missing import x\n',
+    'unrelated/other.py':'import pkg.pay as pay\n',
+    'more.js':'import {pay} from "./src/pay.js";'
+  });
+  const {modules, partial}=syntaxModules(files);
+  assert.equal(partial,false);
+  assert.deepEqual(modules.map(m=>({...m})),[
+    {},{},{"@src/pay":0},{},{"..pay":3},{"pkg.pay":3},{"./src/pay.js":0}
+  ]);
+  assert.equal(syntaxModules([{path:'source.js',text:'import "./other";'.repeat(513)}]).partial,true);
 });
 
 test('Tree-sitter declaration and call fixtures', {skip:!python},()=>{
@@ -31,7 +52,7 @@ test('Tree-sitter declaration and call fixtures', {skip:!python},()=>{
   assert.equal(stats.errors,0);
   assert.equal(hits.size,Object.keys(cases).length);
 });
-test('symbol mode never turns through an unrelated function and rejects ambiguous names', {skip:!python},t=>{
+test('symbol mode isolates siblings and scopes the root to the focus file', {skip:!python},t=>{
   const root=mkdtempSync(join(tmpdir(),'devcore syntax '));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   execFileSync('git',['init','-q','--template=',root]);
@@ -53,7 +74,71 @@ test('symbol mode never turns through an unrelated function and rejects ambiguou
   assert.deepEqual(paths.find(x=>x.path==='receipt.py').trace,['rate.py','checkout.py','receipt.py']);
   assert.equal(paths.find(x=>x.path==='checkout.py').line,2);
   write('duplicate.py','def tax():\n    pass\n');
+  const second=run();
+  assert.equal(second.status,0,second.stderr);
+  // The focus selects one declaration. The unqualified call has two targets.
+  assert.deepEqual(JSON.parse(second.stdout).files.map(f=>f.path),['rate.py']);
+  write('rate.py','def tax():\n    pass\n\ndef tax():\n    pass\n');
   assert.equal(run().status,1);
+});
+
+test('ESM aliases, namespaces and default exports isolate duplicate declarations', {skip:!python},()=>{
+  const files=filesFrom({
+    'src/pay.ts':'export const tax = () => 1;',
+    'src/other.ts':'export function tax(){return 2;}',
+    'src/totals.ts':'import {tax as vat} from "./pay.js";\nexport default function total(){ return vat(); }',
+    'shop.tsx':'import run from "./src/totals";\nexport function render(){return <i>{run()}</i>}',
+    'batch.js':'import * as p from "./src/pay";\np.tax();',
+    'noise.js':'import {tax} from "missing";\ntax(); obj.tax(); obj.vat();',
+    'shadow.ts':'import {tax} from "./src/pay";\nfunction shadow(tax: () => number) { return tax(); }',
+    'tsconfig.json':'{"compilerOptions":{"paths":{"@lib/*":["src/*"]}}}',
+    'job.ts':'import {tax as vat} from "@lib/pay";\nvat();'
+  });
+  const {edges,stats}=syntaxHints(python,files,'src/pay.ts','tax',4);
+  assert.equal(stats.errors,0);
+  assert.deepEqual(edges.map(e=>[e.from,e.to,e.line]),[
+    ['src/totals.ts','src/pay.ts',2],['shop.tsx','src/totals.ts',2],
+    ['batch.js','src/pay.ts',2],['job.ts','src/pay.ts',2]
+  ]);
+  assert.equal(stats.imported,4);
+  assert.ok(stats.shadowed>=1);
+  assert.deepEqual(files.find(f=>f.path==='shop.tsx').trace,['src/pay.ts','src/totals.ts','shop.tsx']);
+});
+
+test('Python relative and namespace imports, local calls and parameter shadows', {skip:!python},()=>{
+  const files=filesFrom({
+    'shop/pay.py':'def rate():\n    return 3\n\ndef bill():\n    return rate()\n',
+    'other/pay.py':'def rate():\n    return 4\n',
+    'shop/task.py':'from .pay import (bill as total,)\nprint(total())\n',
+    'order.py':'import shop.pay as prices\nprint(prices.rate())\n',
+    'noise.py':'from absent import bill\nbill()\nclient.bill()\n',
+    'shadow.py':'from shop.pay import bill\ndef run(bill):\n    return bill()\n'
+  });
+  const {edges,stats}=syntaxHints(python,files,'shop/pay.py','rate',4);
+  assert.equal(stats.errors,0);
+  assert.deepEqual(edges.map(e=>[e.from,e.to]),[
+    ['shop/pay.py','shop/pay.py'],['shop/task.py','shop/pay.py'],['order.py','shop/pay.py']
+  ]);
+  assert.equal(stats.local,1);
+  assert.equal(stats.imported,2);
+  assert.equal(stats.shadowed,1);
+  assert.deepEqual(files[2].trace,['shop/pay.py','shop/task.py']);
+});
+
+test('class qualifiers distinguish names and reject unknown receivers', {skip:!python},()=>{
+  for (const [ext,modifier] of [['java',''],['cs','public ']]) {
+    const files=filesFrom({
+      ['Fee.'+ext]:'class Fee { '+modifier+'static int calculate(){return 3;} }',
+      ['Tax.'+ext]:'class Tax { '+modifier+'static int calculate(){return 4;} }',
+      ['Shop.'+ext]:'class Shop { int cost(){ return Fee.calculate(); } }',
+      ['Unknown.'+ext]:'class Unknown { int cost(){ return service.calculate(); } }'
+    });
+    const {edges,stats}=syntaxHints(python,files,'Fee.'+ext,'calculate',4);
+    assert.equal(stats.errors,0,ext);
+    assert.deepEqual(edges.map(e=>[e.from,e.to]),[['Shop.'+ext,'Fee.'+ext]],ext);
+    assert.equal(stats.qualified,1,ext);
+    assert.equal(stats.unresolved,1,ext);
+  }
 });
 
 test('ambiguous .m snippets, comments, strings and parser errors stay out of call hints', {skip:!python},()=>{
@@ -69,4 +154,21 @@ test('ambiguous .m snippets, comments, strings and parser errors stay out of cal
   assert.equal(stats.unsupported,1);
   assert.equal(stats.truncated,true);
   assert.equal(edges.length,0);
+});
+
+test('CommonJS namespace and destructured imports respect explicit exports and shadowing', {skip:!python},()=>{
+  const files=filesFrom({
+    'sales.cjs':'function rate(){return 1;} function internal(){} module.exports = {rate, vat:rate};',
+    'other.cjs':'function rate(){return 2;} exports.rate = rate;',
+    'a.cjs':'const s = require("./sales.cjs"); function a(){return s.rate();}',
+    'b.cjs':'const {vat:cost} = require("./sales.cjs"); function b(){return cost();}',
+    'c.cjs':'const {rate} = require("./other.cjs"); function c(){return rate();}',
+    'd.cjs':'const s = require("./sales.cjs"); function d(s){return s.rate();} s.internal();',
+    'e.cjs':'const ext = require("unavailable"); ext.rate();'
+  });
+  const {edges,stats}=syntaxHints(python,files);
+  assert.equal(stats.errors,0);
+  assert.deepEqual(edges.map(e=>[e.from,e.to]),[
+    ['a.cjs','sales.cjs'],['b.cjs','sales.cjs'],['c.cjs','other.cjs']
+  ]);
 });

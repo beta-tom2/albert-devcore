@@ -128,6 +128,47 @@ def bindings(node, family, modules):
                 yield alias or remote, modules.get(remote), "*"
 
 
+def common_import(n, modules):
+    """Literal const imports only. Unsupported module names still mask fallback."""
+    value, lhs = n.child_by_field_name("value"), n.child_by_field_name("name")
+    if not value or value.type != "call_expression" or not lhs or n.parent.children[0].type != "const":
+        return
+    fn = value.child_by_field_name("function")
+    args = value.child_by_field_name("arguments")
+    if not fn or fn.type != "identifier" or name(fn) != "require" or not args or args.named_child_count != 1:
+        return
+    literal = args.named_children[0]
+    dest = modules.get(literal.text[1:-1].decode("utf-8")) if literal.type == "string" else None
+    if lhs.type == "identifier":
+        yield name(lhs), dest, "*"
+    elif lhs.type == "object_pattern":
+        for node in lhs.named_children:
+            if node.type == "shorthand_property_identifier_pattern":
+                yield name(node), dest, name(node)
+            elif node.type == "pair_pattern":
+                key, val = node.child_by_field_name("key"), node.child_by_field_name("value")
+                if key and key.type == "property_identifier" and val and val.type == "identifier":
+                    yield name(val), dest, name(key)
+
+
+def common_exports(n):
+    left, right = n.child_by_field_name("left"), n.child_by_field_name("right")
+    if not left or not right or left.type != "member_expression" or left.end_byte-left.start_byte > 256:
+        return
+    if left.text == b"module.exports" and right.type == "object":
+        for item in right.named_children:
+            if item.type == "shorthand_property_identifier":
+                yield name(item), name(item)
+            elif item.type == "pair":
+                key, value = item.child_by_field_name("key"), item.child_by_field_name("value")
+                if key and key.type == "property_identifier" and value and value.type == "identifier":
+                    yield name(key), name(value)
+    elif right.type == "identifier":
+        match = re.fullmatch(r"(?:module\.)?exports\.([$\w]+)", left.text.decode("utf-8"))
+        if match:
+            yield match[1], name(right)
+
+
 def receiver(node, target, family):
     """Only direct identifiers are supported. A compound receiver must not
     collapse to a free function that happens to have the same final token."""
@@ -266,6 +307,23 @@ def analyze(data):
             if family in SCOPED:
                 if n.type in {"class_declaration", "class_definition", "struct_declaration"}:
                     cls = name(n.child_by_field_name("name"))
+                if family == "ecma" and n.type == "assignment_expression" and owner[1] == -1:
+                    for exported, actual in common_exports(n):
+                        if len(scope.exports) >= 100_000:
+                            stats["truncated"] = True
+                            break
+                        if exported and actual:
+                            index = i, exported
+                            scope.exports[index] = (family, actual) if index not in scope.exports else None
+                if family == "ecma" and n.type == "variable_declarator":
+                    for local, dest, remote in common_import(n, modules):
+                        if len(scope.aliases) >= 100_000:
+                            stats["truncated"] = True
+                            break
+                        if local:
+                            if (owner, local) in scope.aliases:
+                                scope.shadowed.add((owner, local))
+                            scope.aliases[owner, local] = dest, remote
                 if n.type in {"import_from_statement", "import_statement"}:
                     for local, dest, remote in bindings(n, family, modules):
                         if local:
@@ -274,7 +332,8 @@ def analyze(data):
                             scope.aliases[owner, local] = dest, remote
                 if n.type in {"assignment", "assignment_expression", "variable_declarator"} and not kind:
                     lhs = n.child_by_field_name("left") or n.child_by_field_name("name")
-                    if lhs and lhs.type == "identifier":
+                    if (lhs and lhs.type == "identifier" and
+                            not (n.type == "variable_declarator" and (owner, name(lhs)) in scope.aliases)):
                         scope.shadowed.add((owner, name(lhs)))
             if token:
                 key = (family, token.casefold() if lang in {"powershell","fortran"} else token)
