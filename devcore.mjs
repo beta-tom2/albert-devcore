@@ -7,7 +7,7 @@ import { makePlan, normalizePath, plan, VERSION } from './lib/plan.mjs';
 const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs demo
   node devcore.mjs plan --project <git-root> (--task <text> | --changes | --focus <file>) [--budget <bytes>] [--json]
-  node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--classic] [--follow-edits] [--module-tests] [--sparse] [--public-names] [--json]
+  node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--classic] [--module-tests] [--sparse] [--public-names] [--follow-edits] [--tracked-outputs] [--json]
   node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--target-root <0-4>] [--json]
   node devcore.mjs messages --project <git-root> --focus <publisher-file> [--peer <git-root>] [--json]
   node devcore.mjs impact --project <git-root> (--focus <file>... | --changes) (--lines 2,5-9 | --last-commit | --base <sha>)
@@ -28,6 +28,9 @@ const help = `DevCore | Local file selection with Node.js 20+
   --no-links        Skip import and call hints. Keep name-based matching.
   --changes         Select edits, new files and related tests without a task.
   --public-names    History only. Include configuration names in a public checkout.
+  --tracked-outputs History only. Admit selected tracked JS/TS names in dist, build
+                    and bin. Names can be sensitive. Use on a trusted public repo,
+                    separately from --public-names and --follow-edits.
   --exclude <path>  Omit a project-relative file or directory. Repeat as needed.
 Use a trusted local Git checkout. Default budget 32768 bytes, maximum 16777216.
 Plans contain paths and evidence, no source or task text. Review paths before sharing.
@@ -131,12 +134,14 @@ async function main([command, ...args]) {
   if (command === 'history') {
     const { values: v } = parseArgs({args, options:{
       project:{type:'string'}, focus:{type:'string'}, exclude:{type:'string',multiple:true,default:[]},
-      'public-names':{type:'boolean'}, 'follow-edits':{type:'boolean'}, 'module-tests':{type:'boolean'}, classic:{type:'boolean'}, explain:{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
+      'tracked-outputs':{type:'boolean'}, 'public-names':{type:'boolean'}, 'follow-edits':{type:'boolean'},
+      'module-tests':{type:'boolean'}, classic:{type:'boolean'}, explain:{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
     }});
     if (!v.project || !v.focus) fail('Provide a project root and a tracked focus file.');
+    if (v['tracked-outputs'] && v['follow-edits']) fail('Choose either --follow-edits or --tracked-outputs.');
     const paths = v.exclude.map(input=>normalizePath(input).toLowerCase());
     const wanted = normalizePath(v.focus);
-    const {records,git,truncated,filtered} = trackedNames(v.project,paths,v['public-names']);
+    const {records,git,truncated,filtered} = trackedNames(v.project,paths,v['public-names'],v['tracked-outputs']);
     const focus = records.find(f=>f.path.normalize('NFC')===wanted);
     if (!focus) fail('Tracked path unavailable or excluded.');
     const data = historyHints(git,records,new Set([focus.path]),undefined,{sparse:v.sparse, followEdits:v['follow-edits'], moduleTests:v['module-tests'],forecast:!v.classic});
@@ -158,10 +163,14 @@ async function main([command, ...args]) {
       console.log('Recurring history (up to 96 paths per change) · '+explanation[d.state]);
       console.log('Focus edits · '+d.seedCommits+' eligible, '+d.soloCommits+' alone, '+d.noPartnerCommits+' without eligible peers, '+d.jointCommits+' with peers');
       console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
+      if (filtered.outputs) console.log('Tracked outputs counted before user exclusions. See --tracked-outputs for public projects.');
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
-        console.log('First suggestion · matching module name and '+d.firstChoice.jointEdits+' shared edit(s)');
+        const {reason,support,jointEdits} = d.firstChoice;
+        const evidence = reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
+          (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
+        console.log('First suggestion · '+evidence);
       }
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
@@ -175,6 +184,7 @@ async function main([command, ...args]) {
         'role-pair':'tentative, one small edit and a matching filename',
         'batch-module':'tentative, small package group in '+item.support+' broad change'+(item.support===1?'':'s'),
         'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
+        'sweep-sibling':'tentative, active sibling in '+item.support+' shared sweep(s)',
         'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
         'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
         'folder-history':'indirect, '+item.support+' edits alongside other files in this folder',

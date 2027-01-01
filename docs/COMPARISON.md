@@ -37,6 +37,11 @@ shortlist. A [separate Python study](../bench/compare/IMPACT_19.md) compares
 DevCore with independent line events from two upstream test suites.
 That study did not run the Repowise selector.
 
+[The 1.10 report](../bench/compare/RELEASE_110.md) separates the private
+default from explicit inclusion of tracked JS/TS output names. It checks
+that no 1.9 suggestion disappears on any query, compares two new groups
+and replays the prior windows, including 12 large-change projects.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

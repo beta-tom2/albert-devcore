@@ -286,3 +286,43 @@ test('1.9 ignores generic roles and leaves ordinary test and source pairs alone'
     assert.equal(now.diagnostics.firstChoice,undefined);
   }
 });
+
+test('1.10 weighs recent joint sweeps inside the existing shortlist only',()=>{
+  const focus='lib/clock.ts', before='lib/early.ts', after='lib/late.ts';
+  const bulk=[focus,after,...Array.from({length:220},(_,i)=>'elsewhere/'+i+'.ts')];
+  const edits=[bulk,[focus,before,after],[focus,before,after]];
+  const old=run(focus,edits,[],{forecast:'v19'}), now=run(focus,edits,[],{forecast:true});
+  assert.equal(old.suggestions[0].path,before);
+  assert.equal(now.suggestions[0].path,after);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'shared-sweep',support:1});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(new Set(now.suggestions),new Set(old.suggestions));
+  assert.equal(now.suggestions[0].count,2);
+  assert.deepEqual(now.suggestions,run(focus,edits.map(row=>[...row].reverse()),[],{forecast:true}).suggestions);
+});
+
+test('1.10 prioritizes an observed peer with the same extension, never a fourth candidate',()=>{
+  const focus='lib/clock.ts', foreign='lib/early.js', peer='lib/late.ts';
+  const group=[focus,foreign,peer];
+  const old=run(focus,[group,group],[],{forecast:'v19'}), now=run(focus,[group,group],[],{forecast:true});
+  assert.equal(old.suggestions[0].path,foreign);
+  assert.equal(now.suggestions[0].path,peer);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'file-type',jointEdits:2});
+  const bigger=[...group,'lib/a.js','lib/b.js'];
+  assert.deepEqual(run(focus,[bigger,bigger],[],{forecast:true}).suggestions,
+    run(focus,[bigger,bigger],[],{forecast:'v19'}).suggestions);
+});
+
+test('1.10 fills spare slots in dense sweeps only with independently edited siblings',()=>{
+  const focus='views/entry.ts', peer='views/view.ts', outside='unrelated/widget.ts';
+  const sweep=[focus,peer,outside,...Array.from({length:225},(_,i)=>'views/p'+i+'.ts')];
+  const hint=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const edits=[sweep,[peer],[outside]];
+  assert.deepEqual(hint(edits,'v19').suggestions,[]);
+  assert.deepEqual(hint([sweep,sweep]).suggestions,[]);
+  const result=hint(edits);
+  assert.deepEqual(result.suggestions,[{path:peer,kind:'sweep-sibling',support:1,count:0}]);
+  assert.deepEqual(result.matches,[]);
+  assert.deepEqual(hint([[focus,'root.ts'],[focus,'root.ts'],...edits]).suggestions.map(x=>x.path),['root.ts',peer]);
+  assert.deepEqual(hint([[...sweep,...Array.from({length:4100},(_,i)=>'n/'+i+'.ts')],[peer]]).suggestions,[]);
+});
