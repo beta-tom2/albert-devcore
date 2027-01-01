@@ -1,18 +1,18 @@
-name: Confirm the revised first choice on N and O
+name: Validate bounded Git reads and the exact missing Puppeteer window
 on:
   push:
-    branches: [bench/confirm19]
+    branches: [bench/log-recovery19]
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        batch: ["0 12","1 13","2 14","3 15","4 16","5 17","6 18","7 19","8 20","9 21","10 22","11 23"]
+        batch: ["21"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,9 +28,5 @@ jobs:
         env:
           BATCH: ${{ matrix.batch }}
         run: |
-          failed=0
-          for i in $BATCH; do
-            echo "PROJECT $i"
-            python -B bench/compare/cohort.py --review19 "$i" || failed=1
-          done
-          exit "$failed"
+          node --test --test-name-pattern='splits oversized' tests/history.test.mjs
+          python -B bench/compare/cohort.py --review19 "$BATCH"
