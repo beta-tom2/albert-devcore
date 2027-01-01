@@ -1,7 +1,7 @@
 name: Paired 1.4 Git and HTTP comparison
 on:
   push:
-    branches: [bench/moves-v14]
+    branches: [bench/confirm-public14]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        batch: ['0 1 2 3','4 5 6 7','8 9 10 11','12 13 14 15','16 17 18 19','20 21 22 23']
+        batch: ['0 6', '1 7', '2 8', '3 9', '4 10', '5 11']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
       - name: Evaluate pinned histories or shared HTTP fixtures
         env:
           BATCH: ${{ matrix.batch }}
@@ -32,7 +33,7 @@ jobs:
           else
             failed=0
             for i in $BATCH; do
-              python -B bench/compare/cohort.py --extra --forecast "$i" || failed=1
+              python -B bench/compare/cohort.py --confirm --index-only "$i" || failed=1
             done
             exit "$failed"
           fi

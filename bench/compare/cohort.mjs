@@ -16,11 +16,12 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
-  if (process.argv.includes('--profiles')) {
+  if (process.argv.includes('--profiles') || process.argv.includes('--confirm')) {
     const normal=run(regular.records,{forecast:true});
     const options={forecast:true,followEdits:true};
     return {state:normal.diagnostics.state,scores:{
       regular:paths(normal.suggestions),
+      ...(process.argv.includes('--confirm')?{baseline:paths(run(regular.records).suggestions)}:{}),
       moves:paths(run(regular.records,options).suggestions),
       expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
     }};

@@ -1,0 +1,98 @@
+[
+  {
+    "project": "koajs/koa",
+    "group": "single",
+    "train": "edc35ac7224b649e7b63a99f3c2625ea312a98b3",
+    "tip": "29b4d8c34162f5f1113ea39c32a30080585538d6"
+  },
+  {
+    "project": "jashkenas/backbone",
+    "group": "single",
+    "train": "a75709bc2163309d2b9fe4f81e39740134aab065",
+    "tip": "79ce81ea7c55ab440fc201c964fe44706e5c57ac"
+  },
+  {
+    "project": "markedjs/marked",
+    "group": "single",
+    "train": "8407ec18476adc18773f9b7ff76aa7c145a97dd9",
+    "tip": "91c6660ed7171f2170a164c160dc848feb71411a"
+  },
+  {
+    "project": "pmndrs/zustand",
+    "group": "single",
+    "train": "850777bbfcae3e398b185121ac76f92573794527",
+    "tip": "6fd8b3920fcfeab8d3b977db40e548ff66e5264b"
+  },
+  {
+    "project": "i18next/i18next",
+    "group": "single",
+    "train": "aadd75ba9e88a20b34b7f44798d4e3bd8ec71baa",
+    "tip": "979d0bd334acaab6d355d2415ce5cb78e0444367"
+  },
+  {
+    "project": "expressjs/session",
+    "group": "single",
+    "train": "06e557911e22b748050db5b4cc9eb3e8b53b3979",
+    "tip": "6f32312b6fcec056db7566e8d4f56cf8c1df87f3"
+  },
+  {
+    "project": "react-dnd/react-dnd",
+    "group": "mono",
+    "train": "8c3714a9ecd6343c2c87a5e283143a0230698de6",
+    "tip": "1de654eb466b9563fa50df070c244d6f3ab43ca7"
+  },
+  {
+    "project": "react-navigation/react-navigation",
+    "group": "mono",
+    "train": "5b8857d29dec42b5a121081e0a4869aa125dc51a",
+    "tip": "e38e417d0b3b3d71c982ee716f7cde88b339438e"
+  },
+  {
+    "project": "redux-saga/redux-saga",
+    "group": "mono",
+    "train": "466c5a4f8e941fb0f30a6e6dfb40310883876856",
+    "tip": "d070f8dd15287d4b3cd50eadb9c409f739290e36"
+  },
+  {
+    "project": "jaredpalmer/formik",
+    "group": "mono",
+    "train": "a3a3f8992586e4b4e69baae7d156c1ec2bf1b50a",
+    "tip": "91475adbf33579561e580eceea0c031f4ec2e992"
+  },
+  {
+    "project": "sequelize/sequelize",
+    "group": "mono",
+    "train": "41fddf2cad74accfff4b7afbf428938e5957d8aa",
+    "tip": "f146c08cbf2010d2218234c00692b898bc636605"
+  },
+  {
+    "project": "electron/forge",
+    "group": "mono",
+    "train": "687842f3dea0c13a915fbf1b6d68b57667dc7325",
+    "tip": "54e44ac04e5c840f0324f67fbaf74faa3ca7c7e6"
+  },
+  {
+    "project": "isaacs/node-lru-cache",
+    "group": "single",
+    "train": "01075cb564a95ee1ac60652ecf96cda302b8d5bc",
+    "tip": "d4b5e1b3ec5b06c22b20b1a111cab15b7b1b0b45"
+  },
+  {
+    "project": "pugjs/pug",
+    "group": "single",
+    "train": "bb228ee8cf0940535976697f240031ae41ea541f",
+    "tip": "c323ed3e630b931bc04790efb509d34ac5927040"
+  },
+  {
+    "project": "yarnpkg/berry",
+    "group": "mono",
+    "train": "2b26e3dff6fae778931445e8aca469e4bc2abac2",
+    "tip": "195744d1cae6ff97a12374f0d8c1694f6b7ef8a5"
+  },
+  {
+    "project": "chakra-ui/chakra-ui",
+    "group": "mono",
+    "train": "ca326936c2761d1c3a232023191f6cf73ae39865",
+    "tip": "189c4191324df4536ab618e826e82f5453950de0"
+  }
+]
