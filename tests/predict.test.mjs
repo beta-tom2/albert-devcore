@@ -326,3 +326,62 @@ test('1.10 fills spare slots in dense sweeps only with independently edited sibl
   assert.deepEqual(hint([[focus,'root.ts'],[focus,'root.ts'],...edits]).suggestions.map(x=>x.path),['root.ts',peer]);
   assert.deepEqual(hint([[...sweep,...Array.from({length:4100},(_,i)=>'n/'+i+'.ts')],[peer]]).suggestions,[]);
 });
+
+test('1.11 can fill a vacancy with one joint edit backed by separate activity',()=>{
+  const focus='checkout/tax.ts', peer='ui/report.ts';
+  const review=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const direct=[focus,peer];
+  const events=[direct,[peer],['lib/tax-line.ts',peer]];
+  const before=review(events,'v110');
+  const current=review(events);
+  assert.deepEqual(before.suggestions,[]);
+  assert.deepEqual(current.suggestions,[{kind:'active-pair',path:peer,count:1,support:2}]);
+  assert.deepEqual(current.matches,before.matches);
+  assert.deepEqual(current.leads,[]);
+  assert.deepEqual(review(events.slice(0,2)).suggestions,[]);
+  assert.deepEqual(review([direct,[focus],[focus]]).suggestions,[]);
+  assert.deepEqual(review([direct,[peer], [peer,...Array.from({length:12},(_,i)=>'temp/'+i+'.js')]]).suggestions,[]);
+});
+
+test('1.11 keeps prior choices ahead of fallback peers and handles a full list',()=>{
+  const focus='billing/tax.ts', peer='ui/report.ts';
+  const edits=[[focus,peer],[peer],[peer]];
+  for(const n of [1,2,3]){
+    const existing=[focus,...['one.ts','two.ts','three.ts'].slice(0,n)];
+    const log=[...edits,existing,existing];
+    const current=run(focus,log,[],{forecast:true});
+    const old=run(focus,log,[],{forecast:'v110'});
+    assert.deepEqual(current.suggestions.slice(0,n),old.suggestions);
+    assert.equal(current.suggestions.length,Math.min(n+1,3));
+    assert.deepEqual(current.matches,old.matches);
+    assert.deepEqual(current.suggestions,run(focus,log.map(v=>[...v].reverse()),[],{forecast:true}).suggestions);
+  }
+});
+
+test('1.11 treats a shared word as support, never as a second co-edit',()=>{
+  const focus='src/cartPrice.ts', peer='ui/cart-view.tsx';
+  const review=(p)=>run(focus,[[focus,p]],[],{forecast:true});
+  assert.deepEqual(review(peer).suggestions,[{kind:'word-pair',path:peer,count:1}]);
+  assert.deepEqual(review(peer).matches,[]);
+  assert.deepEqual(review('ui/cartridge.tsx').suggestions,[]);
+  assert.deepEqual(run('src/create-user.test.js',[['src/create-user.test.js','ui/profile-test.ts']],[],{forecast:true}).suggestions,[]);
+  assert.deepEqual(run('src/000-main.ts',[['src/000-main.ts','ui/000-main.js']],[],{forecast:true}).suggestions,[]);
+});
+
+test('1.11 finds active names in the same package and reports zero direct edits',()=>{
+  const focus='packages/shop/src/cartPrice.ts', peer='packages/shop/ui/cart-view.ts';
+  const other='packages/admin/ui/cart-view.ts';
+  const review=(p,n)=>run(focus,Array.from({length:n},()=>[p]),[focus],{forecast:true});
+  assert.deepEqual(review(peer,1).suggestions,[]);
+  assert.deepEqual(review(other,3).suggestions,[]);
+  assert.deepEqual(review(peer,2).suggestions,[{kind:'active-name',path:peer,count:0,support:2}]);
+  assert.deepEqual(review(peer,2).matches,[]);
+  assert.deepEqual(review('packages/shop/ui/cartridge.ts',4).suggestions,[]);
+});
+
+test('1.11 distinguishes an ordinary shared change from a sweep at 96 paths',()=>{
+  const focus='src/total.ts',peer='test/display.ts';
+  const hint=n=>run(focus,[[focus,peer,...Array.from({length:n-2},(_,i)=>'shared/'+i+'.js')],[peer],[peer]],[],{forecast:true});
+  assert.equal(hint(96).suggestions[0]?.kind,'active-pair');
+  assert.deepEqual(hint(97).suggestions,[]);
+});

@@ -1,0 +1,37 @@
+name: Replay DevCore 1.10 with fixed archives and compare small changes
+on:
+  push:
+    branches: [bench/replay111]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["0 12","1 13","2 14","3 15","4 16","5 17","6 18","7 19","8 20","9 21","10 22","11 23"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure isolated project windows
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          failed=0
+          set -- $BATCH
+          python -B bench/compare/cohort.py --mass111 "$1" || failed=1
+          for i in $BATCH; do
+            echo "PROJECT $i"
+            python -B bench/compare/cohort.py --replay111 "$i" || failed=1
+          done
+          exit "$failed"
