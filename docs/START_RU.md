@@ -65,7 +65,7 @@
 
 ## Codex
 
-Для работы с кодом есть [отдельный ZIP с тремя навыками](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.sha256)
+Для работы с кодом есть [отдельный ZIP с тремя навыками](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/devcore-skills-1.0.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/devcore-skills-1.0.0.sha256)
 
 | Папка | Когда пригодится |
 | --- | --- |

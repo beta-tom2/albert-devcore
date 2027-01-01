@@ -6,14 +6,30 @@
 
 **[Настройки для ChatGPT и Codex](docs/START_RU.md)** · [Три примера работы](docs/START_RU.md#примеры) · [Программа для Git](docs/PORTABLE_RU.md)
 
-**Which files should I read before reviewing this change?** DevCore ranks
-local edits, matches a task against paths and source, and looks for tests
-with a matching name. Each pick shows a reason and a byte count. You can
-read the list yourself or use it to choose context for a coding assistant.
+**You edited a price calculation. Which checkout test should you open?**
+DevCore builds a reading list from your Git working tree. It pairs the edit
+with consumers and tests, explains each choice and shows what fell outside
+your byte budget. Open a file at a matching line in VS Code, read the plan
+in your terminal, or ask your coding assistant for it over MCP.
+
+**[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
+
+## What changes in 1.0?
+
+The planner can now connect `pricing.ts` to `checkout.test.ts` through an
+import, even if the test never mentions the name of the function you edited.
+It follows direct relative JS/TS links within eligible files. No persistent
+index, telemetry or network service is required by the planner.
+
+On [six historical JavaScript changes](bench/README.md), DevCore 1.0
+selected the co-edited test **5 times**, up from **3** in 0.5. Both used a
+32 KiB limit per change. The larger plans cost an extra 15,959 source tokens
+in total. A 278,055-byte test exceeded the limit. The benchmark includes
+that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-portable-0.5.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/devcore-portable-1.0.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -61,8 +77,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v0.5.0/devcore-skills-0.5.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/devcore-skills-1.0.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/devcore-skills-1.0.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -76,6 +92,7 @@ Use a symbol for a focused search, or review the changes since HEAD.
 
 ```sh
 node devcore.mjs plan --project ../my-project --task InvoiceTotal
+node devcore.mjs plan --project ../my-project --focus src/pricing.ts
 node devcore.mjs plan --project ../my-project --changes --budget 8192
 node devcore.mjs plan --project ../my-project --changes --exclude fixtures --json
 ```
@@ -86,6 +103,9 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.0.0/albert-devcore-1.0.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
+| Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |
 | Save Markdown context, checkpoints or verification results on Windows | [PowerShell setup](#windows-toolkit) · [Русский](docs/QUICKSTART_RU.md) |
 | Report a missed file or contribute a test | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) |

@@ -6,8 +6,12 @@ With Node.js 20+ and Git on PATH, run these from the project root.
 
 ```sh
 node devcore.mjs demo
-node --test tests/portable.test.mjs
+node --test tests/portable.test.mjs tests/mcp.test.mjs tests/vscode.test.mjs tests/benchmark.test.mjs
+node site/generate.mjs --check
+python3 scripts/release.py ../devcore-downloads
 ```
+
+The VSIX packaging test and download build need Python 3.10+ and a new or empty output folder. See [the benchmark](bench/README.md) for the separate replay.
 
 A useful first contribution is a small fixture for a missed test naming
 convention. Show the expected selected paths, the reason and a counterexample
@@ -61,3 +65,11 @@ The project ships three local skill packages under `skills/`. References to
 other tools in the inventory are separate from those packages. Keep third-party
 source, licenses and attribution distinct. Only submit material you have the
 right to contribute under the [MIT license](LICENSE).
+
+## Maintainer release
+
+Normal pull requests and pushes only run checks. Review the version, first
+changelog section and downloads before merging. An exact main commit subject
+of `Release DevCore 1.0.0` (substitute the stable version reported by the CLI)
+opts into publication after the platform matrix and PowerShell job pass.
+This creates a GitHub release at that commit. Never reuse an existing tag.

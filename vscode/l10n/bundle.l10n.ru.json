@@ -1,0 +1,20 @@
+{
+  "Open file": "Открыть файл",
+  "Open and save a file in this checkout first.": "Сначала откройте и сохраните файл из текущего репозитория.",
+  "DevCore needs a trusted workspace.": "DevCore работает только в доверенных рабочих областях.",
+  "DevCore could not finish. Check Git on PATH, the local Git root and your exclusions.": "DevCore не завершил поиск. Проверьте доступность Git в PATH, корневую папку репозитория и исключения.",
+  "Open a local Git root in VS Code first.": "Сначала откройте в VS Code корневую папку локального репозитория Git.",
+  "Choose a local Git root": "Выберите корневую папку локального репозитория Git",
+  "DevCore · Find files": "DevCore · Поиск файлов",
+  "Enter a symbol or a short task without secrets.": "Введите имя функции или короткое описание задачи без конфиденциальных данных.",
+  "Enter 1 to 2048 characters.": "Введите от 1 до 2048 символов.",
+  "DevCore · Reading saved files": "DevCore · Читаю сохранённые файлы",
+  "Partial plan. Check scan limits. Over budget: {0}.": "Список неполный. Проверьте ограничения поиска. За пределами лимита: {0}.",
+  "No results. Try a more specific symbol.": "Совпадений нет. Уточните имя функции.",
+  "No eligible changes on disk.": "В сохранённых файлах нет подходящих изменений.",
+  "DevCore · Byte limit for future plans": "DevCore · Лимит в байтах для следующих поисков",
+  "Enter a whole number from 1 to 16777216.": "Введите целое число от 1 до 16777216.",
+  "Run a plan with at least one match first.": "Сначала найдите хотя бы один файл.",
+  "DevCore · Copied paths: {0}": "DevCore · Скопировано путей: {0}",
+  "File changed or unavailable. Run the plan again.": "Файл изменился или недоступен. Повторите поиск."
+}

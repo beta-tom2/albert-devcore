@@ -1,5 +1,26 @@
 # Release notes
 
+## 1.0.0 · 2027-01-01
+
+DevCore now finds tests with different names through direct relative imports
+in JavaScript and TypeScript. Try it from a trusted checkout:
+
+```sh
+node devcore.mjs plan --project . --focus lib/relations.mjs
+```
+
+- Focus on a single file or review Git edits. Inspect import reasons, matching
+  lines and up to eight paths outside the budget. Use `--no-links` for name
+  and text matching alone.
+- Open results at a matching line in the English or Russian VS Code extension.
+- Connect an assistant to a fixed project through one read-only stdio MCP tool.
+- Replay [six public changes](https://github.com/beta-tom2/albert-devcore/tree/v1.0.0/bench)
+  and compare the old and new plans. The new planner finds more related
+  tests in this sample while selecting more source bytes.
+- The portable CLI keeps JSON schema version 1 with additive fields.
+  **Upgrade** by extracting the complete ZIP. Keep `lib/` beside `devcore.mjs`.
+  Default plans may include additional paths. The PowerShell toolkit remains optional.
+
 ## 0.5.0 · 2026-12-31
 
 Choose a few files to read before reviewing a change. The new portable CLI

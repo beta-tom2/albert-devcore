@@ -7,6 +7,10 @@ on:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
       - "devcore.mjs"
+      - "lib/**"
+      - "vscode/**"
+      - "bench/**"
+      - "site/**"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -20,6 +24,10 @@ on:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
       - "devcore.mjs"
+      - "lib/**"
+      - "vscode/**"
+      - "bench/**"
+      - "site/**"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -51,7 +59,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/portable.test.mjs
+      - run: node --test tests/portable.test.mjs tests/mcp.test.mjs tests/vscode.test.mjs tests/benchmark.test.mjs
+      - run: node site/generate.mjs --check
+      - name: Assemble and test the public downloads
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/release.py "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check SHA256SUMS.txt
+          unzip -q devcore-portable-*.zip -d cli
+          cd cli
+          node devcore.mjs demo
+          node --test tests/portable.test.mjs tests/mcp.test.mjs
+      - name: Activate packaged VSIX in an isolated Windows editor and open a related test
+        if: runner.os == 'Windows'
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = $env:RUNNER_TEMP
+          python scripts/package-vsix.py "$base/devcore.vsix"
+          if ($LASTEXITCODE) { throw 'VSIX packaging failed' }
+          curl.exe -fsSL --retry 2 --max-time 100 https://update.code.visualstudio.com/latest/win32-x64-archive/stable -o "$base/editor.zip"
+          if ($LASTEXITCODE) { throw 'Editor download failed' }
+          [IO.Compression.ZipFile]::ExtractToDirectory("$base/editor.zip", "$base/editor")
+          [IO.Compression.ZipFile]::ExtractToDirectory("$base/devcore.vsix", "$base/vsix")
+          $project = Join-Path ([IO.Path]::GetTempPath()) ('devcore-smoke-' + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $project | Out-Null
+          # Only the empty, generated fixture in this disposable CI profile is trusted.
+          # The shipping extension still rejects untrusted workspaces.
+          $params = @('--disable-workspace-trust', '--disable-extensions', '--disable-gpu', '--skip-welcome', '--skip-release-notes',
+            "--user-data-dir=$base/devcore-profile", "--extensions-dir=$base/extensions",
+            "--extensionDevelopmentPath=$base/vsix/extension",
+            "--extensionTestsPath=$PWD/tests/vscode-host.cjs", $project)
+          $editor = Start-Process -FilePath "$base/editor/Code.exe" -ArgumentList $params -Wait -PassThru -RedirectStandardOutput "$base/editor-output.log" -RedirectStandardError "$base/editor-error.log"
+          Get-Content "$base/editor-output.log","$base/editor-error.log" -Tail 30
+          if ($editor.ExitCode -ne 0) {
+            Get-ChildItem "$base/devcore-profile/logs" -Filter exthost.log -Recurse | ForEach-Object { Get-Content $_.FullName -Tail 18 }
+          }
+          $result = Get-Content -Raw "$project/.devcore-smoke-result.json" | ConvertFrom-Json
+          Write-Host "Editor exit code $($editor.ExitCode)"
+          Write-Host ($result | ConvertTo-Json -Compress)
+          if ($editor.ExitCode -ne 0 -or !$result.passed) { throw 'VS Code extension host check failed' }
 
   powershell-51:
     runs-on: windows-latest
@@ -150,3 +199,40 @@ jobs:
             $status | ForEach-Object { Write-Error $_ }
             throw 'Smoke test changed tracked repository files.'
           }
+
+  publish:
+    # Only the stable-release merge subject opts in. Normal pushes are test-only.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release DevCore ')
+    needs: [portable, powershell-51]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate release intent and rebuild from the tested revision
+        run: |
+          version=$(node devcore.mjs --version)
+          test "$(git show -s --format=%s HEAD)" = "Release DevCore $version"
+          grep -Fq "## $version ·" CHANGELOG.md
+          python3 scripts/release.py "$RUNNER_TEMP/assets"
+          awk '/^## /{++section;next} section==1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP/assets"
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish new tag and downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG"; then
+            echo "Tag $TAG already exists. Refusing to replace it."
+            exit 1
+          fi
+          gh release create "$TAG" "$RUNNER_TEMP"/assets/* --target "$GITHUB_SHA" \
+            --title "Albert DevCore $TAG" --notes-file "$RUNNER_TEMP/notes.md"
