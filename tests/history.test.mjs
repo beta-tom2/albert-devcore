@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { trackedNames, filesIn } from '../lib/scan.mjs';
@@ -435,4 +435,24 @@ test('1.4 standalone history separates public-name and move permissions and pres
   assert.doesNotMatch(JSON.stringify(expanded),/secret\.ts|hidden-message/);
   assert.deepEqual(run('--public-names','--exclude','config.ts').suggestions,regular.suggestions);
   assert.deepEqual(regular.matches,classic.matches);
+});
+
+test('1.7 CLI explains a large folder group without disclosing rejected paths or feeding the planner', t=>{
+  const f=fixture(t);
+  const focus='billing/total.ts', peer='billing/order.ts';
+  mkdirSync(join(f.root,'billing'));
+  f.commit(1,'baseline.ts');
+  f.commit(2,focus,peer,'billing/omit.ts','billing/settings.ts','billing/credentials.ts',
+    ...Array.from({length:202},(_,i)=>'shared'+i+'.ts'));
+  const cli=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const run=(cmd,...flags)=>execFileSync(process.execPath,[cli,cmd,'--project',f.root,
+    '--focus',focus,'--exclude','billing/omit.ts',...flags],{encoding:'utf8'});
+  const plain=run('history','--explain');
+  const json=run('history','--json');
+  assert.match(plain,/small folder group/);
+  assert.match(plain,/Large changes involving the focus/);
+  assert.doesNotMatch(plain+json,/settings\.ts|omit\.ts|credentials\.ts|hidden-message|hidden-content/);
+  assert.deepEqual(JSON.parse(json).suggestions,[{kind:'batch-local',path:peer,count:0,support:1}]);
+  assert.deepEqual(JSON.parse(run('history','--classic','--json')).suggestions,[]);
+  assert.equal(JSON.parse(run('plan','--history','--json')).history.matches,0);
 });

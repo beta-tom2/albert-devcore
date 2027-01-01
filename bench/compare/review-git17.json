@@ -1,0 +1,194 @@
+[
+  {
+    "project": "ajv-validator/ajv",
+    "train": "a04657014022c9ecb9ae0738b2ac07cb0d76cf3f",
+    "tip": "de2a73ee0543b1db9b4931e2cd9c99fb3d43c20d",
+    "group": "single"
+  },
+  {
+    "project": "validatorjs/validator.js",
+    "train": "7b47f533b4061850db5c1ed0be8ac47e7e80e4ee",
+    "tip": "9ff342479591ca5a43cb30000195bcf55c1bbed9",
+    "group": "single"
+  },
+  {
+    "project": "react-dropzone/react-dropzone",
+    "train": "edeef159c46c40f55dbf22113935f1032d0454e7",
+    "tip": "331fb854293759acc77971e2e11b69a10571486a",
+    "group": "single"
+  },
+  {
+    "project": "iamkun/dayjs",
+    "train": "6e155b8cc6801b5e33886a683889d33b7dd8a5e2",
+    "tip": "64ab52953f8146a8d45f6cff90b0e3fe4e2a0111",
+    "group": "single"
+  },
+  {
+    "project": "nodeca/js-yaml",
+    "train": "ca02fdc1551b23e2d6ebbd1adbd8677a18f1525b",
+    "tip": "65ac832499e904743eec28ac06c918f4f7f22f28",
+    "group": "single"
+  },
+  {
+    "project": "honojs/hono",
+    "train": "be1f7498fed269544a3c544db0a5a727048462a8",
+    "tip": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+    "group": "single"
+  },
+  {
+    "project": "socketio/socket.io",
+    "train": "54743633ffa7bd595cc759d4affc49121fedaeb4",
+    "tip": "14be6b2215da7c359cc3fd4cd7d5b8e0d1850f6f",
+    "group": "mono"
+  },
+  {
+    "project": "brianc/node-postgres",
+    "train": "f7c92e487c6a9c9600585f9de14cb17e7a65e76e",
+    "tip": "57fe22cb93bddd9209fdded6d6de86ea057ded9a",
+    "group": "mono"
+  },
+  {
+    "project": "TanStack/virtual",
+    "train": "e8c00962ca20bbcd9ed721a0ca5989074753d9bd",
+    "tip": "e33a062485be01fa953d549cd7f7fbd54c842edc",
+    "group": "mono"
+  },
+  {
+    "project": "istanbuljs/istanbuljs",
+    "train": "2c36f50941795496bb1be6863ddc70cff1831d1b",
+    "tip": "28ffdbc314596bdcb3007e85d30a62372602b262",
+    "group": "mono"
+  },
+  {
+    "project": "less/less.js",
+    "train": "66a839de9fd28e5192591a6299fb92578f9145f2",
+    "tip": "f5e57ec16f4bc968d05d889cdba3ccb90c401c32",
+    "group": "mono"
+  },
+  {
+    "project": "rollup/plugins",
+    "train": "75b9ca15d4a4b860140cff6453ab7aa0bfa29d87",
+    "tip": "ba0a41f4d49b30a9ed1444cb2f412c018938f921",
+    "group": "mono"
+  },
+  {
+    "project": "handlebars-lang/handlebars.js",
+    "train": "dfc75545fadb5084bdf833f92b271206e6a92af3",
+    "tip": "13a7a679910d2adbfe7f6fad61ce8f98426b0378",
+    "group": "single"
+  },
+  {
+    "project": "react-component/select",
+    "train": "33bd6d7561b2b19cbc1b1d00cc2aca5a1b23c34b",
+    "tip": "27759939ea30cfc552545b291376384b5aa605c4",
+    "group": "single"
+  },
+  {
+    "project": "pmndrs/valtio",
+    "train": "c1a18e214abb4d894870d3c7160a5fa226bdb4b8",
+    "tip": "05a4635d20f031eba0bf56c67b2f0343766150e3",
+    "group": "single"
+  },
+  {
+    "project": "nestjs/swagger",
+    "train": "a0698c759cf874c6ee7920e7360f37db4f8e5909",
+    "tip": "a880f9bfe2b9315fe6c0ae3118e38c96b8c286e1",
+    "group": "single"
+  },
+  {
+    "project": "react-bootstrap/react-bootstrap",
+    "train": "1d02dd39d9103b0a68dbb39b290df739f0ee9518",
+    "tip": "7ff681a0ff4f834c79fe5293d8de598cd490937e",
+    "group": "single"
+  },
+  {
+    "project": "import-js/eslint-plugin-import",
+    "train": "9fd3c42707d71987e439a847f2e213f55c84f734",
+    "tip": "a60d71548b0d12b750f7a7040285774fed25975a",
+    "group": "single"
+  },
+  {
+    "project": "radix-ui/primitives",
+    "train": "1f39a77291e8130ef50f9fc7313dc2d026077c76",
+    "tip": "c86dc05ec93f24ef1a1475d551124abd7335365a",
+    "group": "mono"
+  },
+  {
+    "project": "vitejs/vite-plugin-react",
+    "train": "7a4065906e07e616aee23c4fcc76a76b74a7d694",
+    "tip": "8897a15a5f22e7dfd07f139bab3c73f2ddc2cd29",
+    "group": "mono"
+  },
+  {
+    "project": "conventional-changelog/conventional-changelog",
+    "train": "2dcae156d1dc9c40a2392c3dd9363449f3f59f75",
+    "tip": "c620c95b9d99f723459357e8c0b765e4c356a91f",
+    "group": "mono"
+  },
+  {
+    "project": "urql-graphql/urql",
+    "train": "ceeb73bb62ec5f426198cc75bfd55879d3ee590c",
+    "tip": "e8c80b4609f30e74f32cb312cace691f3336f53b",
+    "group": "mono"
+  },
+  {
+    "project": "apollographql/apollo-server",
+    "train": "047357afdec6ee9b8a5ef9cb2f6796e55a4a6e4b",
+    "tip": "a1803e74b8039cfb0b470a112e48d326ddb73e93",
+    "group": "mono"
+  },
+  {
+    "project": "ts-rest/ts-rest",
+    "train": "42991580921730be0406a2a03e5a4180250a3bd5",
+    "tip": "3d572e3336bd998b0c33a9d65b12292b158d0aec",
+    "group": "mono"
+  },
+  {
+    "project": "meriyah/meriyah",
+    "train": "0bf42b347c5654a1eed25f6f172ef8db3c6dc8ef",
+    "tip": "1635432077af6c6ea7ec59dbd24b5ee96195cc21",
+    "group": "single"
+  },
+  {
+    "project": "vercel/swr",
+    "train": "06bdaa077f5e6ab470445aab9c5cc4fbd30b6eca",
+    "tip": "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f",
+    "group": "single"
+  },
+  {
+    "project": "eslint-community/eslint-plugin-n",
+    "train": "c7a014c2d9bf834c18384aa194eb521ba73f9538",
+    "tip": "26a45dadfe35ae63956ce6d5e0801397ef96bff2",
+    "group": "single"
+  },
+  {
+    "project": "reactjs/react-transition-group",
+    "train": "ac152334808dccbde600604e8eabec2e904d15ca",
+    "tip": "2989b5b87b4b4d1001f21c8efa503049ffb4fe8d",
+    "group": "single"
+  },
+  {
+    "project": "remarkjs/remark",
+    "train": "e1e30779453ed02cd7d86bf9de11c34146a05753",
+    "tip": "8f5915285177d74d592d420eb8230675f7b63b35",
+    "group": "mono"
+  },
+  {
+    "project": "atlassian/pragmatic-drag-and-drop",
+    "train": "f3062fa2326fd7a6ac71cb221c5da6a9dce1d5e0",
+    "tip": "eaaf5cc2c45022c3db2758d40bcc0f2976822b8b",
+    "group": "mono"
+  },
+  {
+    "project": "callstack/react-native-paper",
+    "train": "f5b5d755bcb72eff922ce90f539ed326822b2d26",
+    "tip": "746045b62c78971ea450dcc9b2eae3c9c08a309d",
+    "group": "mono"
+  },
+  {
+    "project": "typescript-eslint/typescript-eslint",
+    "train": "4ad6b7553781fa3c93fc26642d7219d2e6624504",
+    "tip": "cfc69c9b431855ffd3e66d5b55550276a4e2b4f1",
+    "group": "mono"
+  }
+]

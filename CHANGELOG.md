@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.7.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.7.0/docs/PORTABLE_RU.md) · [Results and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.7.0/bench/compare/RELEASE_17.md)
+
+- Use [history --explain](https://github.com/beta-tom2/albert-devcore/blob/v1.7.0/docs/HISTORY.md) to inspect companion suggestions from small groups inside large changes, repeated layouts and rare files. Use `--classic` for the previous ranking.
+- Across 6,457 queries in 1,346 commits from 24 new JS/TS projects, the first suggestion hit 52.08% of the time, up from 49.53% in 1.6. Repowise 0.66.0 reached 47.11%. On rare files the rates were 47.85%, 37.32% and 25.22% respectively.
+- Mean top-three hit rate by commit was 62.13% vs 61.57% for Repowise. Each tool led in one group. Only three fresh changes had 97 or more eligible files. A consistent advantage remains unproven.
+- Reproduce the comparison offline with archived results, paired intervals and regression tests. Run a separate integration fixture for service routes, symbols and per-case impact.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.7.0/devcore-portable-1.7.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.7.0/albert-devcore-1.7.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.7.0/devcore-skills-1.7.0.zip)
+
 ## 1.6.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.6.0/bench/compare/RELEASE_16.md)

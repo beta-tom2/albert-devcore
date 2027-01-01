@@ -71,6 +71,8 @@ jobs:
           python3 -B tests/paired_test.py
           python3 -B tests/impact_native_test.py
           python3 -B bench/compare/review16.py
+          python3 -B tests/review17_test.py
+          python3 -B bench/compare/review17.py
           python3 -B bench/compare/review14.py
           python3 -B bench/compare/review15.py
           python3 -B bench/compare/handlers.py
@@ -88,6 +90,7 @@ jobs:
           node devcore.mjs plan --project "$GITHUB_WORKSPACE" --focus scripts/devcore-files.ps1 --symbol Get-DevCoreProjectFiles --depth 2 --budget 1048576 --ast-python "$DEVCORE_TEST_PYTHON" --json > "$RUNNER_TEMP/trace.json"
           node -e 'const r=require(process.argv[1]); console.log(r.syntax); if(r.syntax.errors || r.syntax.truncated || !r.files.some(f=>f.path==="devcore.ps1")) process.exit(1)' "$RUNNER_TEMP/trace.json"
           python3 -B "$GITHUB_WORKSPACE/bench/compare/review15.py" --replay
+          python3 -B "$GITHUB_WORKSPACE/bench/compare/field17.py"
           node --test tests/services.test.mjs tests/http-client.test.mjs tests/frameworks.test.mjs tests/messaging.test.mjs tests/impact.test.mjs tests/portable.test.mjs tests/mcp.test.mjs tests/graph.test.mjs tests/history.test.mjs tests/predict.test.mjs tests/aliases.test.mjs tests/languages.test.mjs tests/syntax.test.mjs tests/nominal.test.mjs tests/systems.test.mjs tests/bindings.test.mjs
       - name: Activate packaged VSIX in an isolated Windows editor and open a related test
         if: runner.os == 'Windows'
