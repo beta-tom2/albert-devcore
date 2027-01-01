@@ -16,12 +16,23 @@ HERE = Path(__file__).resolve().parent
 
 
 def devcore(repo, env, queries, extra=False, forecast=False, confirm=False):
-    process = subprocess.run(["node", HERE / "cohort.mjs"] + (["--review16"] if confirm == "review16" else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
+    timing = {}
+    if confirm == "review17":
+        times = [r["elapsed"] for r in records.values() if r["state"] != "ineligible"]
+        if times:
+            from math import ceil
+            warm = sorted(times[1:])
+            first = records[queries[0]]
+            timing = dict(scan_ms=round(first["scanMs"],3), cold_ms=round(times[0],3), repeats=len(warm),
+                          warm_p95_ms=round(warm[ceil(len(warm)*.95)-1],3) if warm else None,
+                          node_all_modes_peak_kib=first["peakKiB"])
     return ({mode: {p: r["scores"][mode] for p, r in records.items()} for mode in modes},
-            {p: r["state"] for p, r in records.items()})
+            {p: r["state"] for p, r in records.items()},
+            {p for p, r in records.items() if r["state"] != "ineligible" and r.get("seedCommits", 3) <= 2}, timing)
 
 
 def diagnostics(events, ranks, states):
@@ -60,24 +71,38 @@ def per_commit(events, paths, predictions):
     return scores
 
 
-def git_only(repo, env, queries):
+def git_only(repo, env, queries, profile=False):
     # For failures in code analysis unrelated to Git. Use the same installed
     # reference indexer and require nonempty, parseable metadata.
     code = """
-import asyncio, json, importlib.metadata, sys
+import asyncio, json, importlib.metadata, sys, time, math
 from pathlib import Path
 from repowise.core.ingestion.git_indexer import GitIndexer
 if importlib.metadata.version("repowise") != sys.argv[1]: raise ValueError("Reference version")
+start=time.perf_counter()
 _, records = asyncio.run(GitIndexer(Path.cwd()).index_repo("devcore-evaluation"))
 if not records: raise ValueError("Missing Git index")
-print(json.dumps({row["file_path"]: [p["file_path"] for p in json.loads(
-    row.get("co_change_partners_json") or "[]")] for row in records}))
+indexed=time.perf_counter()
+partners={row["file_path"]: [p["file_path"] for p in json.loads(
+    row.get("co_change_partners_json") or "[]")] for row in records}
+if len(sys.argv)>2:
+    import resource
+    elapsed=[]
+    for key in partners:
+        start_ns=time.perf_counter_ns()
+        partners.get(key, [])[:3]
+        elapsed.append(time.perf_counter_ns()-start_ns)
+    print(json.dumps(dict(index_ms=round(1000*(indexed-start),3),
+          peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+          map_p95_ns=sorted(elapsed)[math.ceil(.95*len(elapsed))-1])))
+print(json.dumps(partners))
 """
-    raw = h.command(repo, env, sys.executable, "-I", "-c", code, h.REPOWISE, timeout=600)
+    raw = h.command(repo, env, sys.executable, "-I", "-c", code, h.REPOWISE, *(["timed"] if profile else []), timeout=600)
     partners = json.loads(raw.splitlines()[-1])
     if not any(partners.values()):
         raise ValueError("No co-change records")
-    return {q: partners.get(q, []) for q in queries}
+    scores = {q: partners.get(q, []) for q in queries}
+    return (scores, json.loads(raw.splitlines()[-2])) if profile else scores
 
 
 def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=False, index_only=False, confirm=False):
@@ -103,9 +128,42 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             local["GIT_ALLOW_PROTOCOL"] = "file"
             h.checkout(repo, local, source, train, paths)
             local["GIT_ALLOW_PROTOCOL"] = ""
-            return devcore(repo, local, queries, extra, forecast, confirm) if engine is devcore else engine(repo, local, queries)
+            if engine is devcore:
+                return devcore(repo, local, queries, extra, forecast, confirm)
+            if engine is git_only and confirm == "review17":
+                return git_only(repo, local, queries, profile=True)
+            return engine(repo, local, queries)
 
-        ranks, states = isolated(devcore)
+        ranks, states, rare, timing = isolated(devcore)
+        if confirm == "review17":
+            if extra:
+                stored = {r["project"]: r for name in ("d","e")
+                          for r in map(json.loads,(HERE / f"group-{name}-results.jsonl").read_text().splitlines())}
+                previous = stored[project]
+                if (previous["commits"] != [c for c,_ in events] or
+                        previous["scores"]["regular"] != per_commit(events,paths,ranks["baseline"])):
+                    raise ValueError("Changed baseline or held-out sequence")
+            else:
+                ranks["repowise"], timing["reference"] = isolated(git_only)
+            scores = {k: per_commit(events, paths, v) for k,v in ranks.items()}
+            if extra:
+                scores["repowise"] = previous["scores"]["repowise"]
+            # Use the same focus subset and full target sets for all modes.
+            limited = {}
+            admitted = set(paths)
+            for mode, predictions in ranks.items():
+                counts = [0,0,0,0]
+                for _, touched in events:
+                    for q in rare.intersection(touched):
+                        offered = [p for p in predictions[q] if p != q and p in admitted][:3]
+                        counts[0] += 1
+                        counts[1] += bool(offered)
+                        counts[2] += bool(set(touched).intersection(offered[:1]))
+                        counts[3] += bool(set(touched).intersection(offered))
+                limited[mode] = counts
+            return dict(project=project, group=group, train=train, tip=tip, window=window,
+                        commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
+                        scores=scores, rare=limited, timing=timing)
         if extra:
             return dict(project=project, commits=[cid for cid, _ in events],
                         scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
@@ -120,11 +178,27 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review17", action="store_true", help="Compare 1.7 with 1.6 and the pinned Git indexer")
+    parser.add_argument("--replay17", action="store_true", help="Repeat the 1.6 evaluation with stored reference scores")
     parser.add_argument("--review16", action="store_true", help="Compare frozen 1.6 review ranking to 1.4 and Repowise")
     parser.add_argument("--confirm", action="store_true", help="Run the independent public-profile confirmation")
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
+    if args.review17 or args.replay17:
+        if (args.review17 and args.replay17 or args.confirm or args.forecast or args.training or
+                args.extra or args.review16 or args.index_only or not args.indices):
+            parser.error("Choose --review17 or --replay17 and project indices only")
+        manifest = "review-git17.json" if args.review17 else "review-git16.json"
+        entries = json.loads((HERE / manifest).read_text())
+        if args.replay17:
+            entries = entries[:24]
+        if any(i < 0 or i >= len(entries) for i in args.indices) or len(set(args.indices)) != len(args.indices):
+            parser.error("Expected unique, valid indices")
+        for i in args.indices:
+            row = measure(**entries[i], extra=args.replay17, confirm="review17")
+            print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
+        sys.exit(0)
     if args.review16:
         if args.confirm or not args.index_only or not args.indices:
             parser.error("Use --review16 --index-only and explicit project indices")
