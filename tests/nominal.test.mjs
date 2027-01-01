@@ -64,3 +64,31 @@ fun total(f: Fee) = price() + f.rate(2)
 fun ignore(price: () -> Int) = price()`
   },[['Cart.kt','Sales.kt',4,2],['Cart.kt','Sales.kt',4,4]]);
 });
+
+test('C# file-scoped namespace, object creation and a parameter shadowing an instance field', {skip:!python},()=>{
+  check({
+    'Fee.cs':'namespace Sales;\npublic class Fee { public int Rate(){return 10;} }',
+    'Cart.cs':`namespace Sales;
+class Cart {
+  Fee f = new Fee();
+  int Charge(Unknown f){return this.f.Rate()+f.Rate();}
+  int Total(){return new Fee().Rate();}
+  // ${'padding '.repeat(80)}
+}`
+  },[['Cart.cs','Fee.cs',4,2],['Cart.cs','Fee.cs',5,2]]);
+});
+
+test('Java overloads with unknown argument types remain ambiguous and arity is bounded', {skip:!python},()=>{
+  const params=Array.from({length:33},(_,i)=>'int a'+i).join(',');
+  const {edges,stats}=syntaxHints(python,[
+    {path:'Price.java',text:'class Price { int rate(String n){return 1;} int rate(int n){return n;} }'},
+    {path:'Cart.java',text:`class Cart {
+      int total(Price p, Object value){return p.rate(value);}
+      int large(${params}){return 0;}
+    }`}
+  ]);
+  assert.equal(stats.errors,0);
+  assert.equal(stats.ambiguous,1);
+  assert.equal(stats.truncated,true);
+  assert.deepEqual(edges,[]);
+});

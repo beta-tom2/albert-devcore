@@ -11,6 +11,8 @@ SCOPES = TYPES | {"block", "method_declaration", "function_declaration", "constr
 PARAMS = {"parameter", "formal_parameter", "class_parameter", "catch_formal_parameter"}
 ARGS = {"value_arguments", "argument_list"}
 FOREIGN = {"lambda_expression", "lambda_literal", "anonymous_method_expression", "local_function_statement"}
+INTERESTING = TYPES | PARAMS | {"package_declaration","package_header","file_scoped_namespace_declaration",
+        "import_declaration","import_header","using_directive","import","variable_declarator","variable_declaration"}
 
 
 def text(n):
@@ -34,13 +36,6 @@ def typename(node):
     return t if t and t != "var" and re.fullmatch(PATH,t) else None
 
 
-def signature(node):
-    args = node.child_by_field_name("parameters") or child(node,"function_value_parameters","parameter_list","formal_parameters")
-    if args is None or args.named_child_count > 32:
-        return None
-    return tuple(typename(p) for p in args.named_children if p.type in PARAMS or p.type == "spread_parameter")
-
-
 def argument_type(n):
     value = text(n)
     if re.fullmatch(r"\d+", value):
@@ -56,17 +51,21 @@ def normalize(t):
     return {"Int":"int","String":"string","Boolean":"bool","boolean":"bool"}.get(t,t)
 
 
-def call_info(n, lang):
+def call_info(n, lang, args):
     if lang == "java":
         obj = n.child_by_field_name("object")
         prefix = text(obj) if obj else None
         method = text(n.child_by_field_name("name"))
     else:
         fn = n.child_by_field_name("function") or n.named_child(0)
+        obj = fn.child_by_field_name("expression") if fn else None
         prefix, _, method = text(fn).rpartition(".")
         prefix = prefix or None
-    args = n.child_by_field_name("arguments") or child(n,*ARGS) or child(child(n,"call_suffix"),"value_arguments")
-    if not args or args.named_child_count > 32 or not re.fullmatch(IDENT,method):
+    if obj and obj.type == "object_creation_expression":
+        prefix = typename(obj)
+        if not prefix:
+            return None
+    if not args or not re.fullmatch(IDENT,method):
         return None
     if prefix is not None and not re.fullmatch(PATH,prefix):
         return None
@@ -90,7 +89,11 @@ class Nominal:
         parts, local, scope = [], False, None
         for _ in range(48):
             if not outer:
-                return join(self.packages[i], ".".join(reversed(parts))).rstrip("."), local, scope
+                context = join(self.packages[i], ".".join(reversed(parts))).rstrip(".")
+                if len(context)>1024:
+                    self.partial = True
+                    return None,True,None
+                return context, local, scope
             if outer.type in TYPES or outer.type == "namespace_declaration":
                 label = text(outer.child_by_field_name("name") or child(outer,"type_identifier","simple_identifier","identifier","qualified_name"))
                 if not label:
@@ -109,7 +112,7 @@ class Nominal:
         match = re.fullmatch(rf"(?:global\s+)?(?:import|using)\s+(static\s+)?(?:({IDENT})\s*=\s*)?({PATH})(\.\*)?(?:\s+as\s+({IDENT}))?",value)
         if not match:
             return
-        static, alias, target, wildcard, rename = match.groups()
+        _, alias, target, wildcard, rename = match.groups()
         if wildcard or (lang=="csharp" and not alias):
             self.wild[i].add(target)
         else:
@@ -130,19 +133,22 @@ class Nominal:
             if value and value.type=="object_creation_expression":
                 typ = typename(value)
         start = scope.start_byte if scope.type in TYPES or n.type in PARAMS else n.start_byte
-        self.vars[i,key].append((start,scope.end_byte,typ))
+        self.vars[i,key].append((start,scope.end_byte,typ,scope.type in TYPES))
 
     def visit(self,i,lang,n,owner,kind,token):
         k = n.type
-        if k not in TYPES | PARAMS | {"package_declaration","package_header","file_scoped_namespace_declaration",
-                "import_declaration","import_header","using_directive","import","variable_declarator","variable_declaration"} and not kind:
+        if k not in INTERESTING and not kind:
             return
         self.count += 1
         if self.count > 200_000:
             self.partial = True
             return
-        if k in {"package_declaration","package_header","file_scoped_namespace_declaration"}:
-            match = re.match(rf"(?:namespace|package)\s+({PATH})",text(n))
+        if k == "file_scoped_namespace_declaration":
+            # The namespace node can contain an entire compilation unit.
+            self.packages[i] = text(n.child_by_field_name("name"))
+            return
+        if k in {"package_declaration","package_header"}:
+            match = re.fullmatch(rf"package\s+({PATH})\s*;?",text(n).strip())
             if match:
                 self.packages[i] = match[1]
             return
@@ -163,15 +169,24 @@ class Nominal:
             self.variable(i,n,scope)
             return
         if kind=="def" and token:
-            params = signature(n)
-            if params is not None:
+            args = n.child_by_field_name("parameters") or child(n,"function_value_parameters","parameter_list","formal_parameters")
+            if args and args.named_child_count>32:
+                self.partial = True
+                return
+            if args is not None:
+                params = tuple(typename(p) for p in args.named_children if p.type in PARAMS or p.type == "spread_parameter")
                 name = n.child_by_field_name("name") or child(n,"simple_identifier","identifier") or n
                 self.methods[lang,context,token,len(params)].append((((i,n.start_byte),name.start_point.row+1),params))
         elif kind=="call":
-            info = call_info(n,lang)
+            args = n.child_by_field_name("arguments") or child(n,*ARGS) or child(child(n,"call_suffix"),"value_arguments")
+            if args and args.named_child_count>32:
+                self.partial = True
+                return
+            info = call_info(n,lang,args)
             if info:
                 self.calls[i,n.start_byte] = context,info
-                return "call",info[1],n.start_point.row+1
+                target = n.child_by_field_name("name") or n.child_by_field_name("function") or n.named_child(0)
+                return "call",info[1],(target or n).end_point.row+1
 
     def candidates(self,i,typ):
         first,_,tail = typ.partition(".")
@@ -188,6 +203,8 @@ class Nominal:
     def lookup(self,lang,contexts,token,args):
         items = []
         for context in contexts:
+            if len(items)>1:
+                break
             for _ in range(8):
                 choices = self.methods.get((lang,context,token,len(args)))
                 if choices:
@@ -214,16 +231,20 @@ class Nominal:
         if not record:
             return [],"qualified"
         context,(receiver,token,args) = record
-        bindings = self.vars.get((i,receiver or token),())
+        field = receiver and receiver.startswith("this.")
+        name = receiver.partition(".")[2] if field else receiver or token
+        bindings = self.vars.get((i,name),())
         if len(bindings)>256:
             self.partial=True
             return [],"shadowed"
-        matches = [v for v in bindings if v[0]<=offset<v[1]]
+        matches = [v for v in bindings if v[0]<=offset<v[1] and (not field or v[3])]
         if matches:
             typ = max(matches,key=lambda v:v[0])[2]
             if not typ or not receiver:
                 return [],"shadowed"
             return self.lookup(lang,self.candidates(i,typ),token,args),"qualified"
+        if field:
+            return [],"shadowed"
         if receiver and receiver!="this":
             return self.lookup(lang,self.candidates(i,receiver),token,args),"qualified"
         local = self.lookup(lang,{context},token,args)

@@ -98,7 +98,8 @@ def adapters(data):
     # are part of this installation, never modules chosen by the scanned code.
     root = Path(__file__).resolve().parent
     nominal = runpy.run_path(str(root / "nominal.py"))["Nominal"](data)
-    return dict(java=nominal, csharp=nominal, kotlin=nominal)
+    systems = runpy.run_path(str(root / "systems.py"))["Systems"](data)
+    return dict(java=nominal, csharp=nominal, kotlin=nominal, go=systems, rust=systems)
 
 
 def bindings(node, family, modules):
@@ -396,9 +397,12 @@ def analyze(data):
     result = {"stats":stats, "edges":edges}
     if "symbol" in data:
         focus, symbol = data["focus"], data["symbol"]
+        selection = re.fullmatch(r"(.+)@([1-9][0-9]{0,8})", symbol)
+        if selection:
+            symbol = selection[1]
         roots = [item for (lang, token), items in definitions.items()
                  if token == (symbol.casefold() if lang in {"powershell","fortran"} else symbol)
-                 for item in items if item[0][0] == focus]
+                 for item in items if item[0][0] == focus and (not selection or item[1] == int(selection[2]))]
         if len(roots) != 1:
             return {"missing":True}
         root, result["line"] = roots[0]
