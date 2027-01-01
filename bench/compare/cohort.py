@@ -141,8 +141,9 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                 stored = {r["project"]: r for name in groups
                           for r in map(json.loads,(HERE / f"group-{name}-results.jsonl").read_text().splitlines())}
                 previous = stored[project]
+                base_mode = "baseline" if project in {r["project"] for r in json.loads((HERE/"review-git18.json").read_text())} else "regular"
                 if (previous["commits"] != [c for c,_ in events] or
-                        previous["scores"]["regular"] != per_commit(events,paths,ranks["baseline"])):
+                        previous["scores"][base_mode] != per_commit(events,paths,ranks["baseline"])):
                     raise ValueError("Changed baseline or held-out sequence")
             else:
                 ranks["repowise"], timing["reference"] = isolated(git_only)
@@ -163,7 +164,7 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                         counts[3] += bool(set(touched).intersection(offered))
                 limited[mode] = counts
             if extra and confirm == "review18":
-                if limited["baseline"] != previous["rare"]["regular"]:
+                if limited["baseline"] != previous["rare"][base_mode]:
                     raise ValueError("Changed rare subset")
                 limited["repowise"] = previous["rare"]["repowise"]
             return dict(project=project, group=group, train=train, tip=tip, window=window,
