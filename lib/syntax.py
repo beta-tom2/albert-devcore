@@ -163,7 +163,7 @@ def common_import(n, modules):
     dest = modules.get(literal.text[1:-1].decode("utf-8")) if literal.type == "string" else None
     if lhs.type == "identifier":
         yield name(lhs), dest, member
-    elif lhs.type == "object_pattern":
+    elif lhs.type == "object_pattern" and member == "*":
         for node in lhs.named_children:
             if node.type == "shorthand_property_identifier_pattern":
                 yield name(node), dest, name(node)
@@ -414,6 +414,7 @@ def analyze(data):
             n, owner, cls, lexical = stack.pop()
             visited += 1
             if (visited > 2_000_000 or len(calls) >= 100_000 or len(definitions) >= 100_000
+                    or len(scope.forward) + len(scope.exports) >= 100_000
                     or len(scope.parents) >= 100_000 or len(scope.aliases) + len(scope.shadowed) >= 100_000):
                 stats["truncated"] = capped = True
                 break
@@ -429,11 +430,20 @@ def analyze(data):
                     scope.export(i,n,modules)
                 if ((family=="ecma" and n.type in {"statement_block","catch_clause","for_statement","for_in_statement",
                                                     "arrow_function","function_expression"}) or
-                        (family=="python" and n.type=="lambda")):
+                        (family=="python" and n.type in {"lambda","list_comprehension","set_comprehension",
+                                                       "dictionary_comprehension","generator_expression"})):
                     parent, lexical = lexical,(i,-2-n.start_byte)
                     scope.parents[lexical]=parent
                     for param in parameters(n):
                         scope.shadowed.add((lexical,param))
+                if family=="ecma" and n.type=="function_expression":
+                    ident=name(n.child_by_field_name("name"))
+                    if ident:
+                        scope.shadowed.add((lexical,ident))
+                if ((family=="ecma" and n.type=="for_in_statement") or
+                        (family=="python" and n.type in {"for_statement","for_in_clause"})):
+                    for ident in names_in_pattern(n.child_by_field_name("left")):
+                        scope.shadowed.add((lexical,ident))
                 if n.type in {"class_declaration", "class_definition", "struct_declaration"}:
                     cls = name(n.child_by_field_name("name"))
                 if family == "ecma" and n.type == "assignment_expression" and owner[1] == -1:

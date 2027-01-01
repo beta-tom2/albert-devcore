@@ -24,56 +24,13 @@ jobs:
       - run: node --test tests/{syntax,systems,bindings,nominal}.test.mjs
       - if: always()
         run: |
-          cd bench/compare
-          python -B - <<'PY'
-          import symbol_matrix as m
-          for lang in m.LANGUAGES:
-              try:
-                  v=m.measure(m.check(lang))
-                  print('MEASURE',lang, v['correct'], v['proposed'],v['rejected'],v['errors'][:2])
-              except Exception as e:
-                  print('MEASURE',lang,repr(e))
-          PY
-      - if: always()
-        run: |
           npm install --prefix "$RUNNER_TEMP/ts" --ignore-scripts --no-audit --no-fund typescript@5.9.3
           export PATH="$RUNNER_TEMP/ts/node_modules/.bin:$PATH"
-          cd bench/compare
-          python -B - <<'PY'
-          import symbol_matrix as m
-          for lang in m.LANGUAGES:
-              try:
-                  print('ORACLE',lang,m.verify(lang,m.check(lang)))
-              except Exception as e:
-                  print('ORACLE',lang,repr(e))
-          PY
+          python -B bench/compare/symbol_matrix.py
+          python -B bench/compare/symbol_matrix.py --verify
       - if: always()
         run: |
           python -m venv "$RUNNER_TEMP/ref"
           . "$RUNNER_TEMP/ref/bin/activate"
           pip -q install repowise==0.66.0
-          cd bench/compare
-          python -B - <<'PY'
-          import sqlite3, tempfile, collections
-          from pathlib import Path
-          import symbols as s, symbol_cases as c
-          with tempfile.TemporaryDirectory() as tmp:
-              base=Path(tmp)
-              env=s.environment(base/'home')
-              repo=base/'fixture'
-              repo.mkdir()
-              for lang in ('ts','cs','go','rs'):
-                  for p,text in c.build(lang).files.items():
-                      path=repo/lang/p
-                      path.parent.mkdir(parents=True,exist_ok=True)
-                      path.write_text(text)
-              for args in (["init","-q"],["add","."],["-c","user.name=Tester","-c","user.email=test@example.com","commit","-qm","fixture"]):
-                  s.command(repo,env,"git",*args)
-              print("REFERENCE",len(s.repowise(repo,env)[1]))
-              db=sqlite3.connect(repo/'.repowise/wiki.db')
-              db.row_factory=sqlite3.Row
-              for t in ('graph_nodes','graph_edges','symbols'):
-                  print("SCHEMA",t,[r[1] for r in db.execute(f'PRAGMA table_info({t})')])
-              for row in db.execute("SELECT e.*,s.*,t.* FROM graph_edges e JOIN graph_nodes s ON s.repository_id=e.repository_id AND s.node_id=e.source_node_id JOIN graph_nodes t ON t.repository_id=e.repository_id AND t.node_id=e.target_node_id WHERE e.edge_type='calls' AND s.node_type='symbol' AND t.node_type='symbol' AND s.file_path<>t.file_path LIMIT 2"):
-                  print("SAMPLE", str(tuple(row))[:1900])
-          PY
+          python -B bench/compare/symbol_reference.py

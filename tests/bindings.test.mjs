@@ -97,3 +97,20 @@ test('an overload may be selected by declaration line', {skip:!python},()=>{
   assert.equal(files[1].linked,true);
   assert.equal(files[2].linked,undefined);
 });
+
+test('loop, comprehension, and named callback shadows stay inside their own scope', {skip:!python},()=>{
+  const files=records({
+    'shop.js':'export function pay(){}',
+    'client.js':`import {pay} from './shop';
+for (const pay of callbacks) { pay() }
+callbacks.map(function pay() { pay() });
+pay();`,
+    'shop.py':'def pay(): return 1',
+    'use.py':'from shop import pay\nvalues = [pay() for pay in callbacks]\npay()',
+    'base.cjs':'function amount(){}; exports.amount=amount;',
+    'nested.cjs':"const {amount}=require('./base.cjs').nested; amount();"
+  });
+  const {edges,stats}=syntaxHints(python,files);
+  assert.equal(stats.errors,0);
+  assert.deepEqual(edges.map(e=>[e.from,e.to,e.line]),[['client.js','shop.js',4],['use.py','shop.py',3]]);
+});
