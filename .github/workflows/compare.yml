@@ -1,0 +1,32 @@
+name: Verify per-test attribution and module scope
+on:
+  push:
+    branches: [bench/contexts-v12]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install --only-binary=:all: tree-sitter-language-pack==0.13.0 tree-sitter==0.27.0
+      - run: DEVCORE_TEST_PYTHON="$(which python)" node --test tests/syntax.test.mjs tests/impact.test.mjs tests/services.test.mjs
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' 'coverage==7.6.10' --quiet
+      - run: python bench/compare/per_test.py --both

@@ -1,4 +1,4 @@
-"""Local-only syntax worker. Input is filtered text and extensions, output numeric positions."""
+"""Local-only syntax worker. Module hints point to numeric slots in filtered text."""
 import json
 import re
 import sys
@@ -88,9 +88,145 @@ def classify(n, lang):
     return None, None
 
 
+SCOPED = {"ecma", "python", "java", "csharp"}
+
+
+def bindings(node, family, modules):
+    """Yield (local name, file number, remote name). None means unresolved,
+    not permission to guess a matching name elsewhere."""
+    field = node.child_by_field_name
+    if family == "ecma" and node.type == "import_statement":
+        source = field("source")
+        clause = child(node, "import_clause")
+        if not source or not clause:
+            return
+        dest = modules.get(source.text[1:-1].decode("utf-8"))
+        if any(c.type == "type" for c in node.children):
+            dest = None
+        for item in clause.named_children:
+            if item.type == "identifier":
+                yield name(item), dest, "default"
+            elif item.type == "namespace_import":
+                yield name(child(item, "identifier")), dest, "*"
+            elif item.type == "named_imports":
+                for spec in item.named_children:
+                    if spec.type != "import_specifier":
+                        continue
+                    original = name(spec.child_by_field_name("name"))
+                    local = name(spec.child_by_field_name("alias")) or original
+                    type_only = any(c.type == "type" for c in spec.children)
+                    yield local, None if type_only else dest, original
+    if family == "python" and node.type in {"import_from_statement", "import_statement"}:
+        module = field("module_name")
+        for item in node.children_by_field_name("name"):
+            original = item.child_by_field_name("name") or item
+            remote = original.text.decode("utf-8")
+            alias = name(item.child_by_field_name("alias"))
+            if module:
+                yield alias or remote, modules.get(module.text.decode("utf-8")), remote
+            elif alias or "." not in remote:
+                yield alias or remote, modules.get(remote), "*"
+
+
+def receiver(node, target, family):
+    """Only direct identifiers are supported. A compound receiver must not
+    collapse to a free function that happens to have the same final token."""
+    if family not in SCOPED:
+        return None
+    if family == "java":
+        base = node.child_by_field_name("object")
+    elif target.type in {"attribute", "member_expression", "member_access_expression"}:
+        base = target.child_by_field_name("object") or target.child_by_field_name("expression")
+        if not base:
+            return ""
+    else:
+        return None
+    if not base:
+        return None
+    return (name(base) or "") if base.type in {"identifier", "this"} else ""
+
+
+def parameters(node):
+    if node.type == "variable_declarator":
+        node = node.child_by_field_name("value")
+    args = node.child_by_field_name("parameters")
+    items = args.named_children if args else [node.child_by_field_name("parameter")]
+    for arg in items:
+        if not arg:
+            continue
+        value = (arg.child_by_field_name("name") or arg.child_by_field_name("pattern")
+                 or child(arg, "identifier") or arg)
+        if value.type == "identifier":
+            yield name(value)
+
+
+class Scope:
+    """Small indexes keep resolution bounded for common names such as run()."""
+
+    def __init__(self):
+        self.parents = {}
+        self.local = defaultdict(list)
+        self.public = defaultdict(list)
+        self.methods = defaultdict(list)
+        self.aliases = {}
+        self.exports = {}
+        self.shadowed = set()
+
+    def define(self, parent, key, item, cls, node):
+        owner, _ = item
+        self.parents[owner] = parent
+        if cls and parent[1] == -1:
+            self.methods[cls, key].append(item)
+        else:
+            self.local[parent, key].append(item)
+            if parent[1] == -1:
+                self.public[key].append(item)
+                if key[0] == "ecma":
+                    decl = node.parent
+                    if node.type == "variable_declarator":
+                        decl = decl.parent
+                    if decl and decl.type == "export_statement":
+                        token = "default" if any(c.type == "default" for c in decl.children) else key[1]
+                        self.exports[owner[0], token] = key
+        for param in parameters(node):
+            self.shadowed.add((owner, param))
+
+    def resolve(self, owner, key, base, cls):
+        family, token = key
+        lookup = token if base is None else base
+        if base in {"this", "self", "cls"} and cls:
+            return self.methods.get((cls, key), ()), "qualified"
+        for _ in range(32):
+            if (owner, lookup) in self.shadowed:
+                return (), "shadowed"
+            if (owner, lookup) in self.aliases:
+                file, remote = self.aliases[owner, lookup]
+                if file is None or (base is not None) != (remote == "*"):
+                    return (), "unresolved"
+                member = token if base is not None else remote
+                exported = self.exports.get((file, member)) if family == "ecma" else (family, member)
+                return self.local.get(((file, -1), exported), ()), "imported"
+            if base is None:
+                local = self.local.get((owner, key))
+                if local:
+                    return local, "local"
+            if owner[1] == -1:
+                break
+            owner = self.parents[owner]
+        else:
+            return (), "unresolved"
+        if base is not None:
+            return self.methods.get((base, key), ()), "qualified"
+        if cls and family in {"java", "csharp"}:
+            return self.methods.get((cls, key), ()), "qualified"
+        return self.public.get(key, ()), "fallback"
+
+
 def analyze(data):
     parsers, definitions, calls = {}, defaultdict(list), []
-    stats = dict(parsed=0, errors=0, unsupported=0, truncated=False, ambiguous=0)
+    stats = dict(parsed=0, errors=0, unsupported=0, truncated=data.get("partial", False), ambiguous=0,
+                 imported=0, local=0, qualified=0, fallback=0, shadowed=0, unresolved=0)
+    scope = Scope()
     # A vertex identifies a declaration, not just its file. Module-level calls
     # have a separate sentinel owner. Never mix sibling functions on a trace.
     visited = 0
@@ -114,33 +250,56 @@ def analyze(data):
             stats["truncated"] = True
             continue
         stats["parsed"] += 1
-        stack = [(tree.root_node, (i,-1))]
+        family = "ecma" if lang in ("javascript","typescript","tsx") else lang
+        modules = data["modules"][i]
+        stack = [(tree.root_node, (i,-1), None)]
         capped = False
         while stack:
-            n, owner = stack.pop()
+            n, owner, cls = stack.pop()
             visited += 1
-            if visited > 2_000_000 or len(calls) >= 100_000 or len(definitions) >= 100_000:
+            if (visited > 2_000_000 or len(calls) >= 100_000 or len(definitions) >= 100_000
+                    or len(scope.parents) >= 100_000 or len(scope.aliases) + len(scope.shadowed) >= 100_000):
                 stats["truncated"] = capped = True
                 break
             kind, target = classify(n,lang)
             token = name(target)
+            if family in SCOPED:
+                if n.type in {"class_declaration", "class_definition", "struct_declaration"}:
+                    cls = name(n.child_by_field_name("name"))
+                if n.type in {"import_from_statement", "import_statement"}:
+                    for local, dest, remote in bindings(n, family, modules):
+                        if local:
+                            if (owner, local) in scope.aliases:
+                                scope.shadowed.add((owner, local))
+                            scope.aliases[owner, local] = dest, remote
+                if n.type in {"assignment", "assignment_expression", "variable_declarator"} and not kind:
+                    lhs = n.child_by_field_name("left") or n.child_by_field_name("name")
+                    if lhs and lhs.type == "identifier":
+                        scope.shadowed.add((owner, name(lhs)))
             if token:
-                family = "ecma" if lang in ("javascript","typescript","tsx") else lang
                 key = (family, token.casefold() if lang in {"powershell","fortran"} else token)
                 if kind == "def":
-                    owner = (i,n.start_byte)
-                    definitions[key].append((owner, target.start_point.row+1))
+                    parent, owner = owner, (i,n.start_byte)
+                    item = owner, target.start_point.row+1
+                    definitions[key].append(item)
+                    if family in SCOPED:
+                        scope.define(parent, key, item, cls, n)
                 elif kind == "call":
-                    calls.append((owner,key,target.start_point.row+1))
-            stack.extend((c,owner) for c in reversed(n.named_children))
+                    calls.append((owner,key,target.start_point.row+1,receiver(n,target,family),cls))
+            stack.extend((c,owner,cls) for c in reversed(n.named_children))
         if capped:
             break
 
     edges, incoming, outgoing = [], defaultdict(list), defaultdict(list)
-    for caller, key, line in calls:
-        targets = definitions.get(key,())
+    for caller, key, line, base, cls in calls:
+        if key[0] in SCOPED:
+            targets, evidence = scope.resolve(caller, key, base, cls)
+        else:
+            targets, evidence = definitions.get(key,()), "fallback"
         if len(targets) > 1:
             stats["ambiguous"] += 1
+        if not targets:
+            stats["shadowed" if evidence == "shadowed" else "unresolved"] += 1
         if len(targets) != 1:
             continue
         callee, definition = targets[0]
@@ -152,14 +311,15 @@ def analyze(data):
         incoming[callee].append((caller,line))
         outgoing[caller].append((callee,definition))
         edges.append([caller[0],callee[0],line,definition])
+        stats[evidence] += 1
     stats["edges"] = len(edges)
     stats["grammars"] = sorted(parsers)
     result = {"stats":stats, "edges":edges}
     if "symbol" in data:
         focus, symbol = data["focus"], data["symbol"]
-        roots = [items[0] for (lang, token), items in definitions.items()
+        roots = [item for (lang, token), items in definitions.items()
                  if token == (symbol.casefold() if lang in {"powershell","fortran"} else symbol)
-                 and len(items) == 1 and items[0][0][0] == focus]
+                 for item in items if item[0][0] == focus]
         if len(roots) != 1:
             return {"missing":True}
         root, result["line"] = roots[0]
