@@ -189,3 +189,106 @@ test('follow exact renames across commits without leaking past names or joining 
   f.commit(7,'moved.js');
   assert.deepEqual(f.hints(['moved.js']).matches,[]);
 });
+
+test('sparse leads need an explicit request, exactly two touched files and no recurring partner', t => {
+  const f = fixture(t);
+  const a = 'focus.ts', b = 'rare.py', c = 'newer.py';
+  f.commit(1, a, b, c);
+  f.commit(2, a, b);
+  f.commit(3, a, c);
+  f.commit(4, a, 'other.ts', 'omit.py'); // Still a three-way edit before filtering.
+  f.commit(5, a, 'credentials.json');
+  function query(seeds = [a], sparse = true) {
+    const scan = trackedNames(f.root, ['omit.py']);
+    return historyHints(scan.git, scan.records, new Set(seeds), undefined, {sparse});
+  }
+  assert.deepEqual(query([a], false).leads, []);
+  assert.deepEqual(query().matches, []);
+  assert.deepEqual(query().leads, [
+    {path:c, via:a, count:1, kind:'single-pair', ageDays:2},
+    {path:b, via:a, count:1, kind:'single-pair', ageDays:3},
+  ]);
+  assert.equal(query().oneOffPairs, 3);
+  assert.deepEqual(query([a,b]).leads, []);
+  f.commit(6, a, b);
+  assert.deepEqual(query().leads, []);
+  assert.deepEqual(query().matches.map(m => [m.path, m.count]), [[b, 2]]);
+});
+
+test('sparse leads cap at three and a commit containing an exact move is not a two-file lead', t => {
+  const f = fixture(t);
+  f.commit(1, 'focus.ts', 'move.ts');
+  for (let i=2; i<=6; i++) f.commit(i, 'focus.ts', i+'.ts');
+  f.git('mv','move.ts','renamed.ts');
+  f.commit(7, 'focus.ts','with-move.ts');
+  const scan = trackedNames(f.root);
+  const result = historyHints(scan.git, scan.records, new Set(['focus.ts']), undefined, {sparse:true});
+  assert.deepEqual(result.leads.map(m=>m.path), ['6.ts','5.ts','4.ts']);
+  assert.deepEqual(result.matches, []);
+});
+
+// Git output imitation keeps boundary tests fast even on Windows.
+function longHistory(size, changes, failAfterFirst = false) {
+  const calls = [];
+  const head = 'a'.repeat(40);
+  function git(...args) {
+    if (args.includes('rev-parse')) return ['false\n' + head + '\n'];
+    assert.equal(args.at(-2), head);
+    const skip = Number(args.find(a=>a.startsWith('--skip='))?.split('=')[1] || 0);
+    calls.push(skip);
+    if (skip && failAfterFirst) throw Error('private');
+    const count = Number(args.find(a=>a.startsWith('--max-count=')).split('=')[1]);
+    const batch = [];
+    for (let i=skip; i<Math.min(skip + count, size); i++) {
+      batch.push('\x01' + (20000 - i), ...(changes[i] || ['M', 'other.ts']));
+    }
+    return batch;
+  }
+  const records = ['focus.ts', 'peer.py', 'two.ts', 'third.ts'].map(path=>({path}));
+  return {calls, run: (limit, seeds=['focus.ts']) => historyHints(git, records, new Set(seeds), limit)};
+}
+
+test('sparse single focus can recover co-edits across a 3,000-commit boundary and an exact move', () => {
+  const events = {
+    23:['M','focus.ts','M','peer.py'],
+    2999:['R100','earlier.py','peer.py'],
+    3000:['M','focus.ts','M','earlier.py']
+  };
+  const bounded = longHistory(3001, events);
+  const first = bounded.run(3000);
+  assert.deepEqual(first.matches, []);
+  assert.equal(first.truncated, true);
+  assert.deepEqual(bounded.calls, [0]);
+  const adaptive = longHistory(3001, events);
+  const result = adaptive.run();
+  assert.deepEqual(adaptive.calls,[0,3000]);
+  assert.equal(result.commits, 3001);
+  assert.equal(result.truncated, false);
+  assert.deepEqual(result.matches.map(m=>[m.path,m.count]), [['peer.py',2]]);
+  assert.doesNotMatch(JSON.stringify(result), /earlier/);
+  const multiple = longHistory(3001, events);
+  multiple.run(undefined, ['focus.ts','two.ts']);
+  assert.deepEqual(multiple.calls,[0]);
+});
+
+test('stop on enough partners, a new file, the 12,000-commit cap or a failed extension', () => {
+  const partners = ['M','focus.ts','M','peer.py','M','two.ts','M','third.ts'];
+  const enough = longHistory(5000, {0:partners, 1:partners});
+  assert.equal(enough.run().matches.length,3);
+  assert.deepEqual(enough.calls,[0]);
+  const born = longHistory(5000, {10:['A','focus.ts']});
+  assert.equal(born.run().commits,3000);
+  assert.deepEqual(born.calls,[0]);
+  const incomplete = longHistory(13000, {});
+  const result = incomplete.run();
+  assert.equal(result.commits,12000);
+  assert.equal(result.truncated,true);
+  assert.deepEqual(incomplete.calls,[0,3000,6000,9000]);
+  const pair = partners.slice(0,4);
+  const failed = longHistory(5000,{0:pair,1:pair},true).run();
+  assert.equal(failed.commits,3000);
+  assert.equal(failed.matches[0].count,2);
+  assert.equal(failed.truncated,true);
+  assert.equal(failed.extensionFailed,true);
+  assert.doesNotMatch(JSON.stringify(failed), /private/);
+});

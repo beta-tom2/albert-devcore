@@ -2,6 +2,8 @@
 
 [На русском](PORTABLE_RU.md) · [Project](https://github.com/beta-tom2/albert-devcore)
 
+New in 1.2 · [Trace requests](SERVICES.md) · [Check test execution](IMPACT.md) · [Follow imports by symbol](SYMBOLS.md) · [Review rare co-edits](HISTORY.md)
+
 Run from the extracted portable folder or the DevCore checkout. Node.js 20+
 is sufficient for the demo. Install Git for use with real projects. No npm
 packages, agent settings or credentials are required.

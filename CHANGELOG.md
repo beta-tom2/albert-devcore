@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.2.0 · 2027-01-01
+
+[Дорожная карта](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/docs/ROADMAP_RU.md) · [Как запустить](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/docs/PORTABLE_RU.md) · [Замеры](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/bench/compare/FIELD.md)
+
+- Trace a client request to HTTP handlers and possible SQL, Prisma or Supabase use with `services`. Add up to four local Git roots with `--peer`.
+- Check which test files ran changed lines with `impact`. Supply per-test LCOV or coverage.py JSON with contexts. Empty results cannot guarantee a safe test skip.
+- Follow module aliases, class-qualified calls and selected CommonJS bindings with the optional local parser. The parser needs its own trusted Python environment.
+- Inspect up to 12,000 commits for one file with sparse history. `history --sparse` shows tentative one-off leads separately. The ordinary planner keeps its path filters.
+- The two new commands are CLI-only. VS Code and MCP share the history and symbol improvements. No workspace gains access to a second project automatically.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.2.0/devcore-portable-1.2.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.2.0/albert-devcore-1.2.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.2.0/devcore-skills-1.2.0.zip)
+
 ## 1.1.0 · 2027-01-01
 
 [Демо](https://beta-tom2.github.io/albert-devcore/#ru) · [Как запустить](https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/PORTABLE_RU.md) · [Настройки ChatGPT](https://beta-tom2.github.io/albert-devcore/chatgpt/)

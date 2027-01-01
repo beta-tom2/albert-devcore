@@ -1,5 +1,29 @@
 # Albert DevCore roadmap
 
+## 1.2 and the next four milestones
+
+[Подробный план на русском](docs/ROADMAP_RU.md) · [Field results and limitations](bench/compare/FIELD.md)
+
+1.2 ships [adaptive history](docs/HISTORY.md), [HTTP service traces](docs/SERVICES.md),
+[scoped symbol hints](docs/SYMBOLS.md) and [test execution evidence](docs/IMPACT.md).
+The next steps are targets. None of the four broad comparisons has passed its full gate.
+
+| Target | Work | Acceptance on fresh data |
+| --- | --- | --- |
+| 1.3 · Git | Rank sparse histories, explain filtered or missed partners, track moves with edits | Top-three hit rate by commit, top-one and answer rate across 12 new repos and 300+ commits |
+| 1.4 · Services | Imported handlers, nested routers, service identity and data access calls | 100 routes plus 50 decoys, ≥95% precision and ≥90% recall. Score 50 complete database traces separately |
+| 1.5 · Symbols | Scoped resolution in JS, TS, Python, Java, C#, Go, Rust and Kotlin | ≥95% precision and ≥90% recall per language on 50+ calls and 25+ decoys each |
+| 1.6 · Tests | Revision-bound evidence, per-case IDs and multi-file changes | 100 patches across four stacks, ≥98% recall and zero false claims of execution |
+| 1.7 · Recheck | Freeze projects, versions and targets before both measurements | Repeat on new projects and publish mistakes, latency, memory, setup costs and three-OS verification |
+
+For each higher-is-better metric, the lower bound of a paired 95% interval
+must stay within two percentage points of Repowise or above. Resample projects
+then changes. Claim an advantage only when this bound exceeds zero in two
+independent rounds without other regressions. Insufficient data leaves the
+question open. Keep paid APIs optional and preserve path exclusions.
+
+## Earlier milestones
+
 ## v0.1 - Working foundation
 
 - [x] environment doctor and safe project adoption;
@@ -26,7 +50,7 @@
 - [x] PowerShell 5.1 integration smoke test.
 - [x] Windows PowerShell 5.1 CI for parser, smoke, and clean-worktree verification.
 
-## Next
+## v0.3 follow-up
 
 - [x] bounded compiler-backed reference resolution when a project already provides local TypeScript;
 - [x] optional, preview-first Windows Task Scheduler management for Night Mode with explicit install and uninstall confirmation;

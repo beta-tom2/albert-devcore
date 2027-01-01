@@ -1,5 +1,7 @@
 # Comparing file discovery on the same small Git project
 
+[DevCore 1.2 field measurements](FIELD.md) · The tables below preserve the original 1.1 experiments. To replay those versions exactly, check out tag v1.1.0.
+
 Can a reviewer find the consumer of a changed file, follow a chain and
 discover a file that often changes with it? This optional experiment checks
 those three questions with synthetic input. It measures **file discovery**.

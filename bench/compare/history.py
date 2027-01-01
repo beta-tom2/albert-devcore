@@ -75,7 +75,7 @@ def checkout(repo, env, source, train, paths):
         raise ValueError("Unexpected checkout")
 
 
-def devcore(repo, env, queries, public=False):
+def devcore(repo, env, queries, public=False, profiles=False):
     # Call the raw history ranker before filename, graph and byte-budget rules.
     program = """
 const [scanner, history, queries, publicNames] = process.argv.slice(1);
@@ -85,15 +85,16 @@ const {git, records, truncated} = publicNames === 'yes' ? trackedNames(process.c
 if (truncated) throw Error('Partial scan');
 const rankings = new Map();
 for (const path of JSON.parse(queries)) {
-  const hints = historyHints(git, records, new Set([path]));
-  if (hints.unavailable || hints.shallow) throw Error('Incomplete Git checkout');
-  rankings.set(path, hints.matches.map(m => m.path));
+  const hints = historyHints(git, records, new Set([path]), undefined, {sparse:true});
+  if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
+  rankings.set(path, [hints.matches.map(m => m.path), (hints.leads || []).map(m => m.path)]);
 }
 console.log(JSON.stringify(Object.fromEntries(rankings)));
 """
     lib = DEVCORE.parent / "lib"
-    return json.loads(command(repo, env, "node", "--input-type=module", "-e", program, "--",
+    out = json.loads(command(repo, env, "node", "--input-type=module", "-e", program, "--",
                               (lib / "scan.mjs").as_uri(), (lib / "history.mjs").as_uri(), json.dumps(queries), 'yes' if public else 'no'))
+    return out if profiles else {q: pair[0] for q, pair in out.items()}
 
 
 def repowise(repo, env, queries):
