@@ -675,3 +675,21 @@ test('1.12 explains a word-based promotion on disk without printing protected or
   }
   assert.equal(JSON.parse(cli('--json','--exclude',pair)).suggestions[0].path,hub);
 });
+
+test('1.12 explains a sweep and ordinary pair as separate changes on disk',t=>{
+  const f=fixture(t);
+  for(const name of ['src','ui','assets']) mkdirSync(join(f.root,name));
+  const focus='src/bill.ts', peer='ui/list.ts';
+  const big=[focus,peer,...Array.from({length:220},(_,i)=>'assets/g'+i+'.js'),'ui/secret.js'];
+  f.commit(1,...big);
+  f.commit(2,...big);
+  f.commit(3,focus,peer);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.deepEqual(data.suggestions,[{kind:'sweep-pair',path:peer,count:1,support:1}]);
+  assert.deepEqual(data.matches,[]);
+  assert.match(cli(),/ordinary co-edit and 1 separate shared sweep/);
+  assert.doesNotMatch(cli()+JSON.stringify(data),/secret|hidden-message|hidden-content|HiddenName/);
+  assert.deepEqual(JSON.parse(cli('--json','--exclude','ui')).suggestions,[]);
+});

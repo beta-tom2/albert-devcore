@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.12.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.12.0/docs/PORTABLE_RU.md) · [Both Git comparisons](https://github.com/beta-tom2/albert-devcore/blob/v1.12.0/bench/compare/RELEASE_112.md)
+
+- The default history command can move a file to first place when a shared filename word is supported by a small edit and at least as many joint edits as the previous leader. Use `history --explain` to see the counts.
+- All previous suggestions stay in the top three. A separate sweep and an ordinary co-edit can fill an open slot. No new path access, model calls or flags.
+- On two-file changes DevCore identified the other file first in 528 of 1,120 queries, compared with 527 for 1.11 and 454 for Repowise 0.66.0. Across 2–5 files combined it lost two first hits against 1.11.
+- Across 9,122 queries on 24 new projects first hits rose by 33. Both DevCore versions led on all four estimates in each cohort. Neither cohort met the statistical thresholds. The report retains the first attempt, which lost 87 first hits.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/devcore-portable-1.12.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/albert-devcore-1.12.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/devcore-skills-1.12.0.zip)
+
 ## 1.11.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.11.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.11.0/bench/compare/RELEASE_111.md)

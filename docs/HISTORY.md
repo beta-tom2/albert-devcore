@@ -10,6 +10,36 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### How 1.12 chooses the first file
+
+All 1.11 paths remain in the shortlist. Suppose `cartPrice.ts` has the
+same number of co-edits with `a.ts` and `z-cart.ts`. If one joint edit
+with `z-cart.ts` touched twelve or fewer paths, the word `cart` can move
+that file ahead of `a.ts`. Run with `--explain` to see why the first
+suggestion changed. With `--explain --json`, see `diagnostics.firstChoice`.
+
+```json
+{"reason":"word-support","jointEdits":2,"priorEdits":2}
+```
+
+The adjustment applies to the direct shortlist before fallback hints.
+The original leader must have a recorded joint edit. Multiply a candidate's
+weight by 1.5 only when it has at least as many joint edits as that
+leader, a joint change touching at most 12 paths and a common whole word
+with the focus filename. Ties preserve the earlier order. This step
+does not promote a fourth candidate or change recurring match counts.
+A recent two-file edit alone cannot trigger the new adjustment.
+
+If room remains after all 1.11 rules, `sweep-pair` can suggest a file
+seen both in an ordinary co-edit (up to 96 paths) and a separate sweep
+(97–4096 paths). Candidates with more ordinary edits come first. The
+`support` field counts sweeps. The existing `count` field counts co-edits
+up to 200 paths, so the two counts can overlap. Do not add them.
+These tentative hints never enter the recurring match list or planner.
+The scanner and all opt-in modes retain their access limits.
+
+### How 1.11 fills vacancies
+
 Version 1.11 keeps the entire 1.10 list in its original order, then
 fills vacancies. This can produce a first suggestion when 1.10 returned
 nothing. It cannot change a first suggestion you already received.
@@ -128,6 +158,7 @@ A labeled structural suggestion can rank above a repeated pair.
 | `word-pair` | One joint edit of up to 96 paths and a common filename word. |
 | `active-name` | A common filename word, same package scope and two or more separate edits of up to 12 paths. No direct pair within the 200-path candidate cap. |
 | `pair-link` | A recurring partner has an exact two-path change with another admitted file. Check `via` for the intermediate partner. |
+| `sweep-pair` | An ordinary joint edit and at least one separate shared sweep. |
 | `sweep-active` | A shared sweep and two separate edits of up to 12 paths to a file in the same package scope. |
 | `active-sibling` | A fallback in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
 | `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |

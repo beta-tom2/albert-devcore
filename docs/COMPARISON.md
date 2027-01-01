@@ -47,6 +47,12 @@ history settings throughout. It measures changes of two to five files,
 checks every earlier suggestion at its original position, and separates
 accuracy on newly answered queries from the rate across all queries.
 
+[Version 1.12](../bench/compare/RELEASE_112.md) measures first-hit
+gains and losses on individual queries. On two-file changes the final
+version gained three first hits and lost two against 1.11 on independent
+projects. The report retains the earlier candidate and shows why we
+dropped its added recency boost.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

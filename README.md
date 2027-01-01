@@ -14,19 +14,21 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.11 · Which file goes with a small edit?
+## New in 1.12 · Which file changed with this one?
 
-Suppose `cart.ts` regularly changes with `price.ts`. A separate two-file
-commit touched `price.ts` and `tax.ts`. The [history command](docs/HISTORY.md)
-can now suggest `tax.ts` via `price.ts`. It fills empty slots and keeps
-each previous suggestion in place. No extra flags or file access needed.
+Two files can have similar names but very different histories. The
+[history command](docs/HISTORY.md) now uses a shared word to promote
+a file only with a small co-edit and at least as many joint edits as
+the original leader. Use `history --explain` for the counts. The same
+paths remain eligible, and all previous suggestions stay in the top three.
 
-On 9,431 new JS/TS queries across 24 projects the first suggestion was
-correct **57.08%** of the time, versus 56.49% for 1.10 and 51.24% for
-Repowise 0.66.0. Both DevCore versions led on four pooled estimates.
-One group trailed on top-three accuracy by commit. Changes to exactly
-two files still favor Repowise. [See both attempts and the intervals](bench/compare/RELEASE_111.md)
-or [explore the groups](https://beta-tom2.github.io/albert-devcore/roadmap/).
+When just two eligible files changed, DevCore found the other one first
+in **528 of 1,120 queries**, versus 527 for 1.11 and 454 for Repowise
+0.66.0. Across all 9,122 queries, 1.12 gained 33 first hits over 1.11.
+It lost two for changes of 2–5 files. Both DevCore versions led on four
+point estimates in each new group. Neither group met the statistical
+thresholds. [See both attempts](bench/compare/RELEASE_112.md) or
+[explore the groups](https://beta-tom2.github.io/albert-devcore/roadmap/).
 
 Follow a [four-hop chain through Vue and Svelte](docs/GRAPH.md) or
 [flat Rust import groups](docs/IMPORTS.md). A [Python study](bench/compare/IMPACT_19.md)
@@ -148,7 +150,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/devcore-portable-1.11.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/devcore-portable-1.12.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -196,8 +198,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/devcore-skills-1.11.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/devcore-skills-1.11.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/devcore-skills-1.12.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/devcore-skills-1.12.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -222,7 +224,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.11.0/albert-devcore-1.11.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.12.0/albert-devcore-1.12.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |
