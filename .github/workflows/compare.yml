@@ -1,18 +1,18 @@
-name: Confirm the revised first choice on N and O
+name: Inspect the size and encoding of Puppeteer history batches
 on:
   push:
-    branches: [bench/confirm19]
+    branches: [bench/prefix19]
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 6
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        batch: ["0 12","1 13","2 14","3 15","4 16","5 17","6 18","7 19","8 20","9 21","10 22","11 23"]
+        batch: ["21"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,14 +23,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
       - name: Measure project windows in isolation
         env:
           BATCH: ${{ matrix.batch }}
         run: |
-          failed=0
-          for i in $BATCH; do
-            echo "PROJECT $i"
-            python -B bench/compare/cohort.py --review19 "$i" || failed=1
-          done
-          exit "$failed"
+          python -B - <<'PY'
+          import os,json,subprocess,tempfile
+          os.chdir("bench/compare")
+          import history as h
+          from pathlib import Path
+          w=json.loads(Path('confirm-git19.json').read_text())[21]
+          with tempfile.TemporaryDirectory() as tmp:
+              base=Path(tmp)
+              env=h.environment(base/"fetch")
+              h.command(base,env,"git","init","-q","--bare","--template=")
+              h.command(base,env,"git","fetch","-q","--no-tags","--no-recurse-submodules","https://github.com/"+w["project"]+".git",w['train'])
+              for skip in range(0,12000,3000):
+                  batch=subprocess.check_output(['git','-c','log.showRoot=false','log','--topo-order','--no-merges','--find-renames=100%','--no-ext-diff','--no-textconv','--ignore-submodules=all','--no-notes','--no-show-signature','--no-color','--no-decorate','--name-status','-z','--format=tformat:%x01%ct','--skip='+str(skip),'--max-count=3001',w['train'],'--'],cwd=base,env=env)
+                  print('BATCH',skip,len(batch),batch.decode('utf-8','replace').count('\ufffd'))
+          PY
