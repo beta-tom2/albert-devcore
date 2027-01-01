@@ -27,6 +27,10 @@ and an uninstrumented full run on four controlled projects.
 hits and answer coverage on 24 further projects. It includes a breakdown
 for rare files, separate query and commit averages and both fresh groups.
 
+[The 1.8 report](../bench/compare/RELEASE_18.md) separates 2–5 file changes
+from larger ones. It compares two new groups, replays the prior study and
+tests repositories deliberately selected for mass edits in a separate sample.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
