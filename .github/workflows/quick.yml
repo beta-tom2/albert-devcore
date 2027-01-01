@@ -1,0 +1,30 @@
+name: Check symbol evidence
+on:
+  push:
+    branches: [bench/symbols-v15]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install --only-binary=:all: tree-sitter-language-pack==0.13.0 tree-sitter==0.27.0
+          echo "DEVCORE_TEST_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - run: |
+          for name in go javac tsc dotnet rustc kotlinc; do command -v "$name" || true; done
+          python - <<'PY'
+          from tree_sitter_language_pack import get_parser
+          for lang, source in {"kotlin":"package shop\nimport bill.Fee as Price\nclass Order { fun cost(p: Price): Int = p.rate(1) }\nfun send() = run()\n","java":"package p; import a.Fee; class B extends Fee { int cost(Fee p){return p.rate(1);} }","csharp":"namespace P; using A; class B : Fee { int Cost(Fee p) => p.Rate(1); }","go":"package demo\nimport a \"example.com/src/tax\"\nfunc (x K) call(p int) int { a2 := func() int {return 1}; return a.Rate(p)+a2() }\n","rust":"use crate::pricing::{tax as vat, add}; mod a; pub fn run() -> i32 { a::tax() + vat() + add() }","typescript":"export { tax as vat } from \"./src\"; export * from \"./extra\"; export {foo as default}; export default vat; export type {Fee}; const {tax: fee} = require(\"./pay\"); const x = require(\"./pay\").tax; exports[\"pay\"] = vat; type Fn = (x:string)=>string; function run(){return [1].map((vat)=>vat());}","python":"import shop.pay, other.pay as prices\nfrom . import pay as foo\nfrom ..sub import (bar, x)\nprint(shop.pay.rate())"}.items():
+              print("TREE",lang, get_parser(lang).parse(source.encode()).root_node)
+          PY
