@@ -450,6 +450,7 @@ test('1.7 CLI explains a large folder group without disclosing rejected paths or
   const plain=run('history','--explain');
   const json=run('history','--json');
   assert.match(plain,/small folder group/);
+  assert.match(plain,/Recurring history .*96 paths/);
   assert.match(plain,/Large changes involving the focus/);
   assert.doesNotMatch(plain+json,/settings\.ts|omit\.ts|credentials\.ts|hidden-message|hidden-content/);
   assert.deepEqual(JSON.parse(json).suggestions,[{kind:'batch-local',path:peer,count:0,support:1}]);

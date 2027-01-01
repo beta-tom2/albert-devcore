@@ -150,12 +150,12 @@ async function main([command, ...args]) {
     if (v.explain) {
       const d = data.diagnostics;
       const explanation = {
-        'no-history':'No usable changes in this window.', 'no-seed-edits':'No changes to this file in the usable history.',
+        'no-history':'No usable changes in this window.', 'no-seed-edits':'No edits to this file within this limit.',
         solo:'This file only changed on its own.', 'no-partners':'No eligible companions in the observed changes.',
         'no-repeat':'Observed pairs changed together only once.', few:'Fewer than three recurring companions.',
         ready:'At least three recurring companions.', unavailable:'Git history could not be read.'
       };
-      console.log(explanation[d.state]);
+      console.log('Recurring history (up to 96 paths per change) · '+explanation[d.state]);
       console.log('Focus edits · '+d.seedCommits+' eligible, '+d.soloCommits+' alone, '+d.noPartnerCommits+' without eligible peers, '+d.jointCommits+' with peers');
       console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
@@ -167,8 +167,8 @@ async function main([command, ...args]) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
         'local-pair':'tentative, one small edit in this folder',
         'context-pair':'one joint edit and '+item.support+' other changes with files in this folder',
-        'layout-peer':'tentative, repeated path layout in '+item.support+' shared changes',
-        'batch-local':'tentative, small folder group in '+item.support+' shared changes',
+        'layout-peer':'tentative, repeated path layout in '+item.support+' shared change'+(item.support===1?'':'s'),
+        'batch-local':'tentative, small folder group in '+item.support+' shared change'+(item.support===1?'':'s'),
         'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
         'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
         'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
