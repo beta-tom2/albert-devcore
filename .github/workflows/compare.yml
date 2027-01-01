@@ -1,0 +1,26 @@
+name: Compare local calls and cross-project HTTP traces
+on:
+  push:
+    branches: [bench/connections-v12]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m venv "$RUNNER_TEMP/grammar"
+          "$RUNNER_TEMP/grammar/bin/python" -m pip install --only-binary=:all: tree-sitter-language-pack==0.13.0 tree-sitter==0.27.0
+          python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
+      - name: Trace modules
+        run: DEVCORE_TEST_PYTHON="$RUNNER_TEMP/grammar/bin/python" python bench/compare/symbols.py --both
+      - name: Trace requests
+        if: always()
+        run: python bench/compare/routes.py --engine both
