@@ -92,7 +92,11 @@ jobs:
             "--user-data-dir=$base/devcore-profile", "--extensions-dir=$base/extensions",
             "--extensionDevelopmentPath=$base/vsix/extension",
             "--extensionTestsPath=$PWD/tests/vscode-host.cjs", $project)
-          $editor = Start-Process -FilePath "$base/editor/Code.exe" -ArgumentList $params -Wait -PassThru
+          $editor = Start-Process -FilePath "$base/editor/Code.exe" -ArgumentList $params -Wait -PassThru -RedirectStandardOutput "$base/editor-output.log" -RedirectStandardError "$base/editor-error.log"
+          Get-Content "$base/editor-output.log","$base/editor-error.log" -Tail 30
+          if ($editor.ExitCode -ne 0) {
+            Get-ChildItem "$base/devcore-profile/logs" -Filter exthost.log -Recurse | ForEach-Object { Get-Content $_.FullName -Tail 18 }
+          }
           $result = Get-Content -Raw "$project/.devcore-smoke-result.json" | ConvertFrom-Json
           Write-Host "Editor exit code $($editor.ExitCode)"
           Write-Host ($result | ConvertTo-Json -Compress)

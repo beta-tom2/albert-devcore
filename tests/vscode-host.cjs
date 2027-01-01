@@ -4,7 +4,7 @@
 // devcore-smoke-<id> folder directly inside the OS temp directory.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { realpathSync, readdirSync, writeFileSync, rmSync } = require('node:fs');
+const { realpathSync, readdirSync, writeFileSync } = require('node:fs');
 const { basename, dirname, join } = require('node:path');
 const { tmpdir } = require('node:os');
 
@@ -62,9 +62,8 @@ async function run() {
     throw error;
   } finally {
     clearTimeout(timer);
-    for (const name of ['cart.js', 'checkout.test.js', '.git']) {
-      rmSync(join(root, name), {recursive: name === '.git', force: true, maxRetries: 3});
-    }
+    // The test runner owns this temporary checkout. Do not remove the Git
+    // directory and active document while the editor is still watching them.
   }
 }
 
