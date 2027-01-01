@@ -15,7 +15,7 @@ const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs mcp --project <git-root> [--exclude <path>]
   --focus <file>    Inspect one eligible file and its neighbors, even in a clean checkout.
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
-  --symbol <name>   Trace possible calls to/from a unique declaration. Requires --focus and --ast-python.
+  --symbol <name>   Trace possible calls. Use name@line for overloads. Requires --focus and --ast-python.
   --history         Look for repeated Git co-edits in 3,000 commits, up to 12,000 for a single sparse focus.
   --explain         History only. Show aggregate reasons for missing recurring pairs.
   --classic         History only. Restore the 1.3 order and its optional test lookup.

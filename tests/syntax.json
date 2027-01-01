@@ -36,8 +36,8 @@
   ],
   "rust": [
     "rs",
-    "fn shipCost() -> i32 { 3 }",
-    "fn checkout() { shipCost(); }"
+    "pub fn shipCost() -> i32 { 3 }",
+    "mod a; fn checkout() { a::shipCost(); }"
   ],
   "c": [
     "c",
