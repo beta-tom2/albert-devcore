@@ -166,9 +166,11 @@ async function main([command, ...args]) {
     for (const item of data.suggestions) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
         'local-pair':'tentative, one small edit in this folder',
-        'context-pair':'one joint edit and '+item.support+' other changes with files in this folder',
+        'context-pair':'one joint edit and '+item.support+' other change'+(item.support===1?'':'s')+' with files in this folder',
         'layout-peer':'tentative, repeated path layout in '+item.support+' shared change'+(item.support===1?'':'s'),
         'batch-local':'tentative, small folder group in '+item.support+' shared change'+(item.support===1?'':'s'),
+        'role-pair':'tentative, one small edit and a matching filename',
+        'batch-module':'tentative, small package group in '+item.support+' broad change'+(item.support===1?'':'s'),
         'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
         'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
         'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
