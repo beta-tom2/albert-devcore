@@ -44,15 +44,15 @@ def exclusions(pins):
     return seen
 
 
-def check_replay(rows, originals):
+def check_replay(rows, originals, *, version="1.10"):
     require(rows and len(rows) == len(originals), "Incomplete replay")
     for row, original in zip(rows, originals, strict=True):
         require(all(row[k] == original[k] for k in ("project", "group", "train", "tip", "window", "commits")),
                 "Different replay window or sequence")
         require(row["diagnostics"]["baseline"] == original["diagnostics"]["regular"],
-                "1.10 diagnostics differ")
+                version + " diagnostics differ")
         for key in ("scores", "rare"):
-            require(row[key]["baseline"] == original[key]["regular"], "1.10 " + key + " differ")
+            require(row[key]["baseline"] == original[key]["regular"], version + " " + key + " differ")
             require(row[key]["repowise"] == original[key]["repowise"], "Reference " + key + " differ")
 
 
@@ -65,7 +65,7 @@ def check_append(before, after):
             "First hits contradict append-only suggestions")
 
 
-def check_rows(rows, seen):
+def check_rows(rows, seen, *, compare=check_append):
     require(rows and len({r["project"].casefold() for r in rows}) == len(rows), "Empty or duplicate projects")
     for row in rows:
         scores, rare, diagnostics = row["scores"], row["rare"], row["diagnostics"]
@@ -81,7 +81,7 @@ def check_rows(rows, seen):
                     and all(valid_counts(v) and v[0] >= 2 for v in values), "Invalid scores")
         for values in zip(*(scores[m] for m in MODES), strict=True):
             require(len({v[0] for v in values}) == 1, "Query counts differ")
-            check_append(values[0], values[1])
+            compare(values[0], values[1])
         require(set(diagnostics) == {"regular", "baseline"}, "Unexpected diagnostics")
         for reason in ("filtered-focus", "filtered-targets"):
             require(diagnostics["baseline"].get(reason, 0) == diagnostics["regular"].get(reason, 0),
@@ -104,7 +104,7 @@ def check_rows(rows, seen):
             ordinary[mode] = [n - s for n, s in zip(totals, subset)]
             require(valid_counts(ordinary[mode]), "Invalid non-rare counts")
         for subset in (rare, ordinary):
-            check_append(subset["baseline"], subset["regular"])
+            compare(subset["baseline"], subset["regular"])
         seen.update(commits)
 
 
@@ -223,7 +223,7 @@ def first_gain(rows, summary, full):
     return result
 
 
-def analyze(rows, sample, full=True):
+def analyze(rows, sample, full=True, *, cohorts=("R", "S"), baseline="110"):
     require(rows, "No projects in the selected sample")
     overall = describe(rows)
     groups = {k: describe(part) for k in ("single", "mono") if (part := [r for r in rows if r["group"] == k])}
@@ -233,17 +233,17 @@ def analyze(rows, sample, full=True):
     slices = {"2–5": describe(small) if small else None, "97+": sizes.get("97+")}
     # Condition the small-change bootstrap on projects with at least one such commit.
     data = dict(sample=sample, replay=sample in REPLAYS, overall=overall, groups=groups,
-                by_size=sizes, slices=slices, rare=rare_summary(rows), leave_one_out=leave_one_out(rows),
-                first_vs_110=first_gain(rows, overall, full),
-                small_first_vs_110=first_gain(small, slices["2–5"], full))
+                by_size=sizes, slices=slices, rare=rare_summary(rows), leave_one_out=leave_one_out(rows))
+    data["first_vs_" + baseline] = first_gain(rows, overall, full)
+    data["small_first_vs_" + baseline] = first_gain(small, slices["2–5"], full)
     if full:
         modes = overall["modes"]
         data.update(trials=paired.TRIALS, seed=paired.SEED)
         for mode, bounds in intervals(rows).items():
             modes[mode]["ci95_pp"] = bounds
         ci = modes["regular"]["ci95_pp"]
-        checks = dict(fresh=sample in ("R", "S", "RS"),
-                      complete_cohort=sample in ("R", "S") and len(rows) == 12 and
+        checks = dict(fresh=sample in cohorts or sample == "".join(cohorts),
+                      complete_cohort=sample in cohorts and len(rows) == 12 and
                       all(part["repositories"] == 6 for part in groups.values()),
                       repositories=len(rows) >= paired.MIN_PROJECTS, commits=overall["commits"] >= paired.MIN_COMMITS,
                       **{metric: ci[metric][0] >= paired.MARGIN for metric in METRICS})
@@ -252,10 +252,10 @@ def analyze(rows, sample, full=True):
     return data
 
 
-def markdown(data, sizes):
+def markdown(data, sizes, *, version="1.11", baseline="1.10", cohorts=("R", "S")):
     label = "replay" if data["replay"] else "holdout"
-    lines = [f"## DevCore 1.11 · {data['sample']} {label}", "",
-             "The baseline is 1.10. Both versions use default privacy settings.", "",
+    lines = [f"## DevCore {version} · {data['sample']} {label}", "",
+             f"The baseline is {baseline}. Both versions use default privacy settings.", "",
              "| Sample | Mode | Commits | Queries | Top 3 / commit | Top 3 / query | First | Answered |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     parts = data["groups"]
@@ -273,10 +273,10 @@ def markdown(data, sizes):
             values.extend(f"{entry[k]} ({rates[m]:.2f}%)"
                           for k, m in zip(("hit_at_3", "hit_at_1", "answered"), METRICS[1:]))
             lines.append(f"| {key} | {mode} | {part.get('commits','—')} | {part['queries']} | " + " | ".join(values) + " |")
-    for label, key in (("All", "first_vs_110"), ("2–5", "small_first_vs_110")):
-        first = data[key]
+    for label, prefix in (("All", ""), ("2", "two_"), ("2–5", "small_")):
+        first = data.get(prefix + "first_vs_" + baseline.replace(".", ""))
         if first:
-            lines.extend(["", f"{label} first hits vs 1.10 {first['hit_delta']:+d} ({first['delta_pp']:+.2f} pp)"])
+            lines.extend(["", f"{label} first hits vs {baseline} {first['hit_delta']:+d} ({first['delta_pp']:+.2f} pp)"])
             if "ci95_pp" in first:
                 lo, hi = first["ci95_pp"]
                 lines[-1] += f", paired 95% interval [{lo:+.2f}, {hi:+.2f}] pp"
@@ -296,7 +296,7 @@ def markdown(data, sizes):
             lines.append(f"| {mode} | " + " | ".join(values) + " |")
         failed = [k for k, v in data["gate"]["checks"].items() if not v]
         lines.extend(["", "Default parity check " + ("failed on " + ", ".join(failed) if failed else "passed")])
-        if data["sample"] in ("R", "S"):
+        if data["sample"] in cohorts:
             lines.append("Superiority check for this cohort " + ("passed" if data["superior_on_cohort"] else "failed"))
     for name, substitute in data.get("holdout_replacements", {}).items():
         lines.extend(["", f"Holdout substitution for {name} used {substitute}."])

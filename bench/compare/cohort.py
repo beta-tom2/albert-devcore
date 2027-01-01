@@ -16,12 +16,12 @@ HERE = Path(__file__).resolve().parent
 
 
 def devcore(repo, env, queries, extra=False, forecast=False, confirm=False):
-    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17", "review18", "review19", "review110", "review111", "final111") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17", "review18", "review19", "review110", "review111", "final111", "review112") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
     timing = {}
-    if confirm in ("review17", "review18", "review19", "review110", "review111", "final111"):
+    if confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112"):
         times = [r["elapsed"] for r in records.values() if r["state"] != "ineligible"]
         if times:
             from math import ceil
@@ -69,6 +69,17 @@ def per_commit(events, paths, predictions):
         counts = h.score([event], paths, predictions)
         scores.append([counts[k] for k in ("queries", "answered", "hit_at_1", "hit_at_3")])
     return scores
+
+
+def first_switches(events, ranks):
+    """Count offsetting first-hit gains and losses before discarding paths."""
+    result = []
+    for _, touched in events:
+        hits = {}
+        for mode in ("regular", "baseline"):
+            hits[mode] = {q for q in touched if any(p != q and p in touched for p in ranks[mode][q][:1])}
+        result.append([len(hits["regular"] - hits["baseline"]), len(hits["baseline"] - hits["regular"])])
+    return result
 
 
 def git_only(repo, env, queries, profile=False):
@@ -130,12 +141,12 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             local["GIT_ALLOW_PROTOCOL"] = ""
             if engine is devcore:
                 return devcore(repo, local, queries, extra, forecast, confirm)
-            if engine is git_only and confirm in ("review17", "review18", "review19", "review110", "review111", "final111"):
+            if engine is git_only and confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112"):
                 return git_only(repo, local, queries, profile=True)
             return engine(repo, local, queries)
 
         ranks, states, rare, timing = isolated(devcore)
-        if confirm in ("review17", "review18", "review19", "review110", "review111", "final111"):
+        if confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112"):
             if extra:
                 groups = ("f", "g") if confirm == "review18" else ("d", "e")
                 files = archive or [f"group-{name}-results.jsonl" for name in groups]
@@ -169,13 +180,14 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                         counts[2] += bool(set(touched).intersection(offered[:1]))
                         counts[3] += bool(set(touched).intersection(offered))
                 limited[mode] = counts
-            if extra and confirm in ("review18", "review19", "review110", "review111", "final111"):
+            if extra and confirm in ("review18", "review19", "review110", "review111", "final111", "review112"):
                 if limited["baseline"] != previous["rare"][baseline]:
                     raise ValueError("Changed rare subset")
                 limited["repowise"] = previous["rare"]["repowise"]
             return dict(project=project, group=group, train=train, tip=tip, window=window,
                         commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
-                        scores=scores, rare=limited, timing=timing)
+                        scores=scores, rare=limited, timing=timing,
+                        **({"switches": first_switches(events, ranks)} if confirm == "review112" else {}))
         if extra:
             return dict(project=project, commits=[cid for cid, _ in events],
                         scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
@@ -190,6 +202,8 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review112", action="store_true", help="Compare new V and W histories")
+    parser.add_argument("--replay112", choices=("TU", "RS", "PQ", "MASS"), help="Recheck a 1.11 sample")
     parser.add_argument("--final111", action="store_true", help="Compare final default on independent T and U")
     parser.add_argument("--recheck111", action="store_true", help="Recheck R and S with final defaults")
     parser.add_argument("--prior111", action="store_true", help="Recheck P and Q with final defaults")
@@ -215,6 +229,24 @@ if __name__ == "__main__":
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
+    if args.review112 or args.replay112:
+        if sum(bool(v) for k,v in vars(args).items() if k != "indices") != 1 or not args.indices:
+            parser.error("Choose one 1.12 mode with project indices")
+        archive = None
+        if args.replay112:
+            archive = (["group-t-results.jsonl", "group-u-results.jsonl"] if args.replay112 == "TU"
+                       else [f"recheck-{args.replay112.lower()}111.jsonl"])
+            entries = [json.loads(line) for name in archive for line in
+                       (HERE / name).read_text(encoding="utf-8").splitlines()]
+        else:
+            entries = json.loads((HERE / "review-git112.json").read_text(encoding="utf-8"))
+        if len(set(args.indices)) != len(args.indices) or any(i < 0 or i >= len(entries) for i in args.indices):
+            parser.error("Expected unique, valid indices")
+        for i in args.indices:
+            entry = {k: entries[i][k] for k in ("project", "train", "tip", "group", "window")}
+            row = measure(**entry, extra=bool(archive), confirm="review112", archive=archive)
+            print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
+        sys.exit(0)
     final = args.final111 or args.recheck111 or args.prior111 or args.stress111
     if final or args.review111 or args.replay111 or args.mass111:
         if sum(v is True for v in vars(args).values()) != 1 or not args.indices:

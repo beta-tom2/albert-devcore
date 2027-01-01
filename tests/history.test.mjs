@@ -652,3 +652,27 @@ test('1.11 two-file links use admitted names and never expose hidden source path
   for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) assert.ok(!output.includes(name));
   assert.deepEqual(JSON.parse(cli('--json','--exclude',anchor)).suggestions,[]);
 });
+
+test('1.12 explains a two-file promotion on disk without printing protected or excluded paths',t=>{
+  const f=fixture(t);
+  mkdirSync(join(f.root,'src'));
+  const focus='src/a.ts', pair='src/z.ts', hub='src/hub.ts';
+  const hidden=['src/auth.ts','src/skip.ts','src/ignored.ts'];
+  f.commit(1,focus,pair,hub,...hidden);
+  for (let i=0;i<4;i++) f.commit(2+i,focus,hub,'src/c'+i+'.ts');
+  f.commit(6,focus,pair);
+  f.commit(7,focus,pair);
+  writeFileSync(join(f.root,'.gitignore'),'src/ignored.ts\n');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--exclude','src/skip.ts',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json','--explain'));
+  assert.equal(data.suggestions[0].path,pair);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'compact-pair',exactPairs:2,sharedWord:false});
+  assert.deepEqual(JSON.parse(cli('--json')).suggestions,data.suggestions);
+  const output=cli('--explain');
+  assert.match(output,/First suggestion · 2 two-file edit/);
+  for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) {
+    assert.ok(!(output+JSON.stringify(data)).includes(name));
+  }
+  assert.equal(JSON.parse(cli('--json','--exclude',pair)).suggestions[0].path,hub);
+});

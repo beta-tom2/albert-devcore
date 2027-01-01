@@ -167,8 +167,11 @@ async function main([command, ...args]) {
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
-        const {reason,support,jointEdits} = d.firstChoice;
-        const evidence = reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
+        const {reason,support,jointEdits,exactPairs,sharedWord} = d.firstChoice;
+        const evidence = reason === 'compact-pair' ? [
+          sharedWord && 'shared filename word in a small co-edit',
+          exactPairs && exactPairs+' two-file edit(s), weighted by recency'
+        ].filter(Boolean).join(' and ') : reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
           (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
         console.log('First suggestion · '+evidence);
       }
@@ -184,6 +187,7 @@ async function main([command, ...args]) {
         'role-pair':'tentative, one small edit and a matching filename',
         'batch-module':'tentative, small package group in '+item.support+' broad change'+(item.support===1?'':'s'),
         'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
+        'sweep-pair':'tentative, ordinary co-edit and '+item.support+' separate shared sweep(s)',
         'sweep-sibling':'tentative, active sibling in '+item.support+' shared sweep(s)',
         'pair-link':'indirect via '+item.via+', '+item.support+' two-file edit(s) with this peer',
         'sweep-active':'tentative, shared sweep and '+item.support+' separate edits in this scope',
