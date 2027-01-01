@@ -12,7 +12,7 @@ const help = `DevCore | Local file selection with Node.js 20+
   --focus <file>    Inspect one eligible file and its neighbors, even in a clean checkout.
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
   --symbol <name>   Trace possible calls to/from a unique declaration. Requires --focus and --ast-python.
-  --history         Look for repeated Git co-edits in up to 1,000 non-merge commits.
+  --history         Look for repeated Git co-edits in up to 3,000 non-merge commits.
   --ast-python <p>  Optional absolute path to a trusted Python with Tree-sitter.
   --no-links        Skip import and call hints. Keep name-based matching.
   --changes         Select edits, new files and related tests without a task.

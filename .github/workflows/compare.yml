@@ -20,7 +20,7 @@ jobs:
       - run: DEVCORE_TEST_PYTHON="$(which python)" node --test tests/syntax.test.mjs
   reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:

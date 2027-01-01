@@ -18,6 +18,8 @@ SPLITS = {
     "ai/size-limit": ("7b5ec5015c10a01f1e7c74c633176e86865b255a", "be95cd6a78fbb8ff51a121eb5692b306cfa58773"),
     "tj/commander.js": ("c3ffcfcdac9237cb446ae0acc5b228380e6ba52a", "6d7d1143f1a681dae2116f216cf255212a6208f8"),
     "postcss/postcss": ("ba705bcab2bbae04045b8ff568f3a06907830931", "2a4821a890dab2d40caf64ce0d400eb2dc286eb8"),
+    "expressjs/express": ("b3004cb8c825321279efa48d6ad115d91a6c1b83", "2b40687138943154feb41dbf378b3c795db54c72"),
+    "reduxjs/redux": ("5d65348e26635b6ec627b1030732ed38797e88e9", "96510da0fd16671815fa1d8d2890192fe224acd2"),
 }
 HOLDOUT = 50
 
