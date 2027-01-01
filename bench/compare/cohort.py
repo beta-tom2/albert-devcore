@@ -137,7 +137,7 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
         ranks, states, rare, timing = isolated(devcore)
         if confirm == "review17":
             if extra:
-                stored = {r["project"]: r for name in ("d","e")
+                stored = {r["project"]: r for name in ("f","g")
                           for r in map(json.loads,(HERE / f"group-{name}-results.jsonl").read_text().splitlines())}
                 previous = stored[project]
                 if (previous["commits"] != [c for c,_ in events] or
@@ -189,7 +189,7 @@ if __name__ == "__main__":
         if (args.review17 and args.replay17 or args.confirm or args.forecast or args.training or
                 args.extra or args.review16 or args.index_only or not args.indices):
             parser.error("Choose --review17 or --replay17 and project indices only")
-        manifest = "review-git17.json" if args.review17 else "review-git16.json"
+        manifest = "review-git17.json" if args.review17 else "review-git17.json"
         entries = json.loads((HERE / manifest).read_text())
         if args.replay17:
             entries = entries[:24]
@@ -197,7 +197,11 @@ if __name__ == "__main__":
             parser.error("Expected unique, valid indices")
         for i in args.indices:
             row = measure(**entries[i], extra=args.replay17, confirm="review17")
-            print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
+            stats={}
+            for mode,data in row["scores"].items():
+                stats[mode]=[sum(t/n for n,a,f,t in data),sum(t for n,a,f,t in data),sum(f for n,a,f,t in data),sum(a for n,a,f,t in data),
+                      sum(t for n,a,f,t in data if n<=5),sum(f for n,a,f,t in data if n<=5)]
+            print("ROW " + json.dumps(dict(project=row["project"],stats=stats),separators=(",",":")),flush=True)
         sys.exit(0)
     if args.review16:
         if args.confirm or not args.index_only or not args.indices:
