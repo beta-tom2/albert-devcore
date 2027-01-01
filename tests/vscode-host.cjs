@@ -22,9 +22,10 @@ async function run() {
   const git = (...args) => execFileSync('git', ['-C', root, ...args], {env, stdio: 'pipe', timeout: 10000});
   const save = (name, text) => writeFileSync(join(root, name), text);
   const marker = '.devcore-smoke-result.json';
-  let timer;
+  let timer, stage = 'workspace';
   try {
     assert.equal(vscode.workspace.isTrusted, true, 'Use a trusted synthetic window');
+    stage = 'fixture';
     git('init', '--quiet', '--template=');
     save('cart.js', 'export const cart = 1;\n');
     save('checkout.test.js', "// Find the directly linked test.\nimport { cart } from './cart.js';\nvoid cart;\n");
@@ -33,13 +34,16 @@ async function run() {
     save('cart.js', 'export const cart = 2;\n');
     await Promise.race([
       (async () => {
+        stage = 'activate';
         const extension = vscode.extensions.getExtension('beta-tom2.albert-devcore');
         assert.ok(extension, 'Extract the VSIX and use its extension directory');
         await extension.activate();
         assert.ok(extension.isActive);
         const commands = await vscode.commands.getCommands(true);
         assert.ok(commands.includes('devcore.planChanges'));
+        stage = 'plan';
         await vscode.commands.executeCommand('devcore.planChanges');
+        stage = 'open';
         await vscode.commands.executeCommand('devcore.openResult', 'checkout.test.js');
         const editor = vscode.window.activeTextEditor;
         assert.ok(editor, 'No editor opened from the change plan');
@@ -54,7 +58,7 @@ async function run() {
     save(marker, result);
     console.log('DevCore host smoke', result);
   } catch (error) {
-    save(marker, JSON.stringify({ passed: false, error: error.message }));
+    save(marker, JSON.stringify({ passed: false, stage, version: vscode.version, error: error.message }));
     throw error;
   } finally {
     clearTimeout(timer);

@@ -92,7 +92,8 @@ jobs:
             "--extensionTestsPath=$PWD/tests/vscode-host.cjs", $project)
           $editor = Start-Process -FilePath "$base/editor/Code.exe" -ArgumentList $params -Wait -PassThru
           $result = Get-Content -Raw "$project/.devcore-smoke-result.json" | ConvertFrom-Json
-          $result
+          Write-Host "Editor exit code $($editor.ExitCode)"
+          Write-Host ($result | ConvertTo-Json -Compress)
           if ($editor.ExitCode -ne 0 -or !$result.passed) { throw 'VS Code extension host check failed' }
 
   powershell-51:
