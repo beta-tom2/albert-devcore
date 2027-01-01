@@ -73,7 +73,7 @@ const archive=false;
  if(!archive){
    await choose('band','rare');
    assert.equal(await page.inputValue('#metric'),'1');
-   assert.equal(await page.locator('#metric option').nth(0).isDisabled(),true);
+   assert.equal(await page.locator('#metric option').nth(0).evaluate(option=>option.disabled),true);
    assert.equal(await read('interval'),'');
    const rare=expected.FG.rare;
    for(const i of [1,2,3]){
