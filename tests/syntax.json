@@ -1,0 +1,207 @@
+{
+  "python": [
+    "py",
+    "def shipCost():\n    return 3\n",
+    "shipCost()"
+  ],
+  "javascript": [
+    "js",
+    "function shipCost(){return 3}",
+    "shipCost();"
+  ],
+  "typescript": [
+    "ts",
+    "function shipCosttypescript(): number { return 3 }",
+    "shipCosttypescript();"
+  ],
+  "tsx": [
+    "tsx",
+    "function shipCosttsx(){return <i/>}",
+    "shipCosttsx();"
+  ],
+  "java": [
+    "java",
+    "class Fee { static int shipCost(){return 3;} }",
+    "class Shop { int cost(){ return Fee.shipCost(); } }"
+  ],
+  "kotlin": [
+    "kt",
+    "fun shipCost(): Int = 3",
+    "fun checkout() = shipCost()"
+  ],
+  "go": [
+    "go",
+    "package shop\nfunc shipCost() int { return 3 }",
+    "package shop\nfunc checkout() int { return shipCost() }"
+  ],
+  "rust": [
+    "rs",
+    "fn shipCost() -> i32 { 3 }",
+    "fn checkout() { shipCost(); }"
+  ],
+  "c": [
+    "c",
+    "int shipCost(void){return 3;}",
+    "void checkout(void){ shipCost(); }"
+  ],
+  "cpp": [
+    "cpp",
+    "int shipCost(){return 3;}",
+    "void checkout(){shipCost();}"
+  ],
+  "csharp": [
+    "cs",
+    "class Fee { public static int shipCost() {return 3;} }",
+    "class Order { void Checkout(){ Fee.shipCost(); } }"
+  ],
+  "ruby": [
+    "rb",
+    "def shipCost\n  3\nend",
+    "shipCost()"
+  ],
+  "php": [
+    "php",
+    "<?php function shipCost(){return 3;}",
+    "<?php shipCost();"
+  ],
+  "scala": [
+    "scala",
+    "def shipCost(): Int = 3",
+    "def checkout() = shipCost()"
+  ],
+  "swift": [
+    "swift",
+    "func shipCost() -> Int { return 3 }",
+    "shipCost()"
+  ],
+  "dart": [
+    "dart",
+    "int shipCost() => 3;",
+    "void checkout() { shipCost(); }"
+  ],
+  "lua": [
+    "lua",
+    "function shipCost() return 3 end",
+    "shipCost()"
+  ],
+  "bash": [
+    "sh",
+    "shipCost() { echo 3; }",
+    "shipCost"
+  ],
+  "powershell": [
+    "ps1",
+    "function shipCost { return 3 }",
+    "shipCost"
+  ],
+  "elixir": [
+    "ex",
+    "defmodule Shop do\n def shipCost(), do: 3\nend",
+    "Shop.shipCost()"
+  ],
+  "erlang": [
+    "erl",
+    "shipcost() -> 3.",
+    "checkout() -> shipcost()."
+  ],
+  "haskell": [
+    "hs",
+    "shipCost x = x + 3",
+    "checkout x = shipCost x"
+  ],
+  "ocaml": [
+    "ml",
+    "let shipCost x = x + 3",
+    "let checkout = shipCost 2"
+  ],
+  "julia": [
+    "jl",
+    "function shipCost()\n 3\nend",
+    "shipCost()"
+  ],
+  "r": [
+    "r",
+    "shipCost <- function() { 3 }",
+    "shipCost()"
+  ],
+  "perl": [
+    "pl",
+    "sub shipCost {return 3;}",
+    "shipCost();"
+  ],
+  "zig": [
+    "zig",
+    "fn shipCost() i32 { return 3; }",
+    "fn checkout() void { _ = shipCost(); }"
+  ],
+  "gdscript": [
+    "gd",
+    "func shipCost():\n    return 3",
+    "func checkout():\n    shipCost()"
+  ],
+  "solidity": [
+    "sol",
+    "function shipCost() pure returns(uint) {return 3;}",
+    "function checkout() pure {shipCost();}"
+  ],
+  "fortran": [
+    "f90",
+    "subroutine shipCost()\nend subroutine shipCost",
+    "program checkout\ncall shipCost()\nend program"
+  ],
+  "objc": [
+    "m",
+    "int shipCost(){return 3;}",
+    "void checkout(){shipCost();}"
+  ],
+  "cuda": [
+    "cu",
+    "int shipCost(){return 3;}",
+    "void checkout(){shipCost();}"
+  ],
+  "clojure": [
+    "clj",
+    "(defn shipCost [] 3)",
+    "(shipCost)"
+  ],
+  "fsharp": [
+    "fs",
+    "let shipCost x = x + 3",
+    "let checkout = shipCost 2"
+  ],
+  "nim": [
+    "nim",
+    "proc shipCost(): int = 3",
+    "discard shipCost()"
+  ],
+  "d": [
+    "d",
+    "int shipCost() { return 3; }",
+    "void checkout(){ shipCost(); }"
+  ],
+  "matlab": [
+    "m",
+    "function y = shipCost()\ny = 3;\nend",
+    "shipCost();"
+  ],
+  "glsl": [
+    "glsl",
+    "int shipCost(){return 3;}",
+    "void main(){shipCost();}"
+  ],
+  "hlsl": [
+    "hlsl",
+    "int shipCost(){return 3;}",
+    "void main(){shipCost();}"
+  ],
+  "luau": [
+    "luau",
+    "function shipCost() return 3 end",
+    "shipCost()"
+  ],
+  "starlark": [
+    "bzl",
+    "def shipCost():\n    return 3",
+    "shipCost()"
+  ]
+}
