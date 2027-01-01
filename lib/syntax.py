@@ -101,7 +101,7 @@ def analyze(data):
             # call such as run() into a language just because parsing succeeds.
             if source.lstrip().startswith(("function ", "%", "classdef ")):
                 lang = "matlab"
-            elif not re.search(r"(?m)^[ \t]*(?:#(?:import|include)|@(?:interface|implementation)|[\w *]+\([^;\n]*\)\s*\{)",source):
+            elif not re.search(r"(?m)^[ \t]*(?:#(?:import|include)|@(?:interface|implementation)|[\w*][\w *]*\([^;\n]*\)\s*\{)",source):
                 lang = None
         if not lang:
             stats["unsupported"] += 1

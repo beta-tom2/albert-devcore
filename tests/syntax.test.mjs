@@ -12,6 +12,12 @@ const cases = JSON.parse(readFileSync(new URL('./syntax.json',import.meta.url)))
 test('the optional parser requires an explicit absolute executable',()=>{
   assert.throws(()=>syntaxHints('./python',[{path:'app.py',text:'pass'}]),/absolute/);
 });
+test('a checkout cannot supply its own parser runtime',t=>{
+  const root=mkdtempSync(join(tmpdir(),'devcore interpreter '));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  assert.throws(()=>syntaxHints(join(root,'python'),[],undefined,undefined,1,root),/outside/);
+});
+
 test('Tree-sitter declaration and call fixtures', {skip:!python},()=>{
   const files = [];
   for (const [lang,[ext,source,use]] of Object.entries(cases)) {
