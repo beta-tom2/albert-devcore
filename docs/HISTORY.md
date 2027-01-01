@@ -10,6 +10,32 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why repeated sweeps can change the first suggestion in 1.14
+
+Suppose you usually edit `cart.ts` with both `a.ts` and `z.ts`. In
+three large changes, `a.ts` accompanied it once and `z.ts` twice.
+DevCore can move `z.ts` up. Run `history --explain` to see why, or
+add `--json` and inspect `diagnostics.firstChoice`.
+
+```json
+{"reason":"sweep-support","support":2,"priorSupport":1}
+```
+
+Only the previous direct shortlist is reordered. A candidate needs at
+least two shared changes of 97–4096 paths and at least as many joint
+edits of up to five paths as the previous leader. DevCore multiplies
+its weight by one plus its sweep count. All candidates face the same
+leader. Ties keep their order. A shared sweep is counted once even
+when it also appears among direct changes of up to 200 paths.
+Never add the sweep and direct counts together.
+
+If a slot is still empty, `sweep-word` can link `cartPrice.ts` and
+`cart-info.ts` through the word `cart`. It needs a shared sweep and
+either another shared sweep or a separate edit of the candidate in
+a change of at most 96 paths. It is a tentative hint. Larger changes
+never become recurring pairs. Prior suggestions, path exclusions,
+the planner and classic mode are unchanged.
+
 ### Why a group edit can change the first suggestion in 1.13
 
 Suppose you edited `core.ts` twice with `a.ts` and twice with `z.ts`.

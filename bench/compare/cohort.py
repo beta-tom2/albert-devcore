@@ -12,16 +12,17 @@ sys.dont_write_bytecode = True
 import history as h
 
 WINDOW = 200
+TIMED = ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113", "review114")
 HERE = Path(__file__).resolve().parent
 
 
 def devcore(repo, env, queries, extra=False, forecast=False, confirm=False):
-    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", "review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113") else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + ([f"--{confirm}"] if confirm in ("review16", *TIMED) else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
     timing = {}
-    if confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113"):
+    if confirm in TIMED:
         times = [r["elapsed"] for r in records.values() if r["state"] != "ineligible"]
         if times:
             from math import ceil
@@ -61,6 +62,24 @@ def diagnostics(events, ranks, states):
                 counts[reason] += 1
         summary[mode] = dict(counts)
     return summary
+
+
+def eligibility(events, paths, states, reference):
+    """Count inaccessible queries and reference first hits without saving any paths."""
+    inventory = set(paths)
+    allowed = {p for p, state in states.items() if state != "ineligible"}
+    first = {p: next((v for v in ranking if v != p and v in inventory), None)
+             for p, ranking in reference.items()}
+    result = []
+    for _, touched in events:
+        changed = set(touched)
+        admitted = changed.intersection(allowed)
+        filtered = changed - admitted
+        isolated = admitted if len(admitted) == 1 else set()
+        result.append([len(filtered), len(isolated),
+                       sum(first[p] in changed for p in filtered),
+                       sum(first[p] in changed for p in isolated)])
+    return result
 
 
 def per_commit(events, paths, predictions):
@@ -141,12 +160,12 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             local["GIT_ALLOW_PROTOCOL"] = ""
             if engine is devcore:
                 return devcore(repo, local, queries, extra, forecast, confirm)
-            if engine is git_only and confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113"):
+            if engine is git_only and confirm in TIMED:
                 return git_only(repo, local, queries, profile=True)
             return engine(repo, local, queries)
 
         ranks, states, rare, timing = isolated(devcore)
-        if confirm in ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113"):
+        if confirm in TIMED:
             if extra:
                 groups = ("f", "g") if confirm == "review18" else ("d", "e")
                 files = archive or [f"group-{name}-results.jsonl" for name in groups]
@@ -162,10 +181,12 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                 if (previous["commits"] != [c for c,_ in events] or
                         previous["scores"][baseline] != per_commit(events,paths,ranks["baseline"])):
                     raise ValueError("Changed baseline or held-out sequence")
-            else:
+            if not extra or confirm == "review114":
                 ranks["repowise"], timing["reference"] = isolated(git_only)
             scores = {k: per_commit(events, paths, v) for k,v in ranks.items()}
             if extra:
+                if confirm == "review114" and scores["repowise"] != previous["scores"]["repowise"]:
+                    raise ValueError("Reference recheck changed")
                 scores["repowise"] = previous["scores"]["repowise"]
             # Use the same focus subset and full target sets for all modes.
             limited = {}
@@ -180,14 +201,18 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                         counts[2] += bool(set(touched).intersection(offered[:1]))
                         counts[3] += bool(set(touched).intersection(offered))
                 limited[mode] = counts
-            if extra and confirm in ("review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113"):
+            if extra and confirm in TIMED and confirm != "review17":
                 if limited["baseline"] != previous["rare"][baseline]:
                     raise ValueError("Changed rare subset")
+                if confirm == "review114" and limited["repowise"] != previous["rare"]["repowise"]:
+                    raise ValueError("Reference rare subset changed")
                 limited["repowise"] = previous["rare"]["repowise"]
             return dict(project=project, group=group, train=train, tip=tip, window=window,
                         commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
                         scores=scores, rare=limited, timing=timing,
-                        **({"switches": first_switches(events, ranks)} if confirm in ("review112", "final112", "review113") else {}))
+                        **({"eligibility": eligibility(events, paths, states, ranks["repowise"])}
+                           if confirm == "review114" else {}),
+                        **({"switches": first_switches(events, ranks)} if confirm in ("review112", "final112", "review113", "review114") else {}))
         if extra:
             return dict(project=project, commits=[cid for cid, _ in events],
                         scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
@@ -202,6 +227,10 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review114", action="store_true", help="Compare new AC and AD histories")
+    parser.add_argument("--mega114", action="store_true", help="Measure the independent mass-change sample")
+    parser.add_argument("--replay114", choices=("AABB", "XY", "VW", "TU", "RS", "PQ", "MASS"),
+                        help="Recheck the 1.13 default and the reference")
     parser.add_argument("--review113", action="store_true", help="Compare new AA and AB histories")
     parser.add_argument("--replay113", choices=("XY", "VW", "TU", "RS", "PQ", "MASS"), help="Recheck against 1.12")
     parser.add_argument("--final112", action="store_true", help="Compare final default on fresh X and Y histories")
@@ -235,11 +264,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     last = args.final112 or args.recheck112
     compact = args.review113 or args.replay113
-    if compact or last or args.review112 or args.replay112:
+    mass = args.review114 or args.mega114 or args.replay114
+    if mass or compact or last or args.review112 or args.replay112:
         if sum(bool(v) for k,v in vars(args).items() if k != "indices") != 1 or not args.indices:
-            parser.error("Choose one 1.12 or 1.13 mode with project indices")
+            parser.error("Choose one benchmark mode with project indices")
         archive = None
-        if args.replay113:
+        if args.replay114:
+            archive = (["group-aa-results.jsonl", "group-ab-results.jsonl"] if args.replay114 == "AABB"
+                       else [f"replay-{args.replay114.lower()}113.jsonl"])
+        elif args.replay113:
             archive = (["group-x-results.jsonl", "group-y-results.jsonl"] if args.replay113 == "XY"
                        else [f"recheck-{args.replay113.lower()}112.jsonl"])
         elif args.recheck112:
@@ -252,13 +285,16 @@ if __name__ == "__main__":
             entries = [json.loads(line) for name in archive for line in
                        (HERE / name).read_text(encoding="utf-8").splitlines()]
         else:
-            manifest = "review-git113.json" if compact else "confirm-git112.json" if last else "review-git112.json"
+            if mass:
+                manifest = "mass-git114.json" if args.mega114 else "review-git114.json"
+            else:
+                manifest = "review-git113.json" if compact else "confirm-git112.json" if last else "review-git112.json"
             entries = json.loads((HERE / manifest).read_text(encoding="utf-8"))
         if len(set(args.indices)) != len(args.indices) or any(i < 0 or i >= len(entries) for i in args.indices):
             parser.error("Expected unique, valid indices")
         for i in args.indices:
             entry = {k: entries[i][k] for k in ("project", "train", "tip", "group", "window")}
-            profile = "review113" if compact else "final112" if last else "review112"
+            profile = "review114" if mass else "review113" if compact else "final112" if last else "review112"
             row = measure(**entry, extra=bool(archive), confirm=profile, archive=archive)
             print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
         sys.exit(0)

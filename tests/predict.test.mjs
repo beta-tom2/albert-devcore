@@ -524,3 +524,43 @@ test('1.13 group evidence breaks a close contest only with support at a differen
     assert.deepEqual(hints(edits),hints(edits,'v112'));
   }
 });
+
+test('1.14 fills a vacancy with a sweep word only after separate evidence',()=>{
+  const focus='engine/cartPrice.ts', peer='ui/cart-info.ts';
+  const hints=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const sweep=(n,p=peer)=>[focus,p,...Array.from({length:n-2},(_,i)=>'tmp/x'+i+'.js')];
+  for (const n of [97,200,201,4096]) {
+    const group=sweep(n), edits=[group,[peer]];
+    assert.deepEqual(hints([group]).suggestions,[]);
+    const current=hints(edits);
+    assert.deepEqual(hints(edits,'v113').suggestions,[]);
+    assert.deepEqual(current.suggestions,[{kind:'sweep-word',path:peer,count:n<=200?1:0,support:1}]);
+    assert.deepEqual(current.matches,[]);
+    assert.deepEqual(current.leads,[]);
+  }
+  assert.deepEqual(hints([sweep(4097),[peer]]).suggestions,[]);
+  const group=sweep(225);
+  assert.deepEqual(hints([group,group]).suggestions,[{kind:'sweep-word',path:peer,count:0,support:2}]);
+  const partial='ui/cartridge.ts';
+  assert.deepEqual(hints([sweep(225,partial),[partial]]).suggestions,[]);
+  const pair=[focus,'lib/other.ts'];
+  assert.deepEqual(hints([group,[peer],pair,pair]).suggestions.map(x=>x.path),[pair[1],peer]);
+});
+
+test('1.14 repeated sweeps reorder direct suggestions without outvoting stronger compact evidence',()=>{
+  const focus='src/cart.ts', leader='src/a.ts', peer='src/z.ts';
+  const hints=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const big=path=>[focus,path,...Array.from({length:210},(_,i)=>'other/p'+i+'.js')];
+  const group=[focus,leader,peer], large=[big(leader),big(peer),big(peer)];
+  const edits=[...large,group,group];
+  const before=hints(edits,'v113'), after=hints(edits);
+  assert.equal(before.suggestions[0].path,leader);
+  assert.deepEqual(after.suggestions,[before.suggestions[1],before.suggestions[0]]);
+  assert.deepEqual(after.diagnostics.firstChoice,{reason:'sweep-support',support:2,priorSupport:1});
+  assert.deepEqual(after.matches,before.matches);
+  assert.deepEqual(after,hints(edits.map(e=>[...e].reverse())));
+  for (const log of [[big(leader),big(peer),group,group],[...edits,big(leader)],
+    [...edits,...Array(8).fill(big(peer)),[focus,leader]]]) {
+    assert.deepEqual(hints(log),hints(log,'v113'));
+  }
+});

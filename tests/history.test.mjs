@@ -736,3 +736,47 @@ test('1.13 explains a first hit from different edit sizes without using hidden p
   assert.doesNotMatch(JSON.stringify(filtered),/ui\.ts/);
   assert.doesNotMatch(cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
 });
+
+test('1.14 a sweep word never exposes excluded or protected paths',t=>{
+  const f=fixture(t);
+  for (const dir of ['src','view','other']) mkdirSync(join(f.root,dir));
+  const focus='src/cartPrice.ts', peer='view/cart-info.ts';
+  const hidden=['view/cart-key.ts','view/auth.ts','view/cart-ignored.ts'];
+  const files=[focus,peer,...hidden,...Array.from({length:205},(_,i)=>'other/p'+i+'.js')];
+  f.commit(1,...files);
+  f.commit(2,...files);
+  f.commit(3,peer,...hidden);
+  writeFileSync(join(f.root,'.gitignore'),'view/cart-ignored.ts\n');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain','--exclude',hidden[0],...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.deepEqual(data.suggestions,[{kind:'sweep-word',path:peer,count:0,support:1}]);
+  assert.deepEqual(data.matches,[]);
+  assert.match(cli(),/shared filename word, 1 sweep and separate activity/);
+  const output=cli()+JSON.stringify(data);
+  for (const name of [...hidden,'hidden-content','hidden-message','HiddenName']) assert.ok(!output.includes(name));
+  assert.deepEqual(JSON.parse(cli('--json','--exclude',peer)).suggestions,[]);
+});
+
+test('1.14 explains distinct repeated sweeps and respects exclusions on disk',t=>{
+  const f=fixture(t);
+  for (const dir of ['src','other']) mkdirSync(join(f.root,dir));
+  const focus='src/cart.ts', leader='src/a.ts', peer='src/z.ts';
+  const hidden='src/auth.ts', bulk=Array.from({length:210},(_,i)=>'other/p'+i+'.js');
+  f.commit(1,focus,leader,peer,hidden,...bulk);
+  f.commit(2,focus,leader,peer);
+  f.commit(3,focus,leader,peer);
+  f.commit(4,focus,peer,hidden,...bulk);
+  f.commit(5,focus,peer,hidden,...bulk);
+  f.commit(6,focus,leader,hidden,...bulk);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions[0].path,peer);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'sweep-support',support:2,priorSupport:1});
+  assert.match(cli(),/First suggestion · 2 shared sweeps.*1 for the previous lead/);
+  const filtered=cli('--json','--exclude',peer);
+  assert.equal(JSON.parse(filtered).suggestions[0].path,leader);
+  assert.ok(!filtered.includes(peer));
+  assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
+});

@@ -1,0 +1,134 @@
+[
+  {
+    "project": "braintree/braintree-web",
+    "group": "single",
+    "train": "0ae58971df381a59a7aa7b8eca7af378cbbaa19c",
+    "tip": "9672fcf9dcd6100b74ca863e8691bb7bfc019dc6",
+    "window": 200,
+    "events": 146,
+    "queries": 1907,
+    "large": 3,
+    "mass_queries": 608
+  },
+  {
+    "project": "reactstrap/reactstrap",
+    "group": "single",
+    "train": "f362d2e3f85a55fc3df7b7993d48e19ab92fa387",
+    "tip": "090bc1eeb19bcc269970151d330c6bc03f731635",
+    "window": 200,
+    "events": 65,
+    "queries": 832,
+    "large": 2,
+    "mass_queries": 303
+  },
+  {
+    "project": "twilio/twilio-node",
+    "group": "single",
+    "train": "84bcabe4a5c56e3043b0f1ca4fd98b66eb4a618f",
+    "tip": "a4ad25aa2795196a40c8c0d0f5c0b38f94c4169a",
+    "window": 200,
+    "events": 79,
+    "queries": 2835,
+    "large": 8,
+    "mass_queries": 2241
+  },
+  {
+    "project": "palantir/tslint",
+    "group": "single",
+    "train": "0b63de3e2fc777a457e15b2b1d754666443fff58",
+    "tip": "285fc1db18d1fd24680d6a2282c6445abf1566ee",
+    "window": 200,
+    "events": 37,
+    "queries": 398,
+    "large": 1,
+    "mass_queries": 104
+  },
+  {
+    "project": "OpenZeppelin/openzeppelin-contracts",
+    "group": "single",
+    "train": "725832865930b75e7cdfe9ee8ca6fc6916d80dea",
+    "tip": "db61a2b40d61447c4a4bb11d9aaef35909679b81",
+    "window": 200,
+    "events": 28,
+    "queries": 332,
+    "large": 1,
+    "mass_queries": 242
+  },
+  {
+    "project": "primer/react",
+    "group": "mono",
+    "train": "c34eaabde4c2a542594ee41640189b90425668d9",
+    "tip": "6f0fa7894d8b91285cdf14bb4265a0aa752f4d82",
+    "window": 200,
+    "events": 100,
+    "queries": 842,
+    "large": 2,
+    "mass_queries": 365
+  },
+  {
+    "project": "rx-angular/rx-angular",
+    "group": "mono",
+    "train": "c84edcfcca0cffc2c858de3beef79a3abf084b93",
+    "tip": "b1f239514d58c9bb9479db0c8dcd6f4b81aadb57",
+    "window": 200,
+    "events": 31,
+    "queries": 1095,
+    "large": 3,
+    "mass_queries": 898
+  },
+  {
+    "project": "jhipster/generator-jhipster",
+    "group": "single",
+    "train": "0fd750b6c719cb9b07382925ad847e3b1911fe06",
+    "tip": "0e8f90cdd71b288d977dc5b4e45fcdf2223eebcc",
+    "window": 200,
+    "events": 39,
+    "queries": 1465,
+    "large": 1,
+    "mass_queries": 1232
+  },
+  {
+    "project": "graphprotocol/graph-tooling",
+    "group": "mono",
+    "train": "21412420ad87579a1b884e17c190fc701f220623",
+    "tip": "7fe67ac310e5f4f17dbdaabb0cb0ee0812e4101a",
+    "window": 200,
+    "events": 37,
+    "queries": 260,
+    "large": 1,
+    "mass_queries": 108
+  },
+  {
+    "project": "bower/bower",
+    "group": "single",
+    "train": "44e71267c196793ccbb774870f366467c7fc4aaa",
+    "tip": "4e0c3c1181c21624c5b3ab5bdf5d3becdb172b5a",
+    "window": 200,
+    "events": 22,
+    "queries": 181,
+    "large": 1,
+    "mass_queries": 107
+  },
+  {
+    "project": "hyperledger/fabric-sdk-node",
+    "group": "single",
+    "train": "f6e8ae365c59da11f0dc6d46e685848344bcd56c",
+    "tip": "4f5cb35a85ad46c74436aadda3246f0774233917",
+    "window": 200,
+    "events": 68,
+    "queries": 657,
+    "large": 1,
+    "mass_queries": 104
+  },
+  {
+    "project": "ChainSafe/web3.js",
+    "group": "mono",
+    "train": "35cb1b86d3b7ce2597046f1ca819ba2dd3ae61ff",
+    "tip": "bf1691765bd9d4b0f7a4479e915207707d69226d",
+    "window": 200,
+    "events": 75,
+    "queries": 583,
+    "large": 1,
+    "mass_queries": 159
+  }
+]
