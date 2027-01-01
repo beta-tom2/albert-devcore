@@ -73,7 +73,7 @@ if not records: raise ValueError("Missing Git index")
 print(json.dumps({row["file_path"]: [p["file_path"] for p in json.loads(
     row.get("co_change_partners_json") or "[]")] for row in records}))
 """
-    raw = h.command(repo, env, sys.executable, "-I", "-c", code, h.REPOWISE)
+    raw = h.command(repo, env, sys.executable, "-I", "-c", code, h.REPOWISE, timeout=600)
     partners = json.loads(raw.splitlines()[-1])
     if not any(partners.values()):
         raise ValueError("No co-change records")
