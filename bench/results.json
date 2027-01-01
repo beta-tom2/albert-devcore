@@ -17,9 +17,9 @@
     },
     "current": {
       "hits": 5,
-      "bytes": 133829,
-      "tokens": 37095,
-      "files": 32
+      "bytes": 138983,
+      "tokens": 38650,
+      "files": 34
     }
   },
   "results": [
@@ -131,10 +131,10 @@
         "partial": false
       },
       "current": {
-        "targetRank": 3,
-        "files": 3,
-        "bytes": 17312,
-        "tokens": 5000,
+        "targetRank": 2,
+        "files": 5,
+        "bytes": 22466,
+        "tokens": 6555,
         "partial": false
       }
     },

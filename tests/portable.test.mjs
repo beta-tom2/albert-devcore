@@ -264,3 +264,15 @@ test('over-budget tests stay discoverable without contributing to the selected b
   assert.equal(p.overBudget[0].bytes,232);
   assert.doesNotMatch(r.stdout,/fixture|xxx/);
 });
+
+test('directory shorthand can refer to an unambiguous in-repo index', t => {
+  const f = fixture(t);
+  f.write('index.js','module.exports = 1;');
+  f.write('tests/basket.js',"const cart = require('..');");
+  f.write('src/billing/index.js',"const fee = 1;");
+  f.write('src/billing/check.js',"const math = require('.');");
+  f.commit();
+  const focus = path => JSON.parse(run('plan','--project',f.root,'--focus',path,'--json').stdout).files.map(f=>f.path);
+  assert.deepEqual(focus('tests/basket.js'),['tests/basket.js','index.js']);
+  assert.deepEqual(focus('src/billing/check.js'),['src/billing/check.js','src/billing/index.js']);
+});

@@ -80,6 +80,9 @@ function activate(context, vscode = require('vscode')) {
     changed.fire();
   }
   context.subscriptions.push(changed, view, workspace.onDidChangeWorkspaceFolders(reset),
+    workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration('devcore.exclude') || event.affectsConfiguration('devcore.budgetBytes')) reset();
+    }),
     { dispose: () => active?.abort() });
 
   const show = () => commands.executeCommand('devcore.readingPlan.focus');

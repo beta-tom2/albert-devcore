@@ -65,3 +65,11 @@ The project ships three local skill packages under `skills/`. References to
 other tools in the inventory are separate from those packages. Keep third-party
 source, licenses and attribution distinct. Only submit material you have the
 right to contribute under the [MIT license](LICENSE).
+
+## Maintainer release
+
+Normal pull requests and pushes only run checks. Review the version, first
+changelog section and downloads before merging. An exact main commit subject
+of `Release DevCore 1.0.0` (substitute the stable version reported by the CLI)
+opts into publication after the platform matrix and PowerShell job pass.
+This creates a GitHub release at that commit. Never reuse an existing tag.

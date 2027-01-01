@@ -8,10 +8,10 @@ Every plan included all the implementation edits.
 | Plan | Tests found | Files selected | Source bytes | Source tokens |
 | --- | ---: | ---: | ---: | ---: |
 | DevCore 0.5.0 | 3/6 | 10 | 86,499 | 22,691 |
-| DevCore 1.0.0 | 5/6 | 32 | 133,829 | 37,095 |
+| DevCore 1.0.0 | 5/6 | 34 | 138,983 | 38,650 |
 | All files in the six samples, uncapped | 6/6 | 141 | 563,762 | 153,597 |
 
-The new plans found the Chalk and p-limit tests at a cost of **14,404 more
+The new plans found the Chalk and p-limit tests at a cost of **15,959 more
 source tokens** across the six cases. In Chalk, 12 of 13 files were selected.
 In Size Limit, the plan found the right test using just 3 of 98 files.
 
@@ -26,7 +26,7 @@ columns count tokens in the selected files and in the entire case.
 | [Chalk](https://github.com/chalk/chalk/commit/9c93a04eae27fb1801764fbd60eb0811e2068b83) | `test/chalk.js` | — | 4 | 8,834 | 9,840 |
 | [p-limit](https://github.com/sindresorhus/p-limit/commit/9df0d27f82ab3cb6d7e1087f5bda94ce911d33ca) | `test.js` | — | 2 | 5,557 | 7,158 |
 | [p-map](https://github.com/sindresorhus/p-map/commit/797b1eb3544e9afb02c5ed6f9d1a9eb969962f10) | `test.js` | — | — | 6,483 | 82,987 |
-| [rfdc](https://github.com/davidmarkclements/rfdc/commit/8c6bfec5610aa47eee23f624db692c751a56268f) | `test/index.js` | 2 | 3 | 5,000 | 6,555 |
+| [rfdc](https://github.com/davidmarkclements/rfdc/commit/8c6bfec5610aa47eee23f624db692c751a56268f) | `test/index.js` | 2 | 2 | 6,555 | 6,555 |
 | [Size Limit](https://github.com/ai/size-limit/commit/db5e3de586950abb501aece615fefebe963f5319) | `packages/esbuild/test/index.test.js` | 2 | 2 | 3,657 | 38,141 |
 
 **The miss matters.** The p-map test alone occupies 278,055 bytes, over eight

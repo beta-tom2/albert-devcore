@@ -23,7 +23,7 @@ index, telemetry or network service is required by the planner.
 
 On [six historical JavaScript changes](bench/README.md), DevCore 1.0
 selected the co-edited test **5 times**, up from **3** in 0.5. Both used a
-32 KiB limit per change. The larger plans cost an extra 14,404 source tokens
+32 KiB limit per change. The larger plans cost an extra 15,959 source tokens
 in total. A 278,055-byte test exceeded the limit. The benchmark includes
 that miss and a reproducible offline replay.
 

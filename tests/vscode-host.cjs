@@ -13,8 +13,8 @@ async function run() {
   const folders = vscode.workspace.workspaceFolders;
   assert.equal(folders?.length, 1, 'Open one empty smoke-test folder');
   assert.equal(folders[0].uri.scheme, 'file');
-  const root = realpathSync(folders[0].uri.fsPath);
-  assert.equal(dirname(root), realpathSync(tmpdir()), 'Use a direct child of the OS temp directory');
+  const root = realpathSync.native(folders[0].uri.fsPath);
+  assert.equal(dirname(root), realpathSync.native(tmpdir()), 'Use a direct child of the OS temp directory');
   assert.match(basename(root), /^devcore-smoke-[a-zA-Z0-9_-]+$/);
   assert.deepEqual(readdirSync(root), [], 'Refusing to modify a non-empty workspace');
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
@@ -43,7 +43,7 @@ async function run() {
         await vscode.commands.executeCommand('devcore.openResult', 'checkout.test.js');
         const editor = vscode.window.activeTextEditor;
         assert.ok(editor, 'No editor opened from the change plan');
-        assert.equal(realpathSync(editor.document.uri.fsPath), join(root, 'checkout.test.js'));
+        assert.equal(realpathSync.native(editor.document.uri.fsPath), join(root, 'checkout.test.js'));
         assert.equal(editor.selection.active.line, 1, 'Expected the import on line 2');
       })(),
       new Promise((_, reject) => {

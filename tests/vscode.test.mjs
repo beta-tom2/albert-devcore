@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 
 // Test the real bundled planner and the command handlers, replacing just the VS Code UI.
 function host(t) {
-  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'devcore editor ')));
+  const temp = realpathSync.native(mkdtempSync(join(tmpdir(), 'devcore editor ')));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
   const root = join(temp, 'trusted checkout');
   execFileSync('git', ['init', '-q', '--template=', root]);
@@ -42,6 +42,7 @@ function host(t) {
     l10n: {t: (s,...args) => s.replace(/\{(\d+)\}/g, (_, i) => args[i])},
     workspace: {
       isTrusted: true, workspaceFolders: [folder], getWorkspaceFolder: () => folder,
+      onDidChangeConfiguration(fn) {this.changeSettings = fn; return {dispose(){}};},
       onDidChangeWorkspaceFolders(fn) {this.changeFolders = fn; return {dispose(){}};},
       getConfiguration: () => ({
         get: key => config[key],
@@ -177,4 +178,15 @@ with ZipFile("one.vsix") as package:
 `], { cwd:temp });
   const result = execFileSync(process.execPath, [join(temp,'extension/devcore.mjs'),'demo'], {cwd:temp,encoding:'utf8'});
   assert.match(result, /pricing\.test/);
+});
+
+test('tightening exclusion settings clears previous selections before copying', async t => {
+  const h = host(t);
+  await h.run('devcore.planTask');
+  assert.ok(h.items().length);
+  h.config.exclude = ['bill.py'];
+  h.api.workspace.changeSettings({affectsConfiguration: name => name === 'devcore.exclude'});
+  assert.equal(h.items().length, 0);
+  await h.run('devcore.copyPaths');
+  assert.equal(h.clipboard.length, 0);
 });
