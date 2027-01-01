@@ -139,13 +139,15 @@ class MassReview(unittest.TestCase):
 
     def test_stress_projects_cannot_overlap_or_lack_mass_events(self):
         rows, pins = screened()
-        review.stress(rows[:1], pins[:1], set())
+        review.stress(rows[:12], pins[:12], set())
+        with self.assertRaisesRegex(ValueError, "mass"):
+            review.stress(rows[:11], pins[:11], set())
         with self.assertRaisesRegex(ValueError, "mass"):
             review.stress(rows[:13], pins[:13], set())
         with self.assertRaisesRegex(ValueError, "Repeated test commit"):
-            review.stress(rows[:1], pins[:1], {rows[0]["commits"][0]})
+            review.stress(rows[:12], pins[:12], {rows[0]["commits"][0]})
         with self.assertRaisesRegex(ValueError, "No mass event"):
-            review.stress([example(0, [96])], pins[:1], set())
+            review.stress([example(0, [96]), *rows[1:12]], pins[:12], set())
         with self.assertRaisesRegex(ValueError, "owner"):
             review.exclusions([dict(pins[0], project="Dailymotion/fixture")])
 

@@ -95,7 +95,7 @@ def holdout(groups, pins, seen):
 
 
 def stress(rows, pins, seen):
-    require(1 <= len(pins) <= 12, "Invalid mass stress sample size")
+    require(len(pins) == 12, "Invalid mass stress sample size")
     check_rows(rows, seen)
     audit.review18.check_mass(rows, pins)
     audit.review18.check_sizes(rows, pins)
