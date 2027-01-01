@@ -10,6 +10,21 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+Version 1.10 keeps all previous suggestions available. For example, two
+files often change with `lib/clock.ts`. If only one also shared a recent
+large migration with it, that file may now come first. The default uses
+exactly the same path filters as 1.9. Use `--explain` to see the last
+signal that changed the first choice.
+
+Inside the weighted shortlist, a co-edit with the same extension gets
+a 1.6× factor. A shared sweep (97–4,096 paths) multiplies the weight
+by `1 + exp(-age / 320)`, where age is the number of newer inspected
+commits since the most recent shared sweep. Only this most recent event
+sets the multiplier. It cannot exceed 2. Equal scores retain the preceding
+order. In JSON, `diagnostics.firstChoice.reason` can be `file-type`
+with `jointEdits` or `shared-sweep` with `support` (number of sweeps).
+The earlier `module-name` rule applies first.
+
 In 1.9 the same three paths can appear in a different order. A module
 named `cart-price.ts` can have a companion called `cart_price.spec.ts`.
 DevCore compares lower-case stems after dropping the extension, test
@@ -20,7 +35,7 @@ counterpart cannot collect a second name bonus.
 
 Only the initial weighted shortlist is reordered. Ties keep their previous
 order. Fallbacks, recurring pairs and reading plans stay unchanged.
-When the winner changes, `--explain` prints why. The corresponding JSON
+When the winner changes, `--explain` prints why. For that signal the JSON
 field `diagnostics.firstChoice` gives the reason (`module-name`) and
 `jointEdits`, the winning candidate's observed co-edit count.
 
@@ -63,6 +78,7 @@ A labeled structural suggestion can rank above a repeated pair.
 | `batch-local` | A shared change of 9–4,096 paths contained at most four other admitted neighbors in this non-root folder. One such event is weak evidence. |
 | `layout-peer` | In a shared change of 9–4,096 paths, the same trailing folder and filename occurred across parallel paths. Distinctive filenames can also match across different folders. |
 | `folder-prior` | No direct focus edit in the first 200-path tier. A path in this folder or package changed at least three times with others from this folder. |
+| `sweep-sibling` | A shared change of 97–4,096 paths and a separate change of at most 96 paths to a file in the same non-root folder. Only fills an open slot after earlier fallbacks. |
 | `active-sibling` | A last resort in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
 | `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |
 | `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
@@ -88,12 +104,17 @@ In a repo-wide change, only `packages/cart/view/form.ts` and
 offer the second path as a tentative `batch-module` lead. It only fills
 an open slot. Exclusions apply before counting the package group.
 
+If 200 files in one directory changed together, the sweep alone cannot
+identify a unique neighbor. A sibling edited in a separate ordinary
+commit can fill a spare slot. Its `support` counts shared sweeps and
+its `count` counts joint changes up to 200 paths. These counts can
+overlap. Siblings are ordered by sweep count, extension match and recency.
 
 A 300-file update might include three paths ending in `src/index.ts` in
 three separate packages. This can produce a `layout-peer` suggestion with
 `support: 1` and `count: 0`. It fills a spare slot only. The algorithm
 inspects peers for the selected file without building every possible pair.
-For repeated batches it considers up to eight immediate neighbors or
+For the older subgroup rules it considers up to eight immediate neighbors or
 32 matching filenames. The parallel-layout rule needs at least two
 other matches, with a cap of 128 for the trailing folder and filename
 or 32 for a distinctive basename. Larger groups cannot qualify on that
@@ -101,7 +122,7 @@ criterion. Check `diagnostics.batchEdits` for batches containing the
 focus. None of these fallback hints enters a reading plan or the editor.
 
 A forecast count includes direct changes up to 200 paths. Larger changes up to 4,096
-can only supply subgroup support. Changes above 4,096 supply no hints. `skippedBroad`, `diagnostics` and `matches` continue to
+supply sweep evidence without increasing this count. Changes above 4,096 supply no hints. `skippedBroad`, `diagnostics` and `matches` continue to
 describe the ordinary history list. Its counts may be lower. A pair with
 only one broad edit cannot earn a broad-pair hint. For example, two
 edits to cart and checkout together, then two edits to checkout and receipts,
@@ -129,12 +150,40 @@ renames and permits one-off leads. Config names can be sensitive. Git may
 compare excluded blobs locally. The command keeps protected-name filters
 and explicit exclusions. Only share the output after checking its paths.
 
+### Tracked outputs in a public checkout
+
+Some projects commit distribution files alongside their source. By
+default DevCore skips `dist`, `build` and `bin` directories anywhere in
+the tree, even with `--public-names`. If you trust the repository and have
+reviewed its paths, you can explicitly include selected output names
+in the standalone history command.
+
+```sh
+node devcore.mjs history --project ../public-shop --focus src/pricing.ts --tracked-outputs --exclude dist/legacy --explain
+```
+
+Only regular, tracked index entries ending in `.js`, `.jsx`, `.mjs`,
+`.cjs`, `.ts`, `.tsx`, `.mts` or `.cts` qualify. Each path component
+must use ASCII letters, digits, underscores, hyphens, periods or `@`.
+Hidden paths, symlink entries, Git-ignored names, configuration and
+sensitive markers, protected directories and explicit exclusions stay
+out. Within output paths, the check also catches embedded words such
+as `accessToken` and `clientApiKey`. Conservative matching can hide
+innocuous names. No name filter can guarantee that paths are safe to share.
+
+The option uses names and commit metadata only. It cannot be combined
+with `--public-names` or `--follow-edits`. It grants no additional
+access to the planner, MCP or VS Code. For private repositories keep
+the default and use `--exclude` for project-specific sensitive paths.
+
 ## Why the list can be short
 
 `--explain` prints aggregate counts. With `--json`, see `diagnostics.state`,
 the focus edit counts and `limits`. `diagnostics.filtered` is added on request.
 It counts user exclusions, path policy, configuration and ignored entries in
-the current inventory. It cannot tell which omitted file would have changed
+the current inventory. If applicable, `outputs` counts omitted output
+candidates before user exclusions. This keeps the count unchanged if you
+exclude a disabled output by name. It cannot tell which file would have changed
 next. No excluded or historical filename is returned. A missing or excluded
 focus gets the same generic error.
 

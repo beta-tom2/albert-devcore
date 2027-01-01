@@ -1,5 +1,20 @@
 # Albert DevCore roadmap
 
+## 1.10 · Mass changes and output files
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Study and intervals](bench/compare/RELEASE_110.md) · [History options](docs/HISTORY.md)
+
+On 24 new projects the default gained 71 first hits over 1.9 on 9,443
+queries. Changes with 97 or more eligible files gained 31. Small commits
+lost five. Every previous top-three suggestion survived. Repowise led on
+the primary metric by 1.20 percentage points. The default led on the other
+three pooled measures. P passed the parity check and Q missed it.
+
+The separate `--tracked-outputs` flag allows selected JS/TS names in build
+folders for trusted public repositories. It led on all four estimates in
+P and Q, with 382 of its 430 extra first hits coming from DOMPurify.
+The paired intervals leave uncertainty in both groups.
+
 ## 1.9 · First suggestions, large Git logs and import chains
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Git comparison](bench/compare/RELEASE_19.md) · [Python line attribution](bench/compare/IMPACT_19.md)
@@ -61,7 +76,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.7 · Recheck | Shipped. Two fresh Git groups, a replay and an integrated check of services, calls and coverage | Group G cleared the default parity thresholds. Group F and the pool did not. The other three areas still need independent paired field measurements |
 | 1.8 · Git suggestions | Shipped. Bounded activity adjustment, small package clusters and a separate mass stress test | J and the pool met the parity thresholds. K missed by 0.07 points on the first suggestion |
 | 1.9 · First suggestions and graph | Shipped. Module names, bounded Git retries and component imports | N led on four estimates, O was incomplete. Parity unproven |
-| Next | Investigate filtered queries in Fuse and webpack-cli and large-edit losses without exposing private paths | Check fresh Git histories, service routes, call targets and test attribution independently on additional projects |
+| 1.10 · Git | Shipped. Prioritize shared mass changes and offer a history-only switch for tracked outputs | P passed parity. Q missed it. The default retained the 1.9 top three on all measured queries |
+| Next | Recover first hits on small changes. Address missing targets without widening default access | Retest each group on new histories, report sensitivity to individual projects and check services, call targets and test attribution separately |
 
 
 For each higher-is-better metric, the lower bound of a paired 95% interval

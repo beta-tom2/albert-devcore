@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.10.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.10.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.10.0/bench/compare/RELEASE_110.md)
+
+- See why a file comes first with `history --explain`. Shared mass edits and matching extensions can reorder the top three. Active siblings can fill empty slots.
+- Output folders stay hidden by default. In a trusted public project, use `history --tracked-outputs` to include selected tracked JS/TS names in dist, build and bin. Configuration names remain protected.
+- On 24 new projects, first hits rose from 4,423 to 4,494 out of 9,443. Large changes gained 31 and small changes lost five. Repowise 0.66.0 scored 4,482 and led on top-three accuracy by commit.
+- With outputs enabled, 4,924 first hits put DevCore ahead on all four point estimates in both groups. A single project contributed 382 of the 430 additional hits. The study could not establish consistent superiority.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.10.0/devcore-portable-1.10.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.10.0/albert-devcore-1.10.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.10.0/devcore-skills-1.10.0.zip)
+
 ## 1.9.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.9.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.9.0/bench/compare/RELEASE_19.md)

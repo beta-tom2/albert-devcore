@@ -77,6 +77,8 @@ jobs:
           python3 -B bench/compare/review18.py
           python3 -B tests/review19_test.py
           python3 -B bench/compare/review19.py
+          python3 -B tests/review110_test.py
+          python3 -B bench/compare/review110.py
           python3 -B tests/impact19_test.py
           python3 -B bench/compare/review14.py
           python3 -B bench/compare/review15.py
