@@ -1,0 +1,176 @@
+[
+  {
+    "project": "sinonjs/sinon",
+    "train": "372593f5450c5d3d54ff23f09a90e33dbc706b59",
+    "tip": "3492153b18af17b3d19e1b2de3cbd19fad444c15",
+    "group": "single"
+  },
+  {
+    "project": "cheeriojs/cheerio",
+    "train": "cabf9c2221d8cdb406b9edaff88b8f6176f82af9",
+    "tip": "2d172af5b0976b4f6bb1da88245bcde04f620bf6",
+    "group": "single"
+  },
+  {
+    "project": "jsdom/jsdom",
+    "train": "0c168df333b3b72b3121f18067fcfcc236c558b5",
+    "tip": "ba18722e460172c92358cb5ef4eae236e068cc6c",
+    "group": "single"
+  },
+  {
+    "project": "graphql/graphql-js",
+    "train": "51294eaec06e3775934e871d746c4ff74908fbe4",
+    "tip": "c26e00088bdc4d048566da6d7015e985d0817ffc",
+    "group": "single"
+  },
+  {
+    "project": "mochajs/mocha",
+    "train": "8f3a61c7137632062105e0fdaa6abdd82fe1627d",
+    "tip": "2276e75ae24b99718bf0ef639442d705f05cbbb2",
+    "group": "single"
+  },
+  {
+    "project": "lodash/lodash",
+    "train": "2e4c997dba9d5226cc8c20508fd1eab31173f339",
+    "tip": "2b5e6f7399a7b48005140b5d5c6bc6c0e62919a8",
+    "group": "single"
+  },
+  {
+    "project": "nestjs/nest",
+    "train": "06969bb516ef8a0f030a540d9fc0a471c2d8b183",
+    "tip": "916bf6b4071fd869977e566ea4a78a8410bdd0d8",
+    "group": "mono"
+  },
+  {
+    "project": "react-hook-form/resolvers",
+    "train": "5fde07d387c82d6d2791be44112b3c9c586d8b5f",
+    "tip": "c3a4ed1b333d870904adc49a5711a90a233a32bc",
+    "group": "mono"
+  },
+  {
+    "project": "vitest-dev/vitest",
+    "train": "f6ef4b0eff41f39a05854bd1bac527797228250c",
+    "tip": "7e61a67be85073962c95342c8b20cc45b02131e5",
+    "group": "mono"
+  },
+  {
+    "project": "preactjs/signals",
+    "train": "9338bbff827ee3c1332372a17018dd4c3248108e",
+    "tip": "75a56dac47bf6a3f5d849e1e69f4dbfd0df68f3a",
+    "group": "mono"
+  },
+  {
+    "project": "pmndrs/use-gesture",
+    "train": "2132aef7929f28405e1559dd5056807a3de48283",
+    "tip": "c779631aa05959638dee81b9a25fb1299a7467f6",
+    "group": "mono"
+  },
+  {
+    "project": "remirror/remirror",
+    "train": "39125ac48f5522da1fecbf48a53c2d13db28ac03",
+    "tip": "61d27d389e90333adab7a42a3b6d282342793655",
+    "group": "mono"
+  },
+  {
+    "project": "npm/node-semver",
+    "train": "60880700d6cee8450e37f5ac31430d84587620f5",
+    "tip": "10745038c12c6f98e0079b3f28365f28bf74f8e2",
+    "group": "single"
+  },
+  {
+    "project": "uuidjs/uuid",
+    "train": "681e1dabfb21314e6b11a564ed6d3d1fa558dcd7",
+    "tip": "4337511b5539394296d45d1ce3e07daa51ce968a",
+    "group": "single"
+  },
+  {
+    "project": "yargs/yargs",
+    "train": "99016f6d63152e3f60b41e0e3ba3bbd55389e1c4",
+    "tip": "3f99b828f79b0e3a75acc9be0ce9eac571e6e363",
+    "group": "single"
+  },
+  {
+    "project": "eslint/eslint",
+    "train": "87bd2cef7b2309739c29598fb2be335f4bed71a3",
+    "tip": "ba299cfbf5486d797adaa8e3d017bfd80989e474",
+    "group": "single"
+  },
+  {
+    "project": "videojs/video.js",
+    "train": "2abaaef6cb6970e8ab572dc11731b0fa92afe087",
+    "tip": "3039b97d53a324ff31f8f3eed8a51173bdfc735e",
+    "group": "single"
+  },
+  {
+    "project": "fastify/fast-json-stringify",
+    "train": "7480aa342137de6ad225d933979017503147613c",
+    "tip": "def05eab717bd1031392a53dbdafc970dd1570be",
+    "group": "single"
+  },
+  {
+    "project": "babel/babel",
+    "train": "9ab80fe3c0ac944f04416315c456f417b2e7813b",
+    "tip": "a27c1c8b88ddbb590c511cbbadc06d0deec41dce",
+    "group": "mono"
+  },
+  {
+    "project": "pnpm/pnpm",
+    "train": "db86fe8b1836e90692a6ffed5658af30055cdfec",
+    "tip": "6997aa761b78ad236363f51754e0339b0cf52558",
+    "group": "mono"
+  },
+  {
+    "project": "callstack/linaria",
+    "train": "520ba8da095dd879bb694ced1d9d388a3a8ac1ee",
+    "tip": "ddda4a5493e13bb63f1a05ccc78f04b83bcd6148",
+    "group": "mono"
+  },
+  {
+    "project": "TanStack/table",
+    "train": "4fe5c7ddf1b7a9c5b089ecd187ae53c00ba09f01",
+    "tip": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
+    "group": "mono"
+  },
+  {
+    "project": "adobe/react-spectrum",
+    "train": "5a6c325005c6eccd47d9e7675f881583385638b5",
+    "tip": "5b5b089cd856dbf76a2b893fb75a588fb381838c",
+    "group": "mono"
+  },
+  {
+    "project": "statelyai/xstate",
+    "train": "c72a8998df849c17ebd17b72a4ac53f7262c507c",
+    "tip": "84348436e97f3ce09c041a64ad977ea6d7d1aa14",
+    "group": "mono"
+  },
+  {
+    "project": "tamagui/tamagui",
+    "train": "832e85fdec4b21702d35f8a57a7665fa9848cab0",
+    "tip": "1d5e750ec5a17c97843613d86c916bad44ec900e",
+    "group": "mono"
+  },
+  {
+    "project": "marionettejs/backbone.marionette",
+    "train": "a22d2b55e5460f81c42684ff98e3105f0c6468a5",
+    "tip": "8330b5d0a7e460e4e3613f067fd7d8338d3f7947",
+    "group": "single"
+  },
+  {
+    "project": "isaacs/rimraf",
+    "train": "3d4af4133f1e015a610aba7a7a6e490fdd5534bd",
+    "tip": "404974893c31d14b97141eada199cfdd3eae797c",
+    "group": "single"
+  },
+  {
+    "project": "ueberdosis/tiptap",
+    "train": "d9d2bb6c55109d8dadd71366ef29ba0a09aa1b5a",
+    "tip": "f5ef544f7884a5972f4d8d184f1cb88be8bd243c",
+    "group": "mono"
+  },
+  {
+    "project": "lerna-lite/lerna-lite",
+    "train": "bfc289a7613e7958aae83579432c0a18cf045a68",
+    "tip": "2aa1add62f98b51aafe03c20614c8b1665bde28f",
+    "group": "mono"
+  }
+]

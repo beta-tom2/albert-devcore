@@ -1,4 +1,4 @@
-"""Evaluate frozen v1.3 and v1.4 history cohorts in a disposable environment."""
+"""Evaluate frozen history cohorts in a disposable environment."""
 import argparse
 from collections import Counter
 import json
@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def devcore(repo, env, queries, extra=False, forecast=False, confirm=False):
-    process = subprocess.run(["node", HERE / "cohort.mjs"] + (["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
+    process = subprocess.run(["node", HERE / "cohort.mjs"] + (["--review16"] if confirm == "review16" else ["--confirm"] if confirm else ["--profiles"] if extra and forecast else ["--extra"] if extra else ["--forecast"] if forecast else []), cwd=repo, env=env, encoding="utf-8",
                              input=json.dumps(queries), stdout=subprocess.PIPE, timeout=600, check=True)
     records = dict(zip(queries, json.loads(process.stdout), strict=True))
     modes = records[queries[0]]["scores"]
@@ -120,10 +120,15 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review16", action="store_true", help="Compare frozen 1.6 review ranking to 1.4 and Repowise")
     parser.add_argument("--confirm", action="store_true", help="Run the independent public-profile confirmation")
     parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
     parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
     args = parser.parse_args()
+    if args.review16:
+        if args.confirm or not args.index_only or not args.indices:
+            parser.error("Use --review16 --index-only and explicit project indices")
+        args.confirm = "review16"
     if args.confirm and (args.forecast or args.training or args.extra):
         parser.error("Choose one measurement")
     if args.forecast and args.training:
@@ -134,7 +139,7 @@ if __name__ == "__main__":
         selected = [dict(project=name, group=group, train=h.SPLITS[name][0], tip=h.SPLITS[name][1],
                          window=h.HOLDOUT) for name, group in (("tj/commander.js", "single"), ("ai/size-limit", "mono"))]
     else:
-        entries = json.loads((HERE / ("confirm.json" if args.confirm else "forecast.json" if args.forecast else "cohort.json")).read_text(encoding="utf-8"))
+        entries = json.loads((HERE / ("review-git16.json" if args.review16 else "confirm.json" if args.confirm else "forecast.json" if args.forecast else "cohort.json")).read_text(encoding="utf-8"))
         if any(i < 0 or i >= len(entries) for i in args.indices) or len(set(args.indices)) != len(args.indices):
             parser.error("Expected unique, valid indices")
         selected = [entries[i] for i in args.indices] if args.indices else entries

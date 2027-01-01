@@ -16,9 +16,19 @@ function rank(path) {
     if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
     return hints;
   }
-  if (process.argv.includes('--profiles') || process.argv.includes('--confirm')) {
+  if (process.argv.includes('--review16')) {
     const normal=run(regular.records,{forecast:true});
     const options={forecast:true,followEdits:true};
+    return {state:normal.diagnostics.state,scores:{
+      regular:paths(normal.suggestions),
+      baseline:paths(run(regular.records,{forecast:'v14'}).suggestions),
+      moves:paths(run(regular.records,options).suggestions),
+      expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
+    }};
+  }
+  if (process.argv.includes('--profiles') || process.argv.includes('--confirm')) {
+    const normal=run(regular.records,{forecast:'v14'});
+    const options={forecast:'v14',followEdits:true};
     return {state:normal.diagnostics.state,scores:{
       regular:paths(normal.suggestions),
       ...(process.argv.includes('--confirm')?{baseline:paths(run(regular.records).suggestions)}:{}),
@@ -28,8 +38,8 @@ function rank(path) {
   }
   const normal = run(regular.records);
   if (process.argv.includes('--forecast')) {
-    const forecast = (options = {})=>paths(run(regular.records,{forecast:true,...options}).suggestions);
-    const open = options=>paths(run(expanded.records,{forecast:true,...options}).suggestions);
+    const forecast = (options = {})=>paths(run(regular.records,{forecast:'v14',...options}).suggestions);
+    const open = options=>paths(run(expanded.records,{forecast:'v14',...options}).suggestions);
     return {state:normal.diagnostics.state, scores:{
       regular:forecast(), baseline:paths(normal.suggestions),
       regular_sparse:forecast({sparse:true}), public:open(), public_sparse:open({sparse:true})
