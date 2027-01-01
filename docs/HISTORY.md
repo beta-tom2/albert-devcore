@@ -1,17 +1,75 @@
-# Finding a companion file in sparse Git history
+# What else should I check after editing this file?
 
 A small module may change only once per year, even when its repository gets
 hundreds of unrelated commits a day. Start with one tracked file and ask
 which **other files were edited with it repeatedly**.
 
 ```sh
-node devcore.mjs history --project ../shop --focus src/pricing.ts --json
+node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --json
 ```
 
-Look at `matches` first. Every result needs at least two joint edits in
+Read `suggestions` first. The standalone command returns up to three paths.
+An existing recurring result always outranks a guess. Earlier changes can
+support a suggestion even when the file has since moved.
+
+| Kind | What supports this suggestion |
+| --- | --- |
+| `recurring` | At least two joint edits, in the same order as `matches`. |
+| `test-name` | A source and a possible test share a stem, such as `cart.ts` and `cart.spec.ts`. This can appear with zero commits. Generic stems and ambiguous candidates are skipped. The package check uses common folder conventions. |
+| `single-pair` | Available only with `--sparse` and without recurring pairs. See the limits below. |
+| `shared-neighbor` | A recurring partner in `via` also changed with the suggested file in independent commits without the focus. For changes touching 2–8 files, the sum of 1 / (files touched − 1) must reach 1.5. |
+
+`count` always refers to direct co-edits with the focus. For example, two
+edits to cart and checkout together, then two edits to checkout and receipts,
+can suggest receipts with zero direct cart edits. Inspect the proposed link
+before relying on it. The CLI, editor and MCP reading plans continue to use
+only recurring history as co-edit evidence.
+
+For the full recurring list, see `matches`. Every result needs at least two joint edits in
 the inspected history. Its `count` is the number of qualifying joint edits
 and `score` is used to order them. For the weighting rule and exclusions,
 see [the graph guide](GRAPH.md#history-is-a-separate-signal).
+
+## Why the list can be short
+
+`--explain` prints aggregate counts. With `--json`, see `diagnostics.state`,
+the focus edit counts and `limits`. `diagnostics.filtered` is added on request.
+It counts user exclusions, path policy, configuration and ignored entries in
+the current inventory. It cannot tell which omitted file would have changed
+next. No excluded or historical filename is returned. A missing or excluded
+focus gets the same generic error.
+
+- `no-history` or `no-seed-edits` means the window had no usable changes
+  or none involving the selected path. Check for a shallow checkout.
+- `solo` or `no-partners` means only individual edits or no eligible partners.
+- `no-repeat` means joint edits were found, but no pair recurred.
+- `few` means one or two recurring partners. `ready` means at least three.
+- `unavailable` means the first Git query failed. Inspect `limits` for partial
+  searches. The shortlist may be incomplete on a truncated inventory.
+
+### Checking a folder with an index and a test
+
+`--module-tests` can suggest a same-folder companion for `src/cart/index.ts`
+and `src/cart/test.ts`. It also accepts `index.test` and `index.spec` stems.
+Both paths must have the same JS/TS extension. There must be exactly one
+eligible index and one such test inside a non-root directory. The opt-in
+`module-test` hint fills a free slot after an ordinary name match. It may
+have zero joint edits. Neither the name match nor this option proves that
+the test ran. This option was developed after inspecting a benchmark miss.
+
+### Following a file moved with edits
+
+```sh
+node devcore.mjs history --project ../shop --focus src/pricing.ts --follow-edits --explain
+```
+
+By default Git follows exact renames. With `--follow-edits` Git may read
+local blobs, including those for excluded files, to compare content at an
+80% similarity threshold. This opt-in uses Git's rename limit of 128 for
+exhaustive comparisons. It disables text conversion and external diffs.
+A similar move can join unrelated histories. Edited moves count as edits,
+and a move never creates an exact two-path lead. For sensitive projects
+keep the default if even local blob comparison is inappropriate.
 
 ## How far back DevCore looks
 
@@ -65,7 +123,7 @@ days back from the newest commit time inspected. The most recent leads
 come first, with path order breaking ties. A failed extension suppresses
 these tentative leads. They never enter a plan, VS Code or MCP.
 
-The standalone command reads tracked names and local Git metadata. It
+By default the command reads tracked names and local Git metadata. It
 does not inspect source bodies or run a test. Keep default name filters
 for private work. If using `--public-names` on a known public checkout,
 treat that as a separate experiment because the eligible files change.

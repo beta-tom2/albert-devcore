@@ -7,7 +7,7 @@ import { makePlan, normalizePath, plan, VERSION } from './lib/plan.mjs';
 const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs demo
   node devcore.mjs plan --project <git-root> (--task <text> | --changes | --focus <file>) [--budget <bytes>] [--json]
-  node devcore.mjs history --project <git-root> --focus <tracked-file> [--public-names] [--json]
+  node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--follow-edits] [--module-tests] [--sparse] [--public-names] [--json]
   node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--json]
   node devcore.mjs impact --project <git-root> --focus <file> (--lines 2,5-9 | --last-commit | --base <sha>)
        (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json) [--revision <full-HEAD>] [--json]
@@ -16,6 +16,9 @@ const help = `DevCore | Local file selection with Node.js 20+
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
   --symbol <name>   Trace possible calls to/from a unique declaration. Requires --focus and --ast-python.
   --history         Look for repeated Git co-edits in 3,000 commits, up to 12,000 for a single sparse focus.
+  --explain         History only. Show aggregate reasons for missing recurring pairs.
+  --module-tests    History only. Pair an index and a test inside one JS/TS module folder.
+  --follow-edits    History only. Let Git compare local blobs to follow similar moves (80%).
   --sparse          History only. Show separate one-off leads if recurring evidence is absent.
   --peer <root>     Services only. Add up to four local checkouts in argument order.
   --ast-python <p>  Optional absolute path to a trusted Python with Tree-sitter.
@@ -91,21 +94,47 @@ async function main([command, ...args]) {
   if (command === 'history') {
     const { values: v } = parseArgs({args, options:{
       project:{type:'string'}, focus:{type:'string'}, exclude:{type:'string',multiple:true,default:[]},
-      'public-names':{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
+      'public-names':{type:'boolean'}, 'follow-edits':{type:'boolean'}, 'module-tests':{type:'boolean'}, explain:{type:'boolean'}, sparse:{type:'boolean'}, json:{type:'boolean'}
     }});
     if (!v.project || !v.focus) fail('Provide a project root and a tracked focus file.');
     const paths = v.exclude.map(input=>normalizePath(input).toLowerCase());
     const wanted = normalizePath(v.focus);
-    const {records,git,truncated} = trackedNames(v.project,paths,v['public-names']);
+    const {records,git,truncated,filtered} = trackedNames(v.project,paths,v['public-names']);
     const focus = records.find(f=>f.path.normalize('NFC')===wanted);
     if (!focus) fail('Tracked path unavailable or excluded.');
-    const data = historyHints(git,records,new Set([focus.path]),undefined,{sparse:v.sparse});
+    const data = historyHints(git,records,new Set([focus.path]),undefined,{sparse:v.sparse, followEdits:v['follow-edits'], moduleTests:v['module-tests']});
     data.truncated ||= truncated;
+    if (truncated) data.diagnostics.limits.push('inventory');
+    if (v.explain) data.diagnostics.filtered = filtered;
     if (v.json) return console.log(JSON.stringify({schemaVersion:1,...data},null,2));
     console.log('History | ' + data.commits + ' commits, ' + data.matches.length + ' partners' + (data.truncated ? ' (partial)' : ''));
     if (data.unavailable) console.log('History unavailable.');
     if (data.extensionFailed) console.log('Older commits unavailable. Earlier batches retained.');
-    for (const lead of data.leads) console.log('  Tentative only · '+lead.path+' · one joint edit');
+    if (v.explain) {
+      const d = data.diagnostics;
+      const explanation = {
+        'no-history':'No usable changes in this window.', 'no-seed-edits':'No changes to this file in the usable history.',
+        solo:'This file only changed on its own.', 'no-partners':'No eligible companions in the observed changes.',
+        'no-repeat':'Observed pairs changed together only once.', few:'Fewer than three recurring companions.',
+        ready:'At least three recurring companions.', unavailable:'Git history could not be read.'
+      };
+      console.log(explanation[d.state]);
+      console.log('Focus edits · '+d.seedCommits+' eligible, '+d.soloCommits+' alone, '+d.noPartnerCommits+' without eligible peers, '+d.jointCommits+' with peers');
+      console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
+      console.log('History · '+data.skippedBroad+' broad changes skipped, '+d.editedMoves+' edited moves followed');
+      if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
+    }
+    if (data.suggestions.length) console.log('Check first');
+    for (const item of data.suggestions) {
+      const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
+        'module-test':'possible test counterpart in this folder',
+        'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
+      console.log('  '+item.path+' · '+label[item.kind]);
+    }
+    if (data.matches.length) console.log('Recurring pairs by historical strength');
+    for (const lead of data.leads) {
+      if (!data.suggestions.some(s=>s.path===lead.path)) console.log('  Tentative only · '+lead.path+' · one joint edit');
+    }
     for (const m of data.matches) console.log('  ' + m.path + ' · ' + m.count + ' co-edits · ' + m.score.toFixed(3));
     return;
   }

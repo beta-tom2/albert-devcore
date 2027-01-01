@@ -1,16 +1,22 @@
 # Albert DevCore roadmap
 
-## 1.2 and the next four milestones
+## 1.3 and the next four milestones
 
-[Подробный план на русском](docs/ROADMAP_RU.md) · [Field results and limitations](bench/compare/FIELD.md)
+[Подробный план на русском](docs/ROADMAP_RU.md) · [Field results and limitations](bench/compare/COHORT.md)
 
-1.2 ships [adaptive history](docs/HISTORY.md), [HTTP service traces](docs/SERVICES.md),
+1.3 adds a shortlist, privacy-aware counts, and optional tracking of edited
+moves. The shipped default reached 51.75% mean top-three hits per commit
+against 59.80% for Repowise across 688 changes in 12 new projects. The
+95% interval for the gap was −14.83 to −3.40 percentage points. The
+comparison remains open.
+
+1.2 introduced [adaptive history](docs/HISTORY.md), [HTTP service traces](docs/SERVICES.md),
 [scoped symbol hints](docs/SYMBOLS.md) and [test execution evidence](docs/IMPACT.md).
 The next steps are targets. None of the four broad comparisons has passed its full gate.
 
 | Target | Work | Acceptance on fresh data |
 | --- | --- | --- |
-| 1.3 · Git | Rank sparse histories, explain filtered or missed partners, track moves with edits | Top-three hit rate by commit, top-one and answer rate across 12 new repos and 300+ commits |
+| 1.3 · Git | Shipped. Next check sparse links on unseen module layouts | [Default below target](bench/compare/COHORT.md). Repeat all three measures on fresh projects |
 | 1.4 · Services | Imported handlers, nested routers, service identity and data access calls | 100 routes plus 50 decoys, ≥95% precision and ≥90% recall. Score 50 complete database traces separately |
 | 1.5 · Symbols | Scoped resolution in JS, TS, Python, Java, C#, Go, Rust and Kotlin | ≥95% precision and ≥90% recall per language on 50+ calls and 25+ decoys each |
 | 1.6 · Tests | Revision-bound evidence, per-case IDs and multi-file changes | 100 patches across four stacks, ≥98% recall and zero false claims of execution |

@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { trackedNames, filesIn } from '../lib/scan.mjs';
-import { historyHints } from '../lib/history.mjs';
+import { cacheGit, historyHints } from '../lib/history.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'devcore history '));
@@ -27,9 +27,9 @@ function fixture(t) {
     git('add', '--all');
     git('commit', '-qm', 'hidden-message');
   }
-  function hints(seeds, limit) {
+  function hints(seeds, limit, options) {
     const scan = filesIn(root, ['omit.py']);
-    return historyHints(scan.git, scan.records, new Set(seeds), limit);
+    return historyHints(scan.git, scan.records, new Set(seeds), limit, options);
   }
   return { root, git, edit, commit, hints };
 }
@@ -81,6 +81,7 @@ test('recent co-edits rank higher, and unrelated seeds never pool evidence', t =
   writeFileSync(join(f.root, '.git/shallow'), f.git('rev-parse', 'HEAD~1'));
   const shallow = f.hints([a]);
   assert.equal(shallow.shallow, true);
+  assert.deepEqual(shallow.diagnostics.limits, ['shallow']);
   assert.equal(shallow.truncated, true);
   assert.deepEqual(shallow.matches, []);
 });
@@ -105,6 +106,7 @@ test('unavailable history does not echo Git errors and empty seeds skip Git', ()
   const result = historyHints(broken, records, new Set(['main.ts']));
   assert.equal(result.truncated, true);
   assert.equal(result.unavailable, true);
+  assert.equal(result.diagnostics.state, 'unavailable');
   assert.doesNotMatch(JSON.stringify(result), /private/);
 });
 
@@ -120,6 +122,7 @@ test('the history and result caps are deterministic even when scores tie', t => 
   }
   const result = f.hints([a]);
   assert.deepEqual(result.matches.map(m => m.path), neighbors.slice(0, 64));
+  assert.deepEqual(result.diagnostics.limits, ['matches']);
   assert.equal(result.truncated, true);
   assert.throws(() => historyHints(null, [], new Set(), 3001), RangeError);
 });
@@ -190,6 +193,79 @@ test('follow exact renames across commits without leaking past names or joining 
   assert.deepEqual(f.hints(['moved.js']).matches,[]);
 });
 
+test('edited renames are opt-in, count the move edit and stop at path reuse', t => {
+  const f = fixture(t);
+  const before = 'earlier.js', after = 'moved.js', seed = 'seed.js';
+  const body = Array.from({length:40}, (_, i) => 'const value' + i + ' = ' + i + ';\n').join('');
+  f.commit(1, seed);
+  writeFileSync(join(f.root, before), body);
+  f.commit(2, seed);
+  f.git('mv', before, after);
+  writeFileSync(join(f.root, after), body + 'export {value0};\n');
+  f.commit(3, seed);
+  assert.match(f.git('diff', '--name-status', '--find-renames=80%', 'HEAD~1', 'HEAD'), /^R0[89]\d/m);
+  const options = {followEdits:true, sparse:true};
+  assert.deepEqual(f.hints([seed]).matches, []);
+  const result = f.hints([seed], undefined, options);
+  assert.deepEqual(result.matches.map(m => [m.path, m.count]), [[after, 2]]);
+  assert.equal(result.diagnostics.editedMoves, 1);
+  assert.doesNotMatch(JSON.stringify(result), /earlier|value0|hidden/);
+  assert.deepEqual(f.hints([seed], 1, options).leads, []);
+  f.commit(4, before, seed);
+  assert.deepEqual(f.hints([before], undefined, options).matches, []);
+  assert.deepEqual(f.hints([after], undefined, options).matches.map(m => [m.path, m.count]), [[seed, 2]]);
+  f.git('rm', after);
+  f.commit(5);
+  f.commit(6, after);
+  assert.deepEqual(f.hints([after], undefined, options).matches, []);
+});
+
+test('diagnostics distinguish single edits, excluded partners, rare and repeated pairs', t => {
+  const f = fixture(t);
+  const seed = 'seed.js';
+  const info = limit => f.hints([seed], limit).diagnostics;
+  f.commit(1, seed);
+  assert.equal(info().state, 'no-history');
+  f.commit(2, 'other.js');
+  assert.equal(info().state, 'no-seed-edits');
+  f.commit(3, seed);
+  assert.equal(info().state, 'solo');
+  f.commit(4, seed, 'omit.py');
+  assert.equal(info().state, 'no-partners');
+  f.commit(5, seed, 'other.js');
+  assert.equal(info().state, 'no-repeat');
+  f.commit(6, seed, 'other.js');
+  assert.deepEqual(info(), {
+    state:'few', seedCommits:4, soloCommits:1, noPartnerCommits:1, jointCommits:2,
+    repeatedPairs:1, editedMoves:0, limits:[]
+  });
+  assert.deepEqual(info(2).limits, ['history']);
+  assert.equal(f.hints(['omit.py']).diagnostics.state, 'ineligible');
+  assert.deepEqual(f.hints([seed, 'other.js']).suggestions, []);
+});
+
+test('one benchmark snapshot reuses identical Git calls, keeps modes separate and never caches failures', t => {
+  const f = fixture(t);
+  for (let day = 1; day <= 3; day++) f.commit(day, 'a.js', 'b.js');
+  const scan = trackedNames(f.root);
+  const calls = [];
+  const cached = cacheGit((...args) => {
+    calls.push(args);
+    if (calls.length === 1) throw Error('temporary error');
+    return scan.git(...args);
+  });
+  const query = (path, followEdits = false) => historyHints(cached, scan.records, new Set([path]), undefined, {followEdits});
+  assert.equal(query('a.js').unavailable, true);
+  assert.deepEqual(query('a.js'), f.hints(['a.js']));
+  assert.deepEqual(query('b.js'), f.hints(['b.js']));
+  assert.equal(calls.length, 3);
+  assert.deepEqual(query('a.js', true).matches, query('a.js').matches);
+  assert.equal(calls.length, 4);
+  for (const arg of ['--find-renames=80%', '-l128', '--no-textconv', '--no-ext-diff']) {
+    assert.ok(calls.at(-1).includes(arg));
+  }
+});
+
 test('sparse leads need an explicit request, exactly two touched files and no recurring partner', t => {
   const f = fixture(t);
   const a = 'focus.ts', b = 'rare.py', c = 'newer.py';
@@ -245,8 +321,29 @@ function longHistory(size, changes, failAfterFirst = false) {
     return batch;
   }
   const records = ['focus.ts', 'peer.py', 'two.ts', 'third.ts'].map(path=>({path}));
-  return {calls, run: (limit, seeds=['focus.ts']) => historyHints(git, records, new Set(seeds), limit)};
+  return {calls, run: (limit, seeds=['focus.ts'], opts) => historyHints(git, records, new Set(seeds), limit, opts)};
 }
+
+test('edited moves enforce the score boundary, preserve broad-edit limits and reject malformed pages', () => {
+  const options = {followEdits:true};
+  const events = {
+    0:['M','focus.ts','R080','prior.py','peer.py'],
+    1:['M','focus.ts','M','prior.py']
+  };
+  assert.equal(longHistory(2, events).run().unavailable, true);
+  const run = () => longHistory(2, events).run(undefined, undefined, options);
+  assert.deepEqual(run().matches.map(m => [m.path, m.count]), [['peer.py',2]]);
+  events[0].push(...Array.from({length:95}, (_,i) => ['M','ignored-' + i]).flat());
+  const broad = run();
+  assert.equal(broad.skippedBroad, 1);
+  assert.deepEqual(broad.matches, []);
+  assert.equal(broad.oneOffPairs, 1); // The move is still tracked backwards.
+  events[0] = ['R079','prior.py','peer.py'];
+  assert.equal(run().unavailable, true);
+  events[1] = ['R085','prior.py'];
+  events[0] = ['M','focus.ts'];
+  assert.equal(run().unavailable, true);
+});
 
 test('sparse single focus can recover co-edits across a 3,000-commit boundary and an exact move', () => {
   const events = {
@@ -281,6 +378,7 @@ test('stop on enough partners, a new file, the 12,000-commit cap or a failed ext
   assert.deepEqual(born.calls,[0]);
   const incomplete = longHistory(13000, {});
   const result = incomplete.run();
+  assert.deepEqual(result.diagnostics.limits,['history']);
   assert.equal(result.commits,12000);
   assert.equal(result.truncated,true);
   assert.deepEqual(incomplete.calls,[0,3000,6000,9000]);
@@ -290,5 +388,34 @@ test('stop on enough partners, a new file, the 12,000-commit cap or a failed ext
   assert.equal(failed.matches[0].count,2);
   assert.equal(failed.truncated,true);
   assert.equal(failed.extensionFailed,true);
+  assert.deepEqual(failed.diagnostics.limits,['extension']);
   assert.doesNotMatch(JSON.stringify(failed), /private/);
+});
+
+test('history CLI explains counts without disclosing filtered names or putting guesses into a plan',t=>{
+  const f=fixture(t);
+  f.commit(1,'price.ts','price.test.ts','settings.js','secret.js','omit.js');
+  f.commit(2,'price.ts','settings.js','secret.js','omit.js');
+  const cli=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const run=(mode,...opts)=>execFileSync(process.execPath,[cli,mode,'--project',f.root,'--focus','price.ts','--exclude','omit.js',...opts],{encoding:'utf8'});
+  const plain=run('history','--explain','--follow-edits');
+  assert.match(plain,/No eligible companions/);
+  assert.match(plain,/possible test counterpart/);
+  const out=run('history','--explain','--json');
+  assert.doesNotMatch(plain+out,/secret\.js|omit\.js|settings\.js|hidden-content|hidden-message/);
+  const data=JSON.parse(out);
+  assert.deepEqual(data.diagnostics.filtered,{excluded:1,policy:1,configuration:1,ignored:0});
+  assert.equal(data.suggestions[0].kind,'test-name');
+  assert.equal(data.matches.length,0);
+  assert.equal(JSON.parse(run('history','--json')).diagnostics.filtered,undefined);
+  const plan=JSON.parse(run('plan','--history','--json'));
+  assert.equal(plan.history.suggestions,undefined);
+  assert.equal(plan.history.matches,0);
+});
+
+test('a policy-blocked path cannot be confirmed using an explicit exclusion', t => {
+  const f=fixture(t);
+  f.commit(1,'price.ts','secret.js','settings.js');
+  const summary=options => trackedNames(f.root,options).filtered;
+  assert.deepEqual(summary(['missing.ts']),summary(['secret.js','settings.js']));
 });

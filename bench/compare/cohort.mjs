@@ -1,0 +1,45 @@
+// One immutable, isolated training checkout. Git can compare blobs for the moves profile.
+import { readFileSync } from 'node:fs';
+import { trackedNames } from '../../lib/scan.mjs';
+import { cacheGit, historyHints } from '../../lib/history.mjs';
+
+const regular = trackedNames(process.cwd());
+const expanded = trackedNames(process.cwd(), [], true);
+if (regular.truncated || expanded.truncated) throw Error('Partial inventory');
+const git = cacheGit(regular.git);
+const shortGit = cacheGit(regular.git);
+const paths = results => results.map(x => x.path);
+
+function rank(path) {
+  function run(records, options, limit) {
+    const hints = historyHints(limit ? shortGit : git, records, new Set([path]), limit, options);
+    if (hints.unavailable || hints.shallow || hints.extensionFailed) throw Error('Incomplete Git checkout');
+    return hints;
+  }
+  const normal = run(regular.records);
+  if (process.argv.includes('--extra')) return {
+    state:normal.diagnostics.state,
+    scores:{
+      regular:paths(normal.suggestions),
+      module:paths(run(regular.records,{moduleTests:true}).suggestions),
+      both:paths(run(regular.records,{moduleTests:true,followEdits:true}).suggestions)
+    }
+  };
+  const recent = run(regular.records, {}, 100);
+  return {
+    state: normal.diagnostics.state,
+    scores: {
+      regular: paths(normal.suggestions),
+      baseline: paths(normal.matches),
+      regular_sparse: paths(run(regular.records, {sparse:true}).suggestions),
+      public: paths(run(expanded.records).suggestions),
+      public_sparse: paths(run(expanded.records, {sparse:true}).suggestions),
+      moves: paths(run(regular.records, {followEdits:true}).suggestions),
+      short: paths(recent.suggestions),
+      short_baseline: paths(recent.matches)
+    }
+  };
+}
+
+const queries = JSON.parse(readFileSync(0, 'utf8'));
+console.log(JSON.stringify(queries.map(rank)));

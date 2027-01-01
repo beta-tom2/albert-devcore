@@ -1,0 +1,74 @@
+[
+  {
+    "project": "axios/axios",
+    "group": "single",
+    "train": "95d4cb0fdb1b798fa6de6e7b1d1fd66b72389c39",
+    "tip": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787"
+  },
+  {
+    "project": "sindresorhus/got",
+    "group": "single",
+    "train": "6dd7574324d05e32ecd50652b1b00cc87383f485",
+    "tip": "4167819633e1f340d1279e35a9996676dcbbc35f"
+  },
+  {
+    "project": "pinojs/pino",
+    "group": "single",
+    "train": "d32fd55231e1bed2fcace8fc31ac721eb1a6943e",
+    "tip": "180d2494d079d110586f097132a76dbc86764874"
+  },
+  {
+    "project": "node-fetch/node-fetch",
+    "group": "single",
+    "train": "766204fededda84bf502d1a6fdce4cd2306ca1bf",
+    "tip": "8b3320d2a7c07bce4afc6b2bf6c3bbddda85b01f"
+  },
+  {
+    "project": "jashkenas/underscore",
+    "group": "single",
+    "train": "53086b0f9f6cb4e2fb4eede82b4ef9f74bca030a",
+    "tip": "6b47c22d0271cc166391de342a71b024a609a48c"
+  },
+  {
+    "project": "react-hook-form/react-hook-form",
+    "group": "single",
+    "train": "5928767900d5c2dd3265d0b8407660b512227cc8",
+    "tip": "5510d032a138721fba6186923cb8621db76726a2"
+  },
+  {
+    "project": "preactjs/preact",
+    "group": "mono",
+    "train": "5a02923571f1af8599b77c83f3031057f4c5ddb3",
+    "tip": "c3867676f183b86c6e7f5cf29ba3ca8a3a9d34d5"
+  },
+  {
+    "project": "vuejs/pinia",
+    "group": "mono",
+    "train": "2ba1a08bbc4f749b9a0dedabfe672bb1e8f8569b",
+    "tip": "2c2bb54f2c353b8451c3da053366019b685313a7"
+  },
+  {
+    "project": "solidjs/solid",
+    "group": "mono",
+    "train": "be3ef375478b76394242fd6738323c27a9f5d963",
+    "tip": "8802fc5d8d9b3d2c98615a536fc663b394714e76"
+  },
+  {
+    "project": "reduxjs/redux-toolkit",
+    "group": "mono",
+    "train": "25cb7a1287b68497e9782aed3df6af2e14495313",
+    "tip": "b446c4d742067c002223881fd1fe1e294a691533"
+  },
+  {
+    "project": "vuejs/core",
+    "group": "mono",
+    "train": "c0a6d3f2bbf80cf930f4c837409dbee95a149271",
+    "tip": "0c2f8ee9c670dc13819e970dd80ad45abd231d58"
+  },
+  {
+    "project": "TanStack/query",
+    "group": "mono",
+    "train": "70441f460d5c9b8fbfb3382f107fa24ed0bdf553",
+    "tip": "72256f83c862f55edf2bcd355e0f7417b1121bd8"
+  }
+]

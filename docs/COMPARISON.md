@@ -5,6 +5,10 @@ reading plan from a checkout. Repowise builds a reusable index. See the
 [measured comparison](../bench/compare/README.md) for identical file queries,
 two rounds of testing and the time-split co-edit experiment.
 
+[The 1.3 comparison](../bench/compare/COHORT.md) includes two rounds on public
+projects and separate results for short histories and monorepos. It scores
+the standalone history command.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

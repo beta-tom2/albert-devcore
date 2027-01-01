@@ -38,9 +38,9 @@ def checksum(path):
 
 portable = ['lib/impact.mjs','lib/services.mjs','tests/impact.test.mjs','tests/services.test.mjs',
             'docs/IMPACT.md','docs/SERVICES.md','docs/HISTORY.md','docs/SYMBOLS.md','LICENSE','SECURITY.md','devcore.mjs','lib/plan.mjs','lib/relations.mjs','lib/scan.mjs',
-            'lib/mcp.mjs','lib/history.mjs','lib/languages.mjs','lib/aliases.mjs','lib/syntax.mjs','lib/syntax.py',
+            'lib/mcp.mjs','lib/history.mjs','lib/predict.mjs','lib/languages.mjs','lib/aliases.mjs','lib/syntax.mjs','lib/syntax.py',
             'docs/IMPORTS.md','docs/ALIASES.md','docs/GRAPH.md','docs/PORTABLE.md','docs/PORTABLE_RU.md','docs/MCP.md',
-            'tests/portable.test.mjs','tests/mcp.test.mjs','tests/history.test.mjs',
+            'tests/portable.test.mjs','tests/mcp.test.mjs','tests/history.test.mjs','tests/predict.test.mjs',
             'tests/languages.test.mjs','tests/aliases.test.mjs','tests/graph.test.mjs',
             'tests/syntax.test.mjs','tests/syntax.json']
 pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable])
