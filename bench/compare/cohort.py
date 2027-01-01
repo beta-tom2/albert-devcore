@@ -135,120 +135,21 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             return engine(repo, local, queries)
 
         ranks, states, rare, timing = isolated(devcore)
-        if confirm in ("review17", "review18"):
-            if extra:
-                groups = ("f", "g") if confirm == "review18" else ("d", "e")
-                files = archive or [f"group-{name}-results.jsonl" for name in groups]
-                stored = {r["project"]: r for name in files
-                          for r in map(json.loads,(HERE / name).read_text(encoding="utf-8").splitlines())}
-                previous = stored[project]
-                if (previous["train"], previous["tip"], previous["window"]) != (train, tip, window):
-                    raise ValueError("Changed evaluation window")
-                baseline = "baseline" if archive else "regular"
-                if (previous["commits"] != [c for c,_ in events] or
-                        previous["scores"][baseline] != per_commit(events,paths,ranks["baseline"])):
-                    raise ValueError("Changed baseline or held-out sequence")
-            else:
-                ranks["repowise"], timing["reference"] = isolated(git_only)
-            scores = {k: per_commit(events, paths, v) for k,v in ranks.items()}
-            if extra:
-                scores["repowise"] = previous["scores"]["repowise"]
-            # Use the same focus subset and full target sets for all modes.
-            limited = {}
-            admitted = set(paths)
-            for mode, predictions in ranks.items():
-                counts = [0,0,0,0]
-                for _, touched in events:
-                    for q in rare.intersection(touched):
-                        offered = [p for p in predictions[q] if p != q and p in admitted][:3]
-                        counts[0] += 1
-                        counts[1] += bool(offered)
-                        counts[2] += bool(set(touched).intersection(offered[:1]))
-                        counts[3] += bool(set(touched).intersection(offered))
-                limited[mode] = counts
-            if extra and confirm == "review18":
-                if limited["baseline"] != previous["rare"][baseline]:
-                    raise ValueError("Changed rare subset")
-                limited["repowise"] = previous["rare"]["repowise"]
-            return dict(project=project, group=group, train=train, tip=tip, window=window,
-                        commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
-                        scores=scores, rare=limited, timing=timing)
-        if extra:
-            return dict(project=project, commits=[cid for cid, _ in events],
-                        scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
-        ranks["repowise"] = isolated(git_only if index_only else h.repowise)
-        return dict(project=project, group=group, train=train, tip=tip, window=window,
-                    commits=[cid for cid, _ in events], diagnostics=diagnostics(events, ranks, states),
-                    scores={k: per_commit(events, paths, v) for k, v in ranks.items()})
+        data={k:per_commit(events,paths,v) for k,v in ranks.items()}
+        return [data,[c for c,_ in events]]
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
-    parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
-    parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
-    parser.add_argument("--review18", action="store_true", help="Compare new J and K histories")
-    parser.add_argument("--replay18", action="store_true", help="Verify F and G with archived reference scores")
-    parser.add_argument("--replay-hi18", action="store_true", help="Repeat the first candidate H and I windows")
-    parser.add_argument("--mass18", action="store_true", help="Measure the separate large-change sample")
-    parser.add_argument("--review17", action="store_true", help="Compare 1.7 with 1.6 and the pinned Git indexer")
-    parser.add_argument("--replay17", action="store_true", help="Repeat the 1.6 evaluation with stored reference scores")
-    parser.add_argument("--review16", action="store_true", help="Compare frozen 1.6 review ranking to 1.4 and Repowise")
-    parser.add_argument("--confirm", action="store_true", help="Run the independent public-profile confirmation")
-    parser.add_argument("--training", action="store_true", help="Run the two original diagnostic cases only")
-    parser.add_argument("indices", type=int, nargs="*", help="Zero-based cohort indices, default all")
-    args = parser.parse_args()
-    if args.review18 or args.replay18 or args.mass18 or args.replay_hi18:
-        if sum(v is True for v in vars(args).values()) != 1 or not args.indices:
-            parser.error("Choose one 1.8 mode with project indices")
-        manifest, archive = "confirm-git18.json", None
-        if args.replay18:
-            manifest = "review-git17.json"
-        if args.replay_hi18:
-            manifest, archive = "review-git18.json", ["group-h-results.jsonl", "group-i-results.jsonl"]
-        if args.mass18:
-            manifest, archive = "mass-git18.json", ["mass-rc-results.jsonl"]
-        entries = json.loads((HERE / manifest).read_text(encoding="utf-8"))
-        if args.replay18 or args.replay_hi18:
-            entries = entries[:24]
-        if len(set(args.indices)) != len(args.indices) or any(i < 0 or i >= len(entries) for i in args.indices):
-            parser.error("Expected unique, valid indices")
-        for i in args.indices:
-            entry = {k: entries[i][k] for k in ("project", "train", "tip", "group")}
-            row = measure(**entry, extra=not args.review18, confirm="review18", archive=archive)
-            print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
-        sys.exit(0)
-    if args.review17 or args.replay17:
-        if (args.review17 and args.replay17 or args.confirm or args.forecast or args.training or
-                args.extra or args.review16 or args.index_only or not args.indices):
-            parser.error("Choose --review17 or --replay17 and project indices only")
-        manifest = "review-git17.json" if args.review17 else "review-git16.json"
-        entries = json.loads((HERE / manifest).read_text())
-        if args.replay17:
-            entries = entries[:24]
-        if any(i < 0 or i >= len(entries) for i in args.indices) or len(set(args.indices)) != len(args.indices):
-            parser.error("Expected unique, valid indices")
-        for i in args.indices:
-            row = measure(**entries[i], extra=args.replay17, confirm="review17")
-            print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
-        sys.exit(0)
-    if args.review16:
-        if args.confirm or not args.index_only or not args.indices:
-            parser.error("Use --review16 --index-only and explicit project indices")
-        args.confirm = "review16"
-    if args.confirm and (args.forecast or args.training or args.extra):
-        parser.error("Choose one measurement")
-    if args.forecast and args.training:
-        parser.error("Choose one measurement")
-    if args.training:
-        if args.indices or args.extra:
-            parser.error("Training and holdout runs must be separate")
-        selected = [dict(project=name, group=group, train=h.SPLITS[name][0], tip=h.SPLITS[name][1],
-                         window=h.HOLDOUT) for name, group in (("tj/commander.js", "single"), ("ai/size-limit", "mono"))]
-    else:
-        entries = json.loads((HERE / ("review-git16.json" if args.review16 else "confirm.json" if args.confirm else "forecast.json" if args.forecast else "cohort.json")).read_text(encoding="utf-8"))
-        if any(i < 0 or i >= len(entries) for i in args.indices) or len(set(args.indices)) != len(args.indices):
-            parser.error("Expected unique, valid indices")
-        selected = [entries[i] for i in args.indices] if args.indices else entries
-    for entry in selected:
-        print("ROW " + json.dumps(measure(**entry, extra=args.extra, forecast=args.forecast, index_only=args.index_only, confirm=args.confirm), separators=(",", ":")), flush=True)
+if __name__=="__main__":
+    old=[]
+    for f in ('group-j-results','group-k-results','replay-fg18','replay-hi18','mass-results'):
+        old.extend(map(json.loads,(HERE/(f+'.jsonl')).read_text().splitlines()))
+    for index in sys.argv[1:]:
+        item=old[int(index)]
+        fields={k:item[k] for k in ('project','group','train','tip')}
+        data,ids=measure(**fields,confirm="review18")
+        assert ids==item['commits'] and data['baseline']==item['scores']['regular']
+        stats={}
+        for mode,log in data.items():
+            assert [v[3] for v in log]==[v[3] for v in data['baseline']]
+            stats[mode]=[sum(f for n,a,f,t in log),sum(f for n,a,f,t in log if n<=5),sum(f for n,a,f,t in log if n>=97)]
+        print("ROW " + json.dumps(dict(i=int(index),project=item['project'],stats=stats),separators=(",",":")),flush=True)
