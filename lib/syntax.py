@@ -2,6 +2,8 @@
 import json
 import re
 import sys
+import runpy
+from pathlib import Path
 from collections import defaultdict, deque
 
 from tree_sitter_language_pack import get_parser
@@ -88,7 +90,15 @@ def classify(n, lang):
     return None, None
 
 
-SCOPED = {"ecma", "python", "java", "csharp"}
+SCOPED = {"ecma", "python"}
+
+
+def adapters(data):
+    # -I deliberately excludes both sys.path[0] and the checkout. The siblings
+    # are part of this installation, never modules chosen by the scanned code.
+    root = Path(__file__).resolve().parent
+    nominal = runpy.run_path(str(root / "nominal.py"))["Nominal"](data)
+    return dict(java=nominal, csharp=nominal, kotlin=nominal)
 
 
 def bindings(node, family, modules):
@@ -268,6 +278,7 @@ def analyze(data):
     stats = dict(parsed=0, errors=0, unsupported=0, truncated=data.get("partial", False), ambiguous=0,
                  imported=0, local=0, qualified=0, fallback=0, shadowed=0, unresolved=0)
     scope = Scope()
+    resolvers = adapters(data)
     # A vertex identifies a declaration, not just its file. Module-level calls
     # have a separate sentinel owner. Never mix sibling functions on a trace.
     visited = 0
@@ -293,6 +304,7 @@ def analyze(data):
         stats["parsed"] += 1
         family = "ecma" if lang in ("javascript","typescript","tsx") else lang
         modules = data["modules"][i]
+        resolver = resolvers.get(family)
         stack = [(tree.root_node, (i,-1), None)]
         capped = False
         while stack:
@@ -304,6 +316,11 @@ def analyze(data):
                 break
             kind, target = classify(n,lang)
             token = name(target)
+            line = target.start_point.row+1 if target else None
+            if resolver:
+                override = resolver.visit(i,lang,n,owner,kind,token)
+                if override:
+                    kind,token,line = override
             if family in SCOPED:
                 if n.type in {"class_declaration", "class_definition", "struct_declaration"}:
                     cls = name(n.child_by_field_name("name"))
@@ -339,19 +356,21 @@ def analyze(data):
                 key = (family, token.casefold() if lang in {"powershell","fortran"} else token)
                 if kind == "def":
                     parent, owner = owner, (i,n.start_byte)
-                    item = owner, target.start_point.row+1
+                    item = owner, line
                     definitions[key].append(item)
                     if family in SCOPED:
                         scope.define(parent, key, item, cls, n)
                 elif kind == "call":
-                    calls.append((owner,key,target.start_point.row+1,receiver(n,target,family),cls))
+                    calls.append((owner,key,line,receiver(n,target,family),cls,n.start_byte))
             stack.extend((c,owner,cls) for c in reversed(n.named_children))
         if capped:
             break
 
     edges, incoming, outgoing = [], defaultdict(list), defaultdict(list)
-    for caller, key, line, base, cls in calls:
-        if key[0] in SCOPED:
+    for caller, key, line, base, cls, offset in calls:
+        if key[0] in resolvers:
+            targets, evidence = resolvers[key[0]].resolve(caller, key, offset)
+        elif key[0] in SCOPED:
             targets, evidence = scope.resolve(caller, key, base, cls)
         else:
             targets, evidence = definitions.get(key,()), "fallback"
@@ -371,6 +390,7 @@ def analyze(data):
         outgoing[caller].append((callee,definition))
         edges.append([caller[0],callee[0],line,definition])
         stats[evidence] += 1
+    stats["truncated"] |= any(m.partial for m in resolvers.values())
     stats["edges"] = len(edges)
     stats["grammars"] = sorted(parsers)
     result = {"stats":stats, "edges":edges}
