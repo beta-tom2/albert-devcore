@@ -18,6 +18,11 @@ declaration lines across 675 generated examples. All ten differing results
 share one Go package name. A separate direct-call check uses the TypeScript
 compiler on the earlier DevCore source.
 
+[The 1.6 Git comparison](../bench/compare/RELEASE_16.md) replays the
+earlier 511 changes and adds two disjoint samples. The separate
+[case-to-line check](../bench/compare/IMPACT_16.md) uses native coverage
+and an uninstrumented full run on four controlled projects.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
@@ -42,9 +47,11 @@ The 8,192 bytes cover selected whole files. The command returns a plan
 without copying their source into the output. A missing test could be over
 budget, excluded, or connected through a path the planner cannot resolve.
 
-**Which tests actually executed the changed lines?** DevCore 1.2 accepts
+**Which tests actually executed the changed lines?** DevCore 1.6 accepts
 [per-test recordings](IMPACT.md). Use `impact` with `--last-commit` or
-`--base` on a clean source file, or specify current line numbers.
+`--base` on one or more clean source files, or specify current line numbers.
+Use `--cases` for isolated test runs and `--recording` to compare with
+previously captured inputs.
 For a committed
 change in an indexed checkout, Repowise can use
 `repowise impacted-tests main...HEAD` with a [per-test coverage map][tests].

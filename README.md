@@ -14,7 +14,29 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.5 · Trace the right function
+## New in 1.6 · Review a change across files
+
+- [Git suggestions](docs/HISTORY.md) can draw on other changes in the
+  same folder. A direct edit count of zero marks an indirect lead. Check
+  the [replay and two new samples](bench/compare/RELEASE_16.md).
+- [PowerShell](docs/POWERSHELL.md) now follows local scripts, module
+  manifests and named functions. The optional parser can recover from
+  common grammar errors without running any scripts.
+- [Test impact](docs/IMPACT.md) connects changed lines to individual
+  cases and detects changes to a saved recording. Use the
+  [coverage converter](docs/IMPACT_NATIVE.md) for isolated Jest, Vitest,
+  pytest, JUnit or Go reports. Keep your full test suite.
+
+```sh
+node devcore.mjs history --project ../shop --focus src/pricing.ts --explain
+node devcore.mjs impact --project ../shop --changes --last-commit --cases coverage/cases.json --json
+```
+
+The second command requires your own coverage from the current revision.
+[Four runners and 100 controlled patches](bench/compare/IMPACT_16.md)
+explain how we checked the mapping.
+
+## Trace the right function
 
 If a checkout has three different functions named `price`, select one by file
 and declaration line. Find the callers of just that implementation. The
@@ -71,7 +93,7 @@ have a coverage recording it can also name the tests that ran a changed line.
 | Which files tend to change together? | [Git history](docs/HISTORY.md) · up to 12,000 commits for a single sparse focus |
 | Which API handler and table might this page use? | [Service traces](docs/SERVICES.md) · one local project and up to four peers |
 | Which of two identically named functions might be called? | [Optional symbol analysis](docs/SYMBOLS.md) · modules, aliases and local names |
-| Which test file executed a changed line? | [Test impact](docs/IMPACT.md) · LCOV or coverage.py contexts |
+| Which test cases executed a changed line? | [Test impact](docs/IMPACT.md) · LCOV, coverage.py contexts and isolated case reports |
 
 `services`, `messages`, `impact` and the forecast shortlist are CLI features.
 Cross-project scanning and report import require explicit paths.
@@ -108,7 +130,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-portable-1.5.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/devcore-portable-1.6.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -156,8 +178,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-skills-1.5.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-skills-1.5.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/devcore-skills-1.6.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/devcore-skills-1.6.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -182,7 +204,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/albert-devcore-1.5.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.6.0/albert-devcore-1.6.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |

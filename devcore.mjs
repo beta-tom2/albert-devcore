@@ -10,8 +10,8 @@ const help = `DevCore | Local file selection with Node.js 20+
   node devcore.mjs history --project <git-root> --focus <tracked-file> [--explain] [--classic] [--follow-edits] [--module-tests] [--sparse] [--public-names] [--json]
   node devcore.mjs services --project <git-root> --focus <client-file> [--peer <git-root>] [--target-root <0-4>] [--json]
   node devcore.mjs messages --project <git-root> --focus <publisher-file> [--peer <git-root>] [--json]
-  node devcore.mjs impact --project <git-root> --focus <file> (--lines 2,5-9 | --last-commit | --base <sha>)
-       (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json) [--revision <full-HEAD>] [--json]
+  node devcore.mjs impact --project <git-root> (--focus <file>... | --changes) (--lines 2,5-9 | --last-commit | --base <sha>)
+       (--report test-file=coverage/name.info | --lcov coverage/named.info | --contexts coverage/pytest.json | --cases coverage/cases.json) [--revision <full-HEAD>] [--capture | --recording <fingerprint>] [--json]
   node devcore.mjs mcp --project <git-root> [--exclude <path>]
   --focus <file>    Inspect one eligible file and its neighbors, even in a clean checkout.
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
@@ -40,7 +40,8 @@ function print(result) {
     if (file.trace?.length > 2) console.log('    ' + file.trace.join(file.direction === 'consumers' ? ' <- ' : ' -> '));
   }
   if (result.history) console.log('History: ' + result.history.commits + ' commits, ' + result.history.matches + ' partners' + (result.history.truncated ? ' (partial)' : '') + (result.history.unavailable ? ' (unavailable)' : ''));
-  if (result.syntax) console.log('Syntax: ' + result.syntax.parsed + ' parsed, ' + result.syntax.edges + ' possible call links, ' + result.syntax.errors + ' skipped with parse errors.');
+  if (result.syntax) console.log('Syntax: ' + result.syntax.parsed + ' parsed, ' + result.syntax.edges + ' possible call links, ' + result.syntax.errors + ' skipped with parse errors.' +
+    (result.syntax.powershellNormalized ? ' PowerShell compatibility pass used on ' + result.syntax.powershellNormalized + ' files.' : ''));
   if (!result.files.length) console.log('No matches fit. Try a specific identifier or a larger budget.');
   console.log(`Picked ${result.selectedCount} of ${result.scannedCount} scanned files. Skipped duplicate bytes: ${result.duplicateBytes}`);
   if (result.omittedForBudget) console.log('Candidates over budget: ' + result.omittedForBudget);
@@ -66,8 +67,8 @@ async function main([command, ...args]) {
   if (['impact','services','messages'].includes(command)) {
     const many=()=>({type:'string',multiple:true,default:[]});
     const options={project:{type:'string'},focus:{type:'string'},exclude:many(),json:{type:'boolean'}};
-    if (command==='impact') Object.assign(options,{lines:{type:'string'},'last-commit':{type:'boolean'},
-      revision:{type:'string'},base:{type:'string'},contexts:many(),report:many(),lcov:many()});
+    if (command==='impact') Object.assign(options,{focus:many(),cases:many(),changes:{type:'boolean'},lines:{type:'string'},'last-commit':{type:'boolean'},
+      capture:{type:'boolean'},recording:{type:'string'},revision:{type:'string'},base:{type:'string'},contexts:many(),report:many(),lcov:many()});
     else options.peer=many();
     if (command==='services') options['target-root']={type:'string'};
     const {values:v}=parseArgs({args,options});
@@ -110,11 +111,21 @@ async function main([command, ...args]) {
     }
     const {impact}=await import('./lib/impact.mjs');
     const r=impact(v);
+    if (v.capture && !v.json) return console.log(r.fingerprint);
     if (v.json) return console.log(JSON.stringify(r,null,2));
-    console.log('Recorded execution | '+r.focus+' | revision '+r.revision+(r.truncated?' (partial scan)':''));
-    for (const test of r.tests) console.log('  '+test.path+' at lines '+test.lines.join(', '));
-    if (r.unattributed.length) console.log('No named evidence for lines '+r.unattributed.join(', '));
-    if (r.ignoredRecords) console.log('Ignored unnamed or ineligible records: '+r.ignoredRecords);
+    console.log('Coverage evidence | revision '+r.revision+(r.truncated?' (partial scan)':''));
+    for (const file of r.files??[r]) {
+      console.log(file.focus+' ('+file.change+')');
+      for (const test of file.tests) console.log('  '+test.path+' at lines '+test.lines.join(', '));
+      for (const c of file.cases) console.log('  '+c.runner+' '+c.path+' #'+c.id+' at lines '+c.lines.join(', '));
+      for (const path of file.hints) console.log('  Indirect hint only | '+path);
+      if (file.unattributed.length) console.log('No named evidence for lines '+file.unattributed.join(', '));
+      if (!file.lines.length) console.log('No changed HEAD lines to attribute.');
+      if (file.deletedLines) console.log('Deleted lines without HEAD coordinates: '+file.deletedLines);
+      if (file.ignoredRecords) console.log('Ignored unnamed or ineligible records: '+file.ignoredRecords);
+    }
+    if (r.deletedFiles || r.unavailableFiles) console.log('Deleted files: '+r.deletedFiles+' | unavailable: '+r.unavailableFiles);
+    console.log('Run the full relevant suite. Coverage alone cannot justify skipping tests.');
     return;
   }
   if (command === 'history') {
@@ -154,6 +165,8 @@ async function main([command, ...args]) {
     for (const item of data.suggestions) {
       const label = { recurring:item.count+' co-edits', 'test-name':'possible test counterpart by name',
         'local-pair':'tentative, one small edit in this folder',
+        'context-pair':'one joint edit and '+item.support+' other changes with files in this folder',
+        'folder-history':'indirect, '+item.support+' edits alongside other files in this folder',
         'broad-pair':'weak evidence including broad changes', 'module-test':'possible test counterpart in this folder',
         'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
       console.log('  '+item.path+' · '+label[item.kind]);

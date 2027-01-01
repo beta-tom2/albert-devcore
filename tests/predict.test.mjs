@@ -97,3 +97,29 @@ test('module test discovery in forecasts stays within an unambiguous directory',
   assert.equal(run(src,[],[test],mode).suggestions[0].path,test);
   assert.deepEqual(run(src,[],[test,'lib/tax/test.js'],mode).suggestions,[]);
 });
+
+test('1.6 backs up a cross-folder lead with independent neighboring changes', () => {
+  const events=[['src/fare.ts','ui/panel.ts','types.ts'],['src/tax.ts','ui/panel.ts'],['src/vat.ts','ui/panel.ts']];
+  const result=run('src/fare.ts',events,[],{forecast:true});
+  assert.equal(result.suggestions[0]?.kind,'context-pair');
+  assert.equal(result.suggestions[0]?.path,'ui/panel.ts');
+  assert.equal(result.suggestions[0]?.support,2);
+  assert.equal(result.matches.length,0);
+  assert.deepEqual(run('src/fare.ts',events,[],{forecast:'v14'}).suggestions,[]);
+});
+
+test('folder evidence only uses separate edits and never fabricates a direct edit', () => {
+  const query=events=>run('pkg/a.ts',events,[],{forecast:true}).suggestions;
+  const data=[['pkg/a.ts'],['pkg/b.ts','test/all.ts'],['pkg/c.ts','test/all.ts']];
+  assert.deepEqual(query(data),[{kind:'folder-history',path:'test/all.ts',count:0,support:2}]);
+  assert.deepEqual(query(data.slice(0,2)),[]);
+  assert.deepEqual(query(data.slice(1)),[]);
+  assert.deepEqual(query([['pkg/a.ts'],['pkg/sub/b.ts','test/all.ts'],['pkg/sub/c.ts','test/all.ts']]),[]);
+});
+
+test('1.6 keeps sweeping edits out of fallback and protects sparse independent flags',()=>{
+  const files=Array.from({length:220},(_,i)=>'src/'+i+'.js');
+  assert.deepEqual(run('src/1.js',[files,files],[],{forecast:true}).suggestions,[]);
+  assert.deepEqual(run('a.js',[['a.js','b.js']],[],{forecast:true}).suggestions,[]);
+  assert.equal(run('a.js',[['a.js','b.js']],[],{forecast:true,sparse:true}).suggestions[0].kind,'single-pair');
+});

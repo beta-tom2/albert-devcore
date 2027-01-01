@@ -1,8 +1,14 @@
 # Albert DevCore roadmap
 
-## 1.5 and the next two milestones
+## 1.6 and the next milestone
 
-[Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_14.md)
+[Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_16.md)
+
+Version 1.6 connects changed lines to [individual test cases](docs/IMPACT.md)
+and [follows PowerShell imports](docs/POWERSHELL.md). On 1631 changes in
+24 new projects the [Git evaluation](bench/compare/RELEASE_16.md) measured
+57.51% for the default shortlist, 59.42% for expanded settings and
+56.88% for Repowise 0.66.0. The comparison remains open.
 
 Version 1.5 follows [calls and imports](docs/SYMBOLS.md) in eight languages.
 On [generated programs](bench/compare/RELEASE_15.md), DevCore found 450 of
@@ -19,7 +25,7 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.4 · Git | Shipped. Compare edit size, recency, package and test-name hints | Improve coverage on filtered and sparse histories without exposing excluded names. Repeat all three measures on fresh projects |
 | 1.4 · Services | Shipped. Imported handlers, nested routers, service identity and data access calls | [Synthetic targets met](bench/compare/SERVICE_MATRIX.md). 100 hits, 50 rejected decoys, 60 traces. Check independent projects next |
 | 1.5 · Symbols | Shipped. Scoped resolution for JS, TS, Python, Java, C#, Go, Rust and Kotlin | Controlled thresholds met. Check independent projects and harder dispatch cases |
-| 1.6 · Tests | Revision-bound evidence, per-case IDs and multi-file changes | 100 patches across four stacks, ≥98% recall and zero false claims of execution |
+| 1.6 · Tests | Shipped. Revision fingerprints, per-case IDs and multi-file changes | [100 controlled patches](bench/compare/IMPACT_16.md) across four stacks. 136/136 links, zero false attributions. Compare independent projects and competing selectors next |
 | 1.7 · Recheck | Freeze projects, versions and targets before both measurements | Repeat on new projects and publish mistakes, latency, memory, setup costs and three-OS verification |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval

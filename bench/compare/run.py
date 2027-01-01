@@ -58,9 +58,9 @@ PARTNER = "display.js"
 SINGLE = "printer.js"
 
 
-def command(repo, env, *args):
+def command(repo, env, *args, timeout=180):
     run = subprocess.run(args, cwd=repo, env=env, encoding="utf-8", errors="replace",
-                         capture_output=True, stdin=subprocess.DEVNULL, timeout=180)
+                         capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout)
     if run.returncode:
         raise RuntimeError(f"{args[0]} exited {run.returncode}\n{run.stdout[-1600:]}\n{run.stderr[-1600:]}")
     return run.stdout.strip()

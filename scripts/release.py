@@ -30,13 +30,16 @@ def pack(filename, files):
             if source.resolve() != source or not source.is_file():
                 sys.exit(f"Unsafe input: {path}")
             info = zipfile.ZipInfo(target)
+            # Match the VSIX writer. Otherwise ZIP records the build host OS.
+            info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info,source.read_bytes().replace(b'\r\n',b'\n'),zipfile.ZIP_DEFLATED)
 
 def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n'
 
-portable = ['lib/nominal.py','lib/systems.py',
+portable = ['lib/powershell.py','docs/POWERSHELL.md','lib/impact-reports.mjs','docs/IMPACT_NATIVE.md',
+            'lib/nominal.py','lib/systems.py',
             'tests/nominal.test.mjs','tests/systems.test.mjs','tests/bindings.test.mjs',
             'lib/service-data.mjs','lib/service-mounts.mjs','lib/frameworks.mjs','lib/messaging.mjs','lib/http-client.mjs',
             'tests/frameworks.test.mjs','tests/messaging.test.mjs','tests/http-client.test.mjs',
@@ -47,7 +50,8 @@ portable = ['lib/nominal.py','lib/systems.py',
             'tests/portable.test.mjs','tests/mcp.test.mjs','tests/history.test.mjs','tests/predict.test.mjs',
             'tests/languages.test.mjs','tests/aliases.test.mjs','tests/graph.test.mjs',
             'tests/syntax.test.mjs','tests/syntax.json']
-pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable])
+pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable] +
+     [('bench/compare/impact_native.py','scripts/impact_native.py')])
 skills = [(folder,folder.removeprefix('skills/')) for folder in
           sorted(p.relative_to(root).as_posix() for p in (root / 'skills').glob('albert-*/**/*')
                  if p.is_file() and p.suffix in ('.md','.json'))]
