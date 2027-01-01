@@ -86,7 +86,7 @@ p{color:var(--slate);font-size:clamp(16px,1.56vw,19px);line-height:1.5;max-width
 </section>
 <div class="bottom">
 <p data-ru="На новых проектах 280 из 425 запросов приходятся на Ky. В Express один крупный коммит дал 139 запросов. Маленькую разницу в числе попаданий нельзя переносить на все проекты.">Ky accounts for 280 of the 425 new queries. One Express change contributes 139 queries. Small differences in these results may not generalize to other projects.</p>
-<div class="refs"><a class="jump" id="full" data-ru="Подробная карта ↗">Full roadmap ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/blob/b4188f8a057f2e1fd8dc6f9725ebdf2dc50278e2/bench/compare/FIELD.md" data-ru="Методика и данные ↗">Methods and data ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/pull/23" data-ru="Проверки 1.2 ↗">Review 1.2 ↗</a><a id="old" class="jump" href="../compare/" data-ru="Сравнение версии 1.1 ↗">1.1 results ↗</a></div>
+<div class="refs"><a class="jump" id="full" data-ru="Подробная карта ↗">Full roadmap ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/bench/compare/FIELD.md" data-ru="Методика и данные ↗">Methods and data ↗</a><a class="jump" href="https://github.com/beta-tom2/albert-devcore/releases/tag/v1.2.0" data-ru="Скачать 1.2 ↗">Download 1.2 ↗</a><a id="old" class="jump" href="../compare/" data-ru="Сравнение версии 1.1 ↗">1.1 results ↗</a></div>
 </div>
 </main><footer class="frame"><strong>Albert DevCore</strong><a href="https://github.com/beta-tom2/albert-devcore/issues/21" data-ru="Поделиться примером ↗">Share a case ↗</a></footer>
 <script>
@@ -96,7 +96,7 @@ const $=id=>document.getElementById(id);
 let ru=location.hash==='#ru'||(location.hash!=='#en'&&navigator.language.toLowerCase().startsWith('ru')),active=0;
 const t=(en,rus)=>ru?rus:en;
 const labels=[...document.querySelectorAll('[data-ru]')].map(e=>[e,e.textContent]);
-const base='https://github.com/beta-tom2/albert-devcore/blob/b4188f8a057f2e1fd8dc6f9725ebdf2dc50278e2/';
+const base='https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/';
 const buttons=stages.map((s,i)=>{
  const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+s.v+'</span><b></b>';
  b.addEventListener('click',()=>{active=i;milestone()});$('steps').append(b);return b;

@@ -39,6 +39,7 @@ aside{margin-top:34px;border-top:1px solid var(--rule)}
 <header class="frame"><a href="../" class="brand" id="back">← Albert <strong>DevCore</strong></a><button type="button" id="language">RU</button></header>
 <main class="frame">
 <span class="kicker">DEVCORE 1.1.0 / REPOWISE 0.66.0</span>
+<div class="refs"><a class="link" id="newer" href="../roadmap/" data-ru="Результаты 1.2 и дорожная карта ↗">1.2 results and roadmap ↗</a></div>
 <h1><span data-ru="Изменили файл.">One file changed.</span><br><em data-ru="Что ещё проверить?">What else changed?</em></h1>
 <p data-ru="Мы скрыли последние 50 коммитов в каждом из шести проектов. Для каждой подходящей правки показали инструменту один изменённый файл. Смог ли он по прошлым правкам подсказать хотя бы один другой файл из того же коммита?">We withheld 50 commits per project. For every qualifying change, we gave each tool one modified path. Could past edits predict at least one other file modified in the same commit?</p>
 <figure class="panel">
@@ -68,7 +69,7 @@ aside{margin-top:34px;border-top:1px solid var(--rule)}
 <p data-ru="Представь, что поменялась формула цены. Её использует корзина, а корзину проверяет тест оформления заказа. DevCore покажет оба шага. Можно проследить до восьми переходов, отдельно по зависимостям и по тем, кто их использует.">Suppose the basket imports a pricing formula and a checkout test imports the basket. Start from the formula to see both steps. DevCore can follow up to eight hops, keeping dependencies and consumers separate.</p>
 <p data-ru="Встроенный анализ распознаёт отдельные виды импортов для 35 групп языков и форматов, включая Python, Go, Rust, Java и C#. Для поиска возможных вызовов функций нужен отдельный Python с Tree-sitter. Для 41 грамматики, включая диалекты, проверили по одной паре файлов. Сложные вызовы и перегрузки функций могут остаться незамеченными.">Built-in rules recognize selected imports in 35 language and format families, including Python, Go, Rust, Java and C#. Possible function calls need an optional Python environment with Tree-sitter. We tested one file pair in each of 41 grammars including dialects. Overloads and dynamic calls can be missed.</p>
 <div class="refs"><a class="link" href="https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/IMPORTS.md" data-ru="Какие импорты поддерживаются ↗">Supported imports ↗</a><a class="link" href="https://github.com/beta-tom2/albert-devcore/blob/v1.1.0/docs/GRAPH.md" data-ru="Настроить поиск вызовов ↗">Set up function tracing ↗</a></div>
-<p data-ru="Repowise заявляет полный разбор 31 языка и умеет связывать точки входа веб-сервисов между репозиториями. В DevCore пока нельзя проследить такой переход или загрузить отчёт о том, какие строки кода выполнил конкретный тест.">Repowise reports full parsing in 31 languages and can match web routes across repositories. DevCore does not yet follow those routes or ingest coverage by individual test.</p>
+<p data-ru="Repowise заявляет полный разбор 31 языка и умеет связывать точки входа веб-сервисов между репозиториями. В версии DevCore 1.1 было нельзя проследить такой переход или загрузить отчёт о том, какие строки кода выполнил конкретный тест.">Repowise reports full parsing in 31 languages and can match web routes across repositories. DevCore 1.1 did not follow those routes or ingest coverage by individual test.</p>
 <div class="refs"><a class="link" href="https://github.com/repowise-dev/repowise" data-ru="Возможности Repowise ↗">Repowise feature list ↗</a></div>
 <h2 data-ru="Что значат эти числа">Reading the numbers</h2>
 <p data-ru="Одна правка может дать несколько запросов. Пропущенный ответ считается промахом. Учитываются обычные файлы JavaScript (JS) и TypeScript (TS), которые уже существовали до проверки и изменились вместе. Эти замеры не показывают качество подсказок ИИ, стоимость работы или скорость анализа.">One edit may produce multiple queries. An empty result counts as a miss. Only pre-existing regular JavaScript and TypeScript files that were modified together count. These results do not measure model quality, cost or speed.</p>
@@ -89,6 +90,7 @@ const labels=[...document.querySelectorAll('[data-ru]')].map(e=>[e,e.textContent
 function render(){
   document.documentElement.lang=ru?'ru':'en';
   document.title=local('DevCore and Repowise · Git history','DevCore и Repowise · История Git');
+  $('newer').href=ru?'../roadmap/#ru':'../roadmap/#en';
   $('back').href=ru?'../#ru':'../#en';
   $('language').textContent=ru?'EN':'RU';
   labels.forEach(([e,en])=>{e.textContent=ru?e.dataset.ru:en});

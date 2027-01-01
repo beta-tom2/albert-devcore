@@ -52,7 +52,7 @@ function render() {
 }
 
 function translate() {
-  if ($('comparison')) $('comparison').href = local('./compare/#en', './compare/#ru');
+  if ($('comparison')) $('comparison').href = local('./roadmap/#en', './roadmap/#ru');
   $('study').href = local('./experiment/#en', './experiment/#ru');
   document.documentElement.lang = ru ? 'ru' : 'en';
   document.title = local('Albert DevCore — A reading plan for Git changes','Albert DevCore — Какие файлы читать после изменений в Git');
