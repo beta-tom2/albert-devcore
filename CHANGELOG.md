@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.5.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.5.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.5.0/bench/compare/RELEASE_15.md)
+
+- Use `--symbol price@23` to trace a declaration by name and line with the optional local parser. The same selector works over MCP.
+- Follow named and star exports, literal CommonJS forwarding, nested bindings, Python packages and named generators.
+- Check Java, C# and Kotlin calls using declared types and simple overloads. Resolve Go package names and Rust module aliases.
+- On 675 generated call sites, DevCore found 450 of 450 cross-file targets and Repowise 0.66.0 found 440. Both rejected 225 local decoys. One Go naming pattern accounts for all ten differences.
+- The separate TypeScript compiler check covers 183 of 1,124 lines containing calls in the previous release. See the report for the initial two misses and the replay.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-portable-1.5.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/albert-devcore-1.5.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-skills-1.5.0.zip)
+
 ## 1.4.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.4.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.4.0/bench/compare/RELEASE_14.md)

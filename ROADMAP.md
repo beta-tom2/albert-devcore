@@ -1,10 +1,15 @@
 # Albert DevCore roadmap
 
-## 1.4 and the next three milestones
+## 1.5 and the next two milestones
 
 [Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_14.md)
 
-Version 1.4 adds [ranked Git suggestions](docs/HISTORY.md), [service traces](docs/SERVICES.md)
+Version 1.5 follows [calls and imports](docs/SYMBOLS.md) in eight languages.
+On [generated programs](bench/compare/RELEASE_15.md), DevCore found 450 of
+450 exact targets and Repowise found 440. All ten misses shared a single
+Go package naming pattern. Both tools rejected all 225 local decoys.
+
+Version 1.4 introduced [ranked Git suggestions](docs/HISTORY.md), [service traces](docs/SERVICES.md)
 and [message links](docs/MESSAGING.md). On 511 changes in 12 new projects
 the mean hit rate per commit improved from 49.92% to 53.68%. The expanded
 public profile reached 55.89% and Repowise 56.12%. The Git comparison remains open.
@@ -13,7 +18,7 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | --- | --- | --- |
 | 1.4 · Git | Shipped. Compare edit size, recency, package and test-name hints | Improve coverage on filtered and sparse histories without exposing excluded names. Repeat all three measures on fresh projects |
 | 1.4 · Services | Shipped. Imported handlers, nested routers, service identity and data access calls | [Synthetic targets met](bench/compare/SERVICE_MATRIX.md). 100 hits, 50 rejected decoys, 60 traces. Check independent projects next |
-| 1.5 · Symbols | Scoped resolution in JS, TS, Python, Java, C#, Go, Rust and Kotlin | ≥95% precision and ≥90% recall per language on 50+ calls and 25+ decoys each |
+| 1.5 · Symbols | Shipped. Scoped resolution for JS, TS, Python, Java, C#, Go, Rust and Kotlin | Controlled thresholds met. Check independent projects and harder dispatch cases |
 | 1.6 · Tests | Revision-bound evidence, per-case IDs and multi-file changes | 100 patches across four stacks, ≥98% recall and zero false claims of execution |
 | 1.7 · Recheck | Freeze projects, versions and targets before both measurements | Repeat on new projects and publish mistakes, latency, memory, setup costs and three-OS verification |
 

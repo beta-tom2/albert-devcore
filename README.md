@@ -14,7 +14,22 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.4 · Follow a request beyond the route
+## New in 1.5 · Trace the right function
+
+If a checkout has three different functions named `price`, select one by file
+and declaration line. Find the callers of just that implementation. The
+[optional parser](docs/GRAPH.md#optional-function-analysis) runs locally.
+
+```sh
+node devcore.mjs plan --project ../shop --focus src/Fee.java --symbol price@23 --depth 4 --ast-python "$HOME/.devcore-parser/bin/python"
+```
+
+[See how imports and scopes work](docs/SYMBOLS.md) in JavaScript, TypeScript,
+Python, Java, C#, Kotlin, Go and Rust. [Check the line-level results](bench/compare/RELEASE_15.md)
+for each language, including TSX separately. These are static hints.
+The quick start, Git history and service commands work without a parser.
+
+## Follow a request beyond the route
 
 Which table could a change on the orders screen affect? Start with a client
 file, add the API checkout and inspect the path and line at each step.
@@ -93,7 +108,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-portable-1.4.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-portable-1.5.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -141,8 +156,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-skills-1.4.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-skills-1.4.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-skills-1.5.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/devcore-skills-1.5.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -167,7 +182,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/albert-devcore-1.4.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.5.0/albert-devcore-1.5.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |

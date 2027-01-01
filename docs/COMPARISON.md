@@ -13,6 +13,11 @@ the standalone history command.
 samples from synthetic route checks. It shows the default and optional
 settings, errors, incomplete runs and the limits of each claim.
 
+[The 1.5 comparison](../bench/compare/RELEASE_15.md) checks caller and
+declaration lines across 675 generated examples. All ten differing results
+share one Go package name. A separate direct-call check uses the TypeScript
+compiler on the earlier DevCore source.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

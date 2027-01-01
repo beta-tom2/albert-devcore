@@ -92,7 +92,7 @@ node devcore.mjs plan --project ..\shop --focus src/tax.py --symbol tax --depth 
 ```
 
 Choose the absolute path to a Python executable you trust. When enabled,
-the worker receives only scanned text and extensions via a local pipe. It
+the worker receives filtered text, extensions and numeric module hints via a local pipe. It
 uses isolated mode, no user site packages, no bytecode cache, a 30-second
 timeout and an 8 MiB output cap. There is no project import or execution.
 The worker parses up to 2 million syntax nodes, 100,000 distinct declaration
