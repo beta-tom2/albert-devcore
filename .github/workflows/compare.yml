@@ -1,4 +1,4 @@
-name: Evaluate constrained promotions after the initial comparison
+name: Collect constrained ranking counts for the development windows
 on:
   push:
     branches: [bench/guard112]
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Evaluate constrained promotions after the initial comparison
+      - name: Collect constrained ranking counts for the development windows
         env:
           BATCH: ${{ matrix.batch }}
         run: |

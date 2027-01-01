@@ -38,3 +38,4 @@
     mult('exact'+s,(p,c,w,e)=>1+s*e);
     mult('tied'+s,(p,c,w,e)=>1+s*(initial&&c.count>=initial.count&&!!e||0));
   }
+  diagnostics.trial=trial;
