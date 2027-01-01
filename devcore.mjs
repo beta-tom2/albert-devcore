@@ -77,7 +77,11 @@ async function main([command, ...args]) {
         console.log(c.path+':'+c.line+' '+c.method+' ('+c.status+')');
         for (const d of c.candidates) {
           console.log('  Root '+d.root+' '+d.path+':'+d.line);
-          for (const s of d.stores) console.log('    '+s.kind+' '+s.table+' at line '+s.line);
+          if (d.handler) console.log('    Handler '+d.handler.path+':'+d.handler.line);
+          for (const s of d.stores) {
+            const location=s.path ? s.path+':'+s.line : 'line '+s.line;
+            console.log('    '+s.kind+' '+s.table+' at '+location);
+          }
         }
       }
       return;

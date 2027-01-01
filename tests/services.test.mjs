@@ -2,8 +2,8 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { serviceTrace } from '../lib/services.mjs';
 
@@ -11,7 +11,10 @@ function repo(t, files) {
   const root = mkdtempSync(join(tmpdir(), 'devcore local trace '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync('git', ['init','--quiet','--template=',root]);
-  for (const [path, content] of Object.entries(files)) writeFileSync(join(root, path),content);
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(root,path)), {recursive:true});
+    writeFileSync(join(root,path),content);
+  }
   return root;
 }
 
@@ -55,6 +58,81 @@ test('joins HTTP method and path, isolates callback scope, omits URLs and absolu
   for (const hidden of [project,api,'secretvalue','/orders','DELETE FROM','decoy']) {
     assert.equal(JSON.stringify(trace).includes(hidden),false);
   }
+});
+
+test('named ESM imports resolve within the route checkout and include handler and store locations', t => {
+  const project=repo(t,{
+    'client.js':'fetch("/jobs"); axios.post("/jobs", data)',
+    'handlers.ts':'export function list() { prisma.wrong.findMany() }'
+  });
+  const peer=repo(t,{
+    'api/routes.ts':[
+      'import { list as show, save } from "../handlers.js";',
+      'app.get("/jobs", check, show);',
+      'app.post("/jobs", save);'
+    ].join('\n'),
+    'handlers.ts':[
+      'throw new Error("never execute")',
+      'export async function list(req: Request, res: Response): Promise<Response> {',
+      '  return prisma.job.findMany()',
+      '}',
+      'export function save() {',
+      '  db.query("INSERT INTO jobs (id) VALUES ($1)")',
+      '}',
+      'function unrelated() { supabase.from("decoy") }'
+    ].join('\n')
+  });
+  const result=serviceTrace({project,peers:[peer],focus:'client.js'});
+  const path='handlers.ts';
+  assert.deepEqual(result.calls.map(c=>c.candidates),[
+    [{root:1,path:'api/routes.ts',line:2,handler:{path,line:2},stores:[{kind:'prisma',table:'job',line:3,path}]}],
+    [{root:1,path:'api/routes.ts',line:3,handler:{path,line:5},stores:[{kind:'sql',table:'jobs',line:6,path}]}]
+  ]);
+  assert.doesNotMatch(JSON.stringify(result),/decoy|wrong|INSERT|never execute|\/jobs/);
+  const cmd=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const output=execFileSync(process.execPath,[cmd,'services','--project',project,'--peer',peer,
+    '--focus','client.js'],{encoding:'utf8'});
+  assert.match(output,/    Handler handlers\.ts:5\r?\n    sql jobs at handlers\.ts:6/);
+  assert.doesNotMatch(output,/decoy|wrong|INSERT|never execute|\/jobs/);
+});
+
+test('unresolved or shadowed imports leave the route visible without handler evidence', t => {
+  const fn='export function read() { return prisma.decoy.findMany() }';
+  const cases=[
+    'import {read} from "./hidden";', 'import {read} from "./credentials";',
+    'import {read} from "./.hidden";', 'import {read} from "./otherRoot";',
+    'import {read} from "../outside";', 'import {read} from "./ambiguous";',
+    'import {read} from "./duplicate";', 'import {read} from "./barrel";',
+    'import {read} from "./local";', 'import {read} from "./good"+"Suffix";',
+    'import type {read} from "./good";', 'import {read} from "./good"; import {read} from "./otherRoot";',
+    'import {read} from "./good"; const read = () => {};',
+    'import {read} from "./good"; function mount(read) {'
+  ];
+  const project=repo(t,{
+    'client.js':cases.map((_,i)=>'fetch("/r'+i+'")').join(';'),
+    'hidden.js':fn,'credentials.js':fn,'.hidden.js':fn,'good.js':fn,
+    'ambiguous.js':fn,'ambiguous.ts':fn,'duplicate.js':fn+'\n'+fn,
+    'barrel.js':'export {read} from "./good"','local.js':fn.slice(7),
+    ...Object.fromEntries(cases.map((decl,i)=>['r'+i+'.js',decl+' app.get("/r'+i+'", read);'+(decl.endsWith('{')?'}':'')]))
+  });
+  const peer=repo(t,{'otherRoot.js':fn});
+  const result=serviceTrace({project,peers:[peer],focus:'client.js',exclusions:['hidden.js']});
+  assert.equal(result.calls.length,cases.length);
+  for (const [i,call] of result.calls.entries()) {
+    assert.equal(call.status,'matched');
+    assert.deepEqual(call.candidates,[{root:0,path:'r'+i+'.js',line:1,stores:[]}],cases[i]);
+  }
+});
+
+test('a JS handler cut off by the token limit cannot establish a unique export', t => {
+  const project=repo(t,{
+    'client.js':'fetch("/read")',
+    'route.js':'import {read} from "./source"; app.get("/read", read);',
+    'source.js':'export function read() { prisma.wrong.findMany() }'+';'.repeat(66000)
+  });
+  const [call]=serviceTrace({project,focus:'client.js'}).calls;
+  assert.equal(call.status,'partial');
+  assert.deepEqual(call.candidates,[{root:0,path:'route.js',line:1,stores:[]}]);
 });
 
 test('FastAPI handler + SQL, duplicate route ambiguity, and ignored siblings', t => {
