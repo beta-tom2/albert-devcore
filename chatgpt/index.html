@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f2">
+<title>Настройки для ChatGPT на русском · Albert DevCore</title>
+<link rel="canonical" href="https://beta-tom2.github.io/albert-devcore/chatgpt/">
+<meta property="og:url" content="https://beta-tom2.github.io/albert-devcore/chatgpt/">
+<meta property="og:title" content="Настройки для ChatGPT · Albert DevCore">
+<meta property="og:description" content="Одна инструкция и пример с двойным заказом. Попробуй на русском, без установки программ.">
+<meta property="og:site_name" content="Albert DevCore">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://beta-tom2.github.io/albert-devcore/devcore-review.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="765">
+<meta property="og:image:alt" content="DevCore selects a changed file and its related test in a sample Git project.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Скопируй инструкцию в проект ChatGPT и проверь её на задаче с двойным заказом. Установка программ и GitHub не нужны.">
+<link rel="stylesheet" href="../style.css">
+<style>
+.frame{width:min(1060px,90%)}
+.intro{max-width:820px;padding:52px 0 42px}
+:lang(ru) h1{font-size:clamp(39px,6.1vw,76px);margin:18px 0 24px;text-wrap:balance}
+.intro p{max-width:634px;font-size:clamp(17px,2.2vw,20px)}
+.panel{padding:0 6%;border-radius:16px}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.08;letter-spacing:-.04em;margin:12px 0 20px}
+.steps{display:grid;grid-template-columns:1fr 1.12fr;gap:6%;padding:0 0 50px;align-items:start}
+.steps section{min-width:0}
+.startup{line-height:1.55;color:var(--slate);font-size:17px}
+.panel h2{color:var(--mint);font-size:19px;letter-spacing:-.025em}
+.panel button{background:var(--mint);color:var(--ink);font-weight:bold;font-size:16px;justify-content:center;min-height:48px;width:100%;margin:22px 0 10px;padding:13px;border:0;border-radius:8px}
+.panel button:hover{background:#dbffbc}
+.panel p{color:#d7e5f7;font-size:15px;line-height:1.45}
+.panel .status{font-size:13px;min-height:22px;color:var(--mint);margin:0 0 8px;line-height:1.45}
+.kicker{letter-spacing:.02em}
+details{margin-top:0}
+summary{font-size:15px;color:#c2d7fc}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.52;font:15px/1.53 var(--mono);user-select:text}
+#task{margin:0 0 6px;padding:0}
+#prompt{margin-top:0}
+.panel .second{border-top:1px solid #405776;padding:20px 0 10px;margin:0}
+.steps a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#tip{font-size:15px;margin-top:22px}
+@media(max-width:820px){.frame{width:min(620px,90%)}.steps{grid-template-columns:1fr;gap:18px}.intro{padding:34px 0 25px}.steps .panel{grid-row:1}.intro h1{margin-top:14px}.steps .startup{font-size:16px}nav{gap:10px}}
+</style>
+</head>
+<body>
+<header class="frame"><a class="brand" href="../#ru"><span>Albert <strong>DevCore</strong></span></a>
+<nav><a href="https://github.com/beta-tom2/albert-devcore/blob/v1.0.0/docs/START_RU.md">GitHub ↗</a></nav></header>
+<main class="frame">
+<section class="intro">
+<div class="kicker">01 / Инструкции для ChatGPT</div>
+<h1>Пусть ChatGPT <em>проверит идею.</em></h1>
+<p>Попроси его разобраться в причине ошибки, предложить небольшое исправление и придумать тест. Для пробы хватит одного чата и двух сообщений.</p>
+</section>
+<div class="steps">
+<section>
+<h2>Как попробовать</h2>
+<div class="startup"><p>Отправь инструкцию первым сообщением в <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">новом чате</a>. Следом отправь пример с двумя заказами.</p>
+<p><strong>Как оценить ответ?</strong> Посмотри, предложил ли ChatGPT выяснить, сколько запросов ушло на сервер. Если один запрос создал два заказа, отключение кнопки после клика проблему не решит.</p>
+<h2>Как сохранить</h2>
+<p>В ChatGPT создай проект. Нажми <strong>⋯ → Настройки проекта → Инструкции</strong>. Вставь только первый блок и сохрани. Он будет действовать внутри проекта. Существующий текст лучше сохранить перед заменой.</p>
+<p id="tip">Это текст для чата. Он не подключает GitHub и не даёт доступа к файлам. <a href="https://help.openai.com/en/articles/10169521-projects-in-chatgpt">Справка OpenAI ↗</a></p></div>
+</section>
+<section class="panel" aria-label="Инструкция и пример">
+<h2 class="second" style="border:0">1. Настройка</h2>
+<p>Что уточнить, как проверить причину, с какого исправления начать и когда возразить.</p>
+<button type="button" data-id="prompt">Скопировать инструкцию</button>
+<p class="status" id="prompt-feedback" role="status"></p>
+<details><summary>Прочитать инструкцию целиком</summary><pre id="prompt">Работай со мной как опытный разработчик и продуктовый аналитик.
+Отвечай на языке запроса. Простые вопросы решай коротко.
+Если я предлагаю сложный путь, проверь, есть ли решение проще.
+Не соглашайся автоматически. Объясняй возражения на примерах.
+
+Для сложной задачи определи цель, ограничения и критерий успеха.
+Отделяй факты от догадок. Если данных мало, назови допущение.
+Спроси меня, только если ответ существенно изменит решение.
+
+При разборе ошибки предложи способ её повторить, назови вероятную
+причину и проверку, которая отличит её от других возможных причин.
+Начни с минимального исправления. Предложи тест на повтор ошибки.
+
+При ревью архитектуры покажи конкретную проблему, последствия
+и цену изменения. Сравни с вариантом оставить всё как есть.
+При разборе интерфейса пройди путь пользователя, проверь
+понятность действий, доступность, ошибки и пустые состояния.
+
+Если я прошу только анализ, ничего не меняй. Не придумывай
+доступ к файлам, результаты тестов и выполненные действия.
+Не запрашивай пароли и ключи. Для примеров используй вымышленные
+данные. В конце сложной задачи укажи, что проверено, что осталось
+неизвестным и какой следующий шаг принесёт больше всего пользы.</pre></details>
+<h2 class="second">2. Задача для проверки</h2>
+<pre id="task">В магазине иногда создаются два заказа за одно нажатие.
+Я предлагаю полностью переписать оформление заказа.
+Оцени идею. Пока ничего не меняй.</pre>
+<button type="button" data-id="task">Скопировать пример</button>
+<p class="status" id="task-feedback" role="status"></p>
+<noscript><p>Выдели нужный текст и скопируй вручную.</p></noscript>
+</section>
+</div>
+</main>
+<footer class="frame"><a href="../#ru">Демо для разработчиков ↗</a>
+<a href="https://github.com/beta-tom2/albert-devcore">Проект на GitHub · Star, если пригодилось ↗</a></footer>
+<script>
+for(const button of document.querySelectorAll('button[data-id]')){
+  button.addEventListener('click',async()=>{
+    const block=document.getElementById(button.dataset.id);
+    const status=document.getElementById(button.dataset.id+'-feedback');
+    document.querySelectorAll('.status').forEach(el=>el.textContent='');
+    try{
+      await navigator.clipboard.writeText(block.textContent);
+      status.textContent='Скопировано. Вставь в ChatGPT.';
+    }catch{
+      const details=block.closest('details');
+      if(details) details.open=true;
+      const selection=window.getSelection();
+      if(selection){
+        const range=document.createRange();
+        range.selectNodeContents(block);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      status.textContent='Скопируй выделенный текст вручную.';
+    }
+  });
+}
+</script>
+</body></html>
