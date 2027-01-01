@@ -1,5 +1,16 @@
 # Albert DevCore roadmap
 
+## 1.8 · Small edits and large-change checks
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Results and limitations](bench/compare/RELEASE_18.md)
+
+On two new Git cohorts the default ranked a correct partner in its first
+three suggestions on 57.12% of queries averaged by commit. The comparison
+was 56.77% for 1.7 and 50.64% for Repowise. All four pooled intervals
+against Repowise were positive. Each group separately included zero for
+first hits. Keep small-change first hits under review. The separate mass
+sample had 32 qualifying changes across 12 projects.
+
 ## 1.7 · Git history and review evidence
 
 [Подробный план на русском](docs/ROADMAP_RU.md) · [Measurements and limitations](bench/compare/RELEASE_17.md)
@@ -33,7 +44,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.5 · Symbols | Shipped. Scoped resolution for JS, TS, Python, Java, C#, Go, Rust and Kotlin | Controlled thresholds met. Check independent projects and harder dispatch cases |
 | 1.6 · Tests | Shipped. Revision fingerprints, per-case IDs and multi-file changes | [100 controlled patches](bench/compare/IMPACT_16.md) across four stacks. 136/136 links, zero false attributions. Compare independent projects and competing selectors next |
 | 1.7 · Recheck | Shipped. Two fresh Git groups, a replay and an integrated check of services, calls and coverage | Group G cleared the default parity thresholds. Group F and the pool did not. The other three areas still need independent paired field measurements |
-| Next | Investigate misses on small changes and filtered paths while preserving exclusions | Freeze a new evaluation before scoring. Include more mass changes and add paired external projects for the remaining tasks |
+| 1.8 · Git suggestions | Shipped. Bounded activity adjustment, small package clusters and a separate mass stress test | J and the pool met the parity thresholds. K missed by 0.07 points on the first suggestion |
+| Next | Investigate the loss of three first hits on small changes, then test on new projects and languages | Preserve exclusions and repeat paired field checks for service traces, calls and coverage |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

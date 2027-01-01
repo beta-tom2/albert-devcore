@@ -9,13 +9,22 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 ```
 
 Read `suggestions` first. The standalone command returns up to three paths.
-Version 1.7 combines recent activity with long-running co-edits. A
+Version 1.8 combines recent activity with long-running co-edits. A
 commit's contribution falls with the number of paths it touches. This
 penalty grows more slowly than in 1.4, so repeated changes across several
 layers retain more weight. A shared folder, package or matching test
 name can raise a candidate. Matching distinctive filenames get a 1.65×
 factor and a pair seen in a two-path change gets 1.17×. These factors
 can change the order even when there are three direct candidates. The score is a ranking signal, not a probability.
+
+After two or more edits of the focus touching up to five paths each,
+recent activity can break a tie. For instance, two helpers always changed
+together with a controller. One helper also changed several times recently
+on its own. It can rank first without gaining a single extra co-edit.
+Only changes touching at most 32 paths in the newest 1,501 inspected commits
+contribute to this activity term. The activity multiplier is capped at
+√2. The adjustment also discounts candidates whose shared edits were
+mostly old or large. It cannot introduce an unrelated path.
 
 Suppose you just edited `src/fare.ts`. It changed once with `ui/panel.ts`.
 Two *other* commits changed the panel with files in `src/`. A
@@ -32,11 +41,13 @@ A labeled structural suggestion can rank above a repeated pair.
 | --- | --- |
 | `recurring` | Two or more joint edits within the ordinary 96-path cap. |
 | `local-pair` | One joint edit of at most eight paths in a shared non-root directory. Check for coincidence. |
-| `context-pair` | One shared change up to 24 paths plus two other edits with folder peers, or one shared change up to 96 paths in the same non-root folder with independent support. |
+| `role-pair` | One shared change of up to five paths across folders with an identical distinctive filename, including extension. Generic names like `index.ts` are skipped. |
+| `context-pair` | One shared change of up to five paths plus a separate edit with a neighbor in the same non-root folder, one shared change up to 24 paths plus two other edits with folder peers, or one shared change up to 96 paths in the same non-root folder with independent support. |
+| `batch-module` | A change touching 97–4,096 paths included at most four admitted peers under the same package root. The suggested path is in another folder and has a different filename. |
 | `batch-peer` | A small subgroup shared at least twice in changes touching 201–4,096 paths. |
 | `batch-local` | A shared change of 9–4,096 paths contained at most four other admitted neighbors in this non-root folder. One such event is weak evidence. |
 | `layout-peer` | In a shared change of 9–4,096 paths, the same trailing folder and filename occurred across parallel paths. Distinctive filenames can also match across different folders. |
-| `folder-prior` | No direct focus edit in the first 200-path tier. A nearby file changed at least three times with others from this folder. |
+| `folder-prior` | No direct focus edit in the first 200-path tier. A path in this folder or package changed at least three times with others from this folder. |
 | `active-sibling` | A last resort in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |
 | `folder-history` | Zero observed joint edits within the forecast cap. At least two other commits touched the candidate alongside a different file in the exact focus folder. |
 | `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
@@ -51,7 +62,17 @@ root folder can supply evidence as well. The prior requires a non-root
 folder and sufficient recent activity. Candidate names always come from
 the admitted inventory. Change-size limits use all touched paths.
 
+Package roots follow `packages/<name>/`, `apps/<name>/`, `modules/<name>/`,
+`libs/<name>/` and `services/<name>/`. This is a path convention. Verify
+the link in code before treating it as a dependency.
+
 ### How to read large changes
+
+In a repo-wide change, only `packages/cart/view/form.ts` and
+`packages/cart/model/total.ts` changed in the cart package. DevCore can
+offer the second path as a tentative `batch-module` lead. It only fills
+an open slot. Exclusions apply before counting the package group.
+
 
 A 300-file update might include three paths ending in `src/index.ts` in
 three separate packages. This can produce a `layout-peer` suggestion with

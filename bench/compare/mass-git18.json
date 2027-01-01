@@ -1,0 +1,134 @@
+[
+  {
+    "project": "keystonejs/keystone",
+    "group": "mono",
+    "train": "c63b2c981157a40cf1beeafa617f1bf00fd74773",
+    "tip": "72a585a2590c966450f2f3e74cbdbf4d013d8afd",
+    "window": 200,
+    "events": 77,
+    "queries": 1613,
+    "large": 6,
+    "mass_queries": 984
+  },
+  {
+    "project": "chakra-ui/ark",
+    "group": "mono",
+    "train": "28a7d65288d92a6e74ca88138acee49883c8bb28",
+    "tip": "d1d013ebaaaac224321923232caebb79c2e26152",
+    "window": 200,
+    "events": 38,
+    "queries": 2081,
+    "large": 4,
+    "mass_queries": 1768
+  },
+  {
+    "project": "verdaccio/verdaccio",
+    "group": "mono",
+    "train": "57ca6b8581d5487d1f34fe9886efeeac63d51d8c",
+    "tip": "a5c3195d410b9ee42145c5ca47567904579ca983",
+    "window": 200,
+    "events": 49,
+    "queries": 858,
+    "large": 3,
+    "mass_queries": 565
+  },
+  {
+    "project": "expo/expo-cli",
+    "group": "mono",
+    "train": "80c9f81ee506891ce5f4cb390b9af55f96b3d2e2",
+    "tip": "adba9c9881c720f41044d3700d97d39edf009317",
+    "window": 200,
+    "events": 62,
+    "queries": 593,
+    "large": 3,
+    "mass_queries": 351
+  },
+  {
+    "project": "ReactiveX/rxjs",
+    "group": "mono",
+    "train": "0997b925d2d6e5ae92b07b9d1e1836b10f5469d4",
+    "tip": "aec0f5334fed5eda9b8bdad28836384a6690f731",
+    "window": 200,
+    "events": 17,
+    "queries": 622,
+    "large": 3,
+    "mass_queries": 478
+  },
+  {
+    "project": "jestjs/jest",
+    "group": "mono",
+    "train": "a5f29b4b9084486b740f2edd64ff04bc2b3d07b9",
+    "tip": "a397a7d40a86fd2cbdd68e2fdebb92b818ca0152",
+    "window": 200,
+    "events": 70,
+    "queries": 572,
+    "large": 2,
+    "mass_queries": 269
+  },
+  {
+    "project": "react-native-community/cli",
+    "group": "mono",
+    "train": "66bca2963e0d7e39277911bade843b78acc5ff11",
+    "tip": "6441f4d152e1e35370d97eb72c775ddd1f1ab4b1",
+    "window": 200,
+    "events": 39,
+    "queries": 566,
+    "large": 2,
+    "mass_queries": 409
+  },
+  {
+    "project": "facebook/lexical",
+    "group": "mono",
+    "train": "782884241e5d575156e611770d9dc13773a3f7c0",
+    "tip": "6aff1d0ad8d8aa04cb5a4359b9b6b3a5704ab49b",
+    "window": 200,
+    "events": 94,
+    "queries": 873,
+    "large": 2,
+    "mass_queries": 285
+  },
+  {
+    "project": "necolas/react-native-web",
+    "group": "mono",
+    "train": "a94544314fed9f3cf308a96d8cb312886181ee13",
+    "tip": "711aeea670d0127554021a6faa2460dd16e76025",
+    "window": 200,
+    "events": 76,
+    "queries": 736,
+    "large": 2,
+    "mass_queries": 312
+  },
+  {
+    "project": "bpmn-io/bpmn-js",
+    "group": "single",
+    "train": "46c6eb0b70fdd212368cee93ef64185cd45d908d",
+    "tip": "63ded60497b2e04586ab3b9d2d335d74bb2dcffc",
+    "window": 200,
+    "events": 46,
+    "queries": 709,
+    "large": 2,
+    "mass_queries": 423
+  },
+  {
+    "project": "redis/node-redis",
+    "group": "mono",
+    "train": "5e8b868b17ab673e8c7d249dd67917844bef1d39",
+    "tip": "b36f92e88aa568cd41634a4424038a5f46bb2da2",
+    "window": 200,
+    "events": 89,
+    "queries": 985,
+    "large": 2,
+    "mass_queries": 655
+  },
+  {
+    "project": "unocss/unocss",
+    "group": "mono",
+    "train": "99f22d133df8a6c573d763c99ffeba41d840ac07",
+    "tip": "6d9cff1029dc24a87a9dff025f8a15f2cd8b9f32",
+    "window": 200,
+    "events": 124,
+    "queries": 831,
+    "large": 1,
+    "mass_queries": 305
+  }
+]

@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.8.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.8.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.8.0/bench/compare/RELEASE_18.md)
+
+- Try [history --explain](https://github.com/beta-tom2/albert-devcore/blob/v1.8.0/docs/HISTORY.md) to spot matching filenames in small edits and small groups across folders in a package. Weak hints stay out of reading plans.
+- Recent activity affects ranking only after at least two edits to the focus touching up to five paths each. This addresses a regression found during the first evaluation.
+- In 1,195 held-out commits on 24 new JS/TS projects the mean top-three hit rate by commit was 57.12% vs 56.77% for 1.7 and 50.64% for Repowise 0.66.0. Small changes gained 11 top-three hits over 1.7 and lost three first hits.
+- Review results for 32 mass changes separately. The pooled confirmation led on all four estimates. Each group still had uncertainty on the first suggestion.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.8.0/devcore-portable-1.8.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.8.0/albert-devcore-1.8.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.8.0/devcore-skills-1.8.0.zip)
+
 ## 1.7.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.7.0/docs/PORTABLE_RU.md) · [Results and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.7.0/bench/compare/RELEASE_17.md)

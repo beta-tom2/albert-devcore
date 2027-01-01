@@ -457,3 +457,28 @@ test('1.7 CLI explains a large folder group without disclosing rejected paths or
   assert.deepEqual(JSON.parse(run('history','--classic','--json')).suggestions,[]);
   assert.equal(JSON.parse(run('plan','--history','--json')).history.matches,0);
 });
+
+test('1.8 CLI distinguishes name evidence from a weak package link and protects exclusions',t=>{
+  const f=fixture(t);
+  const a='packages/cart/view/amount.ts', b='packages/cart/core/amount.ts';
+  const c='packages/cart/model/summary.ts', d='packages/cart/model/omit.ts';
+  for (const dir of ['view','core','model']) mkdirSync(join(f.root,'packages/cart',dir),{recursive:true});
+  f.commit(1,'baseline.ts');
+  f.commit(2,a,c,d,'packages/cart/core/credentials.ts',...Array.from({length:98},(_,i)=>'shared'+i+'.ts'));
+  f.commit(3,a,b);
+  const cli=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const run=(...options)=>execFileSync(process.execPath,[cli,'history','--project',f.root,
+    '--focus',a,'--exclude',d,...options],{encoding:'utf8'});
+  const plain=run('--explain');
+  assert.match(plain,/matching filename/);
+  assert.match(plain,/small package group/);
+  const raw=run('--json','--explain');
+  assert.doesNotMatch(plain+raw,/credentials|omit\.ts|hidden-message|hidden-content/);
+  const data=JSON.parse(raw);
+  assert.deepEqual(data.matches,[]);
+  assert.deepEqual(data.suggestions.map(s=>[s.kind,s.path,s.count]),
+    [['role-pair',b,1],['batch-module',c,1]]);
+  assert.deepEqual(JSON.parse(run('--json','--exclude','packages/cart/model')).suggestions,
+    data.suggestions.slice(0,1));
+  assert.deepEqual(JSON.parse(run('--json','--classic')).suggestions,[]);
+});
