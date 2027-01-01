@@ -167,11 +167,10 @@ async function main([command, ...args]) {
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
-        const {reason,support,jointEdits,exactPairs,sharedWord} = d.firstChoice;
-        const evidence = reason === 'compact-pair' ? [
-          sharedWord && 'shared filename word in a small co-edit',
-          exactPairs && exactPairs+' two-file edit(s), weighted by recency'
-        ].filter(Boolean).join(' and ') : reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
+        const {reason,support,jointEdits,priorEdits} = d.firstChoice;
+        const evidence = reason === 'word-support' ?
+          'shared filename word, '+jointEdits+' joint edit'+(jointEdits===1?'':'s')+' vs '+priorEdits+' for the previous lead' :
+          reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
           (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
         console.log('First suggestion · '+evidence);
       }

@@ -7,7 +7,8 @@ const startScan=performance.now();
 const regular = trackedNames(process.cwd());
 const scanMs=performance.now()-startScan;
 const final = process.argv.includes('--final111');
-const pairs = process.argv.includes('--review112');
+const confirmed = process.argv.includes('--final112');
+const pairs = confirmed || process.argv.includes('--review112');
 const defaults = pairs || final || process.argv.includes('--review111');
 const admitted = defaults ? new Set(regular.records.map(item=>item.path)) : null;
 const release = process.argv.includes('--review110');
@@ -29,7 +30,7 @@ function rank(path) {
   }
   if (defaults || release || latest || current || process.argv.includes('--review17')) {
     const start=performance.now();
-    const forecast=pairs ? true : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
+    const forecast=confirmed ? true : pairs ? 'v112rc1' : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
     const normal=run(regular.records,{forecast});
     const elapsed=performance.now()-start;
     const options={forecast,followEdits:true};

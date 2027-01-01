@@ -18,14 +18,16 @@ def manifest():
 
 
 def exclusions(pins):
-    seen = final111.exclusions(pins)
-    previous = final111.manifest()
+    return exclude_previous(pins, final111.exclusions(pins), final111.manifest(), ("T", "U"))
+
+
+def exclude_previous(pins, seen, previous, cohorts):
     projects = {p["project"].casefold() for p in previous}
     revisions = {p[k] for p in previous for k in ("train", "tip")}
     require(not projects.intersection(p["project"].casefold() for p in pins), "Previously selected project")
     require(not revisions.intersection(p[k] for p in pins for k in ("train", "tip")), "Previous revision")
-    for group in ("t", "u"):
-        for row in read(f"group-{group}-results.jsonl"):
+    for group in cohorts:
+        for row in read(f"group-{group.lower()}-results.jsonl"):
             seen.update(row["commits"])
     return seen
 
@@ -59,6 +61,20 @@ def check_rows(rows, seen):
         require(low <= sum(g for g, _ in switches) <= high, "Switches contradict rare counts")
 
 
+def holdout(groups, pins, seen, fresh):
+    slots = [{k: p[k] for k in ("project", "group", "train", "tip")} for p in pins]
+    reserves, replacements = slots[24:], {}
+    a, b, pooled = fresh
+    for key, start in ((a, 0), (b, 12)):
+        rows = read(f"group-{key.lower()}-results.jsonl")
+        check_rows(rows, seen)
+        replacements.update(audit.review17.select(rows, slots[start:start+12], reserves))
+        audit.review18.check_sizes(rows, pins)
+        groups[key] = rows
+    groups[pooled] = sorted(groups[a] + groups[b], key=lambda row: row["project"].casefold())
+    return replacements
+
+
 def datasets(*, replays_only=False):
     prior, _ = final111.datasets()
     groups, replacements = {}, {}
@@ -69,23 +85,14 @@ def datasets(*, replays_only=False):
         groups[key] = rows
     if not replays_only:
         pins = manifest()
-        seen = exclusions(pins)
-        slots = [{k: p[k] for k in ("project", "group", "train", "tip")} for p in pins]
-        reserves = slots[24:]
-        for key, start in (("V", 0), ("W", 12)):
-            rows = read(f"group-{key.lower()}-results.jsonl")
-            check_rows(rows, seen)
-            replacements.update(audit.review17.select(rows, slots[start:start+12], reserves))
-            audit.review18.check_sizes(rows, pins)
-            groups[key] = rows
-        groups["VW"] = sorted(groups["V"] + groups["W"], key=lambda row: row["project"].casefold())
+        replacements = holdout(groups, pins, exclusions(pins), FRESH)
     return groups, replacements
 
 
-def analyze(rows, sample, full=True):
-    require(sample in FRESH or sample in REPLAYS, "Unknown sample")
-    result = audit.analyze(rows, sample, full, cohorts=FRESH[:2], baseline="111")
-    result["replay"] = sample in REPLAYS
+def analyze(rows, sample, full=True, *, fresh=FRESH, replays=REPLAYS):
+    require(sample in fresh or sample in replays, "Unknown sample")
+    result = audit.analyze(rows, sample, full, cohorts=fresh[:2], baseline="111")
+    result["replay"] = sample in replays
     two = audit.split_sizes(rows)["2"]
     summary = result["by_size"].get("2")
     result["two_first_vs_111"] = audit.first_gain(two, summary, full)
@@ -102,29 +109,34 @@ def analyze(rows, sample, full=True):
     return result
 
 
-def markdown(data, sizes):
-    lines = [audit.markdown(data, sizes, version="1.12", baseline="1.11", cohorts=FRESH[:2]), "",
+def markdown(data, sizes, *, fresh=FRESH):
+    lines = [audit.markdown(data, sizes, version="1.12", baseline="1.11", cohorts=fresh[:2]), "",
              "| Eligible files | First hits gained | First hits lost |", "| --- | ---: | ---: |"]
     for label, counts in data["switches"].items():
         lines.append(f"| {label} | {counts['gained']} | {counts['lost']} |")
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample", choices=FRESH + tuple(REPLAYS))
+def main(description, fresh, replays, collect):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--sample", choices=fresh + tuple(replays))
     parser.add_argument("--group", choices=["single", "mono"])
     parser.add_argument("--summary", action="store_true", help="Skip bootstrap")
     parser.add_argument("--by-size", action="store_true", help="Group by eligible change size, skip bootstrap")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    key = args.sample or "VW"
-    groups, substitutions = datasets(replays_only=key in REPLAYS)
+    key = args.sample or fresh[-1]
+    groups, substitutions = collect(replays_only=key in replays)
     if not any(vars(args).values()):
-        print("Verified 24 fresh histories and 84 separate 1.11 replays.", substitutions)
+        count = sum(len(groups[k]) for k in replays)
+        print(f"Verified 24 fresh histories and {count} separate 1.11 replays.", substitutions)
     else:
         selected = [r for r in groups[key] if not args.group or r["group"] == args.group]
-        data = analyze(selected, key, not (args.summary or args.by_size))
+        data = analyze(selected, key, not (args.summary or args.by_size), fresh=fresh, replays=replays)
         present = {r["project"] for r in selected}
         data["holdout_replacements"] = {k: v for k, v in substitutions.items() if v in present}
-        print(json.dumps(data, indent=2) if args.json else markdown(data, args.by_size))
+        print(json.dumps(data, indent=2) if args.json else markdown(data, args.by_size, fresh=fresh))
+
+
+if __name__ == "__main__":
+    main(__doc__, FRESH, REPLAYS, datasets)
