@@ -101,7 +101,7 @@ def verify(ext, fixture):
         elif ext in ("js","ts","tsx"):
             if ext != "js":
                 run("tsc","--target","es2020","--module","es2020","--jsx","react",
-                    "--jsxFactory","create","--skipLibCheck","--noEmitOnError",*sources)
+                    "--jsxFactory","create","--strict","false","--skipLibCheck","--noEmitOnError",*sources)
             output = run("node","run.js")
         elif ext == "go":
             output = run("go","run",".")

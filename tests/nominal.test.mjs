@@ -92,3 +92,14 @@ test('Java overloads with unknown argument types remain ambiguous and arity is b
   assert.equal(stats.truncated,true);
   assert.deepEqual(edges,[]);
 });
+
+test('C# block namespaces stay on the receiver and its inherited declarations', {skip:!python},()=>{
+  check({
+    'Tax.cs':`namespace Sales {
+public class Base { public int Rate(){return 1;} }
+public class Tax : Base {}
+}
+namespace Other { public class Base { public int Rate(){return 2;} } }`,
+    'Invoice.cs':'namespace Sales { class Invoice { int Get(Tax t){return t.Rate();} } }'
+  },[['Invoice.cs','Tax.cs',1,2]]);
+});

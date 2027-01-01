@@ -44,16 +44,14 @@ def ecma(f, ext, domain, start):
         f'export {{price as current}} from "./{domain}.js";',
         f'export {{bonus}} from "./{domain}.js";'])
     lines = [
-        f'import ceiling, {{rate, total as sum, count, tax as vat, credit, quote as offer}} from "./{domain}.js";',
+        f'import ceiling, {{rate as raw, total as subtotal, count, tax as vat, credit, quote as offer}} from "./{domain}.js";',
+        f'import {{rate, total as sum}} from "./{domain}.js";',
         f'import * as source from "./{domain}.js";',
         f'import {{current, bonus as extra}} from "./{domain}_api.js";',
         f'const local = {{cost() {{return {start+12};}}, tax() {{return {start+13};}}}};',
         f'function price() {{return {start+14};}}',
         'export function collect(rate = () => '+str(start+10)+', sum = () => '+str(start+11)+') {',
         '  return [']
-    # Preserve the imported alias and its shadow as separate bindings.
-    lines[0] = lines[0].replace('rate, total as sum', 'rate as raw, total as subtotal')
-    lines.insert(1, f'import {{rate, total as sum}} from "./{domain}.js";')
     if ext == 'tsx':
         lines.insert(3, 'function create(_type: unknown, _props: unknown, value: number) { return value; }')
     calls = [
@@ -208,8 +206,7 @@ def drivers(ext):
         return {"main.go":'package main\nimport "fmt"\nfunc main(){\n'+"\n".join(
             "for _, n := range "+d+"View() { fmt.Println(n) }" for d in DOMAINS)+"\n}"}
     if ext == "rs":
-        return {"main.rs":"\n".join(f"mod {d}; mod {d}_view;" for d in DOMAINS)
-                +"\nfn main() {\n"+"\n".join("for n in "+d+'_view::collect() { println!("{}", n); }'
+        return {"runner.inc":"fn main() {\n"+"\n".join("for n in "+d+'_view::collect() { println!("{}", n); }'
                                                 for d in DOMAINS)+"\n}"}
     if ext == "kt":
         return {"Run.kt":"fun main() {\n"+"\n".join(
@@ -229,6 +226,8 @@ def build(ext):
     f = Fixture(driver=drivers(ext))
     if ext == "go":
         f.source("go.mod", ["module shop.test", "", "go 1.20"])
+    if ext == "rs":
+        f.source("main.rs", [f"mod {d}; mod {d}_view;" for d in DOMAINS] + ['include!("runner.inc");'])
     for index, domain in enumerate(DOMAINS):
         start = 101 + 15*index
         if ext in ("js","ts","tsx"):

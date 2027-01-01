@@ -86,26 +86,29 @@ class Nominal:
 
     def context(self, i, node):
         outer = node.parent
-        parts, local, scope = [], False, None
+        parts, namespaces, local, scope = [], [], False, None
         for _ in range(48):
             if not outer:
                 context = join(self.packages[i], ".".join(reversed(parts))).rstrip(".")
                 if len(context)>1024:
                     self.partial = True
-                    return None,True,None
-                return context, local, scope
+                    return None,True,None,None
+                package = join(self.packages[i], ".".join(reversed(namespaces))).rstrip(".")
+                return context, local, scope, package
             if outer.type in TYPES or outer.type == "namespace_declaration":
                 label = text(outer.child_by_field_name("name") or child(outer,"type_identifier","simple_identifier","identifier","qualified_name"))
                 if not label:
-                    return None, True, None
+                    return None, True, None, None
                 parts.append(label)
+                if outer.type == "namespace_declaration":
+                    namespaces.append(label)
             if outer.type in FOREIGN:
                 local = True
             if not scope and outer.type in SCOPES:
                 scope = outer
             outer = outer.parent
         self.partial = True
-        return None, True, None
+        return None, True, None, None
 
     def use(self, i, lang, n):
         value = text(n).strip().rstrip(";").strip()
@@ -155,7 +158,7 @@ class Nominal:
         if k in {"import_declaration","import_header","using_directive","import"}:
             self.use(i,lang,n)
             return
-        context, nested, scope = self.context(i,n)
+        context, nested, scope, package = self.context(i,n)
         if context is None or nested:
             return
         if k in TYPES:
@@ -163,7 +166,7 @@ class Nominal:
             base = n.child_by_field_name("superclass") or child(n,"base_list","delegation_specifiers","delegation_specifier")
             match = re.fullmatch(rf"(?:extends\s+|:\s*)?({PATH})(?:\(\))?",text(base))
             if match and local:
-                self.bases[lang,join(context,local)] = i,match[1]
+                self.bases[lang,join(context,local)] = i,match[1],package
             return
         if k in PARAMS or k == "variable_declarator" or (lang=="kotlin" and k=="variable_declaration"):
             self.variable(i,n,scope)
@@ -184,11 +187,11 @@ class Nominal:
                 return
             info = call_info(n,lang,args)
             if info:
-                self.calls[i,n.start_byte] = context,info
+                self.calls[i,n.start_byte] = context,info,package
                 target = n.child_by_field_name("name") or n.child_by_field_name("function") or n.named_child(0)
                 return "call",info[1],(target or n).end_point.row+1
 
-    def candidates(self,i,typ):
+    def candidates(self,i,typ,package):
         first,_,tail = typ.partition(".")
         if first in self.names[i]:
             dest = self.names[i][first]
@@ -198,7 +201,7 @@ class Nominal:
         if len(self.wild[i])>32:
             self.partial = True
             return set()
-        return {join(base,typ) for base in self.wild[i] | {self.packages[i]}}
+        return {join(base,typ) for base in self.wild[i] | {package}}
 
     def lookup(self,lang,contexts,token,args):
         items = []
@@ -230,7 +233,7 @@ class Nominal:
         record = self.calls.get((i,offset))
         if not record:
             return [],"qualified"
-        context,(receiver,token,args) = record
+        context,(receiver,token,args),package = record
         field = receiver and receiver.startswith("this.")
         name = receiver.partition(".")[2] if field else receiver or token
         bindings = self.vars.get((i,name),())
@@ -242,11 +245,11 @@ class Nominal:
             typ = max(matches,key=lambda v:v[0])[2]
             if not typ or not receiver:
                 return [],"shadowed"
-            return self.lookup(lang,self.candidates(i,typ),token,args),"qualified"
+            return self.lookup(lang,self.candidates(i,typ,package),token,args),"qualified"
         if field:
             return [],"shadowed"
         if receiver and receiver!="this":
-            return self.lookup(lang,self.candidates(i,receiver),token,args),"qualified"
+            return self.lookup(lang,self.candidates(i,receiver,package),token,args),"qualified"
         local = self.lookup(lang,{context},token,args)
         if local or receiver:
             return local,"local"
