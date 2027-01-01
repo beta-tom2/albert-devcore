@@ -1,7 +1,7 @@
-name: Confirm the revised first choice on N and O
+name: Retry Puppeteer on the exact frozen window
 on:
   push:
-    branches: [bench/confirm19]
+    branches: [bench/again19]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        batch: ["0 12","1 13","2 14","3 15","4 16","5 17","6 18","7 19","8 20","9 21","10 22","11 23"]
+        batch: ["21"]
     steps:
       - uses: actions/checkout@v4
         with:
