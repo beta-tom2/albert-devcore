@@ -1,0 +1,30 @@
+name: Compare changed-line coverage with independent CPython line events
+on:
+  push:
+    branches: [bench/native-trace-19]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["native"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure project windows in isolation
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -B bench/compare/impact19.py
