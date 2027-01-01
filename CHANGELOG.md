@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.3.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.3.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.3.0/bench/compare/COHORT.md)
+
+- Run `history --explain` to see why a file has few recurring partners. Filter counts omit excluded names.
+- Check up to three suggestions. Repeated co-edits keep their original order. Test-name and shared-neighbor hints can fill empty slots in the standalone command.
+- Try `--module-tests` for folders with an index and a matching test. Opt into `--follow-edits` only if Git may compare local blobs, including excluded files.
+- On 688 held-out changes the default improved mean top-three hits per commit from 50.51% to 51.75%. Repowise 0.66.0 reached 59.80%. The default remains below target.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/devcore-portable-1.3.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/albert-devcore-1.3.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.3.0/devcore-skills-1.3.0.zip)
+
 ## 1.2.0 · 2027-01-01
 
 [Дорожная карта](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/docs/ROADMAP_RU.md) · [Как запустить](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/docs/PORTABLE_RU.md) · [Замеры](https://github.com/beta-tom2/albert-devcore/blob/v1.2.0/bench/compare/FIELD.md)
