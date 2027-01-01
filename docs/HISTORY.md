@@ -10,6 +10,38 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a group edit can change the first suggestion in 1.13
+
+Suppose you edited `core.ts` twice with `a.ts` and twice with `z.ts`.
+Both edits with `a.ts` involved only the pair. One edit with `z.ts`
+also changed `ui.ts`. The other involved only the pair. Seeing `z.ts`
+in both contexts can put it first. Run `history --explain` for the
+counts or read `diagnostics.firstChoice` with `--explain --json`.
+
+```json
+{"reason":"group-support","jointEdits":2,"groupEdits":1,"priorEdits":2}
+```
+
+DevCore compares each direct suggestion with the same 1.12 leader.
+A candidate with at least as many joint edits earns twice its weight
+once if it has evidence in both of the following settings.
+
+- A change of three to five paths with at least three admitted files.
+- Another co-edit of two or six to 200 paths.
+
+The size limit counts changes before filtering. The three admitted
+files must include the focus and the candidate. A hidden file cannot
+supply the third name. Counts exclude pure renames. Ties keep their
+order. `groupEdits` is part of `jointEdits`, so do not sum them.
+
+The old suggestions stay in the top three. If there is a gap, a file
+seen just once in a shared change of up to twelve paths with at least
+three admitted files can fill it when the two files share a named
+package. For example, `packages/shop/src/cart.ts` and
+`packages/shop/view/total.ts` share `packages/shop/`. A root folder
+alone does not qualify. This tentative hint is called `package-edit`.
+The planner, recurring pairs, classic mode and exclusions are unchanged.
+
 ### How 1.12 chooses the first file
 
 All 1.11 paths remain in the shortlist. Suppose `cartPrice.ts` has the
@@ -158,6 +190,7 @@ A labeled structural suggestion can rank above a repeated pair.
 | `word-pair` | One joint edit of up to 96 paths and a common filename word. |
 | `active-name` | A common filename word, same package scope and two or more separate edits of up to 12 paths. No direct pair within the 200-path candidate cap. |
 | `pair-link` | A recurring partner has an exact two-path change with another admitted file. Check `via` for the intermediate partner. |
+| `package-edit` | One group change with a peer in the same named package. Only fills vacancies. |
 | `sweep-pair` | An ordinary joint edit and at least one separate shared sweep. |
 | `sweep-active` | A shared sweep and two separate edits of up to 12 paths to a file in the same package scope. |
 | `active-sibling` | A fallback in a folder with at most twelve other files sharing the extension. At least two independent edits, or three if the focus was unseen. |

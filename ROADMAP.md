@@ -1,5 +1,14 @@
 # Albert DevCore roadmap
 
+## 1.13 · Changes to three to five files
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_113.md) · [Ranking](docs/HISTORY.md)
+
+First hits on changes to 3–5 eligible files increased by seven compared
+with 1.12. Removing any one project leaves at least two extra first hits.
+On all sizes, DevCore gained 22 first hits over 1.12 and trailed Repowise
+by 55. AB cleared all four comparison thresholds. AA missed all four.
+
 ## 1.12 · Two-file changes
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Both comparisons](bench/compare/RELEASE_112.md) · [Default ranking](docs/HISTORY.md)
@@ -109,8 +118,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.10 · Git | Shipped. Prioritize shared mass changes and offer a history-only switch for tracked outputs | P passed parity. Q missed it. The default retained the 1.9 top three on all measured queries |
 | 1.11 · Default Git history | Shipped. Retain all earlier choices, link exact pairs and show supporting evidence | T/U led on all four pooled estimates. T missed parity. No additional first hits on exact two-file changes |
 | 1.12 · First suggestions | Shipped. Preserve earlier files and use co-edit support to rank name matches | 528 of 1,120 first hits for pairs, versus 527 for 1.11 and 454 for Repowise |
-| Next | Investigate losses on 3–5 file changes and the concentration of gains in one project | Keep filters fixed and check gains by repository and independent cohort before drawing broader conclusions |
-
+| 1.13 · Group edits | Shipped. Retain prior hints and check evidence from different edit sizes | 1,203 first hits for 3–5 files vs 1,196 for 1.12 and 1,190 for Repowise. Overall lead remains unproven |
+| Next | Diagnose the 268 first-hit deficit on changes of 97+ files | Separate filtered queries from ranking misses without recording hidden paths. Protect small changes and test the frozen rule on independent groups |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

@@ -1,5 +1,7 @@
 # Comparing file discovery on the same small Git project
 
+[1.13 changes to 3–5 files](RELEASE_113.md) · [Frozen rules](PROTOCOL_113.md) · [Offline analysis](review113.py)
+
 [1.12 two-file results](RELEASE_112.md) · [First protocol](PROTOCOL_112.md) · [Confirmation](FINAL_112.md) · [Offline analysis](final112.py)
 
 [1.11 default Git comparison](RELEASE_111.md) · [First candidate](PROTOCOL_111.md) · [Final protocol](FINAL_111.md)

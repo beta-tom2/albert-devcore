@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.13.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.13.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.13.0/bench/compare/RELEASE_113.md)
+
+- Run `history --explain` to see why a file changed in a group of 3–5 and in another size can move up. A peer in the same package can fill an empty slot. The previous top three, recurring evidence and privacy filters are preserved.
+- On 3–5 files, first hits rose from 1,196 to 1,203 out of 3,099. Repowise 0.66.0 scored 1,190. On two files we lost one first hit against 1.12.
+- Across 17,981 queries on 48 independent projects, 1.13 gained 22 first hits and three top-three hits over 1.12. It led Repowise on three pooled estimates and trailed by 55 first hits. AB met all four superiority thresholds. AA missed all four.
+- The offline audit checks individual gains and losses, earlier commit overlap and sensitivity to leaving out each project. One overlapping history was replaced by the first eligible reserve.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.13.0/devcore-portable-1.13.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.13.0/albert-devcore-1.13.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.13.0/devcore-skills-1.13.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.13.0/SHA256SUMS.txt)
+
 ## 1.12.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.12.0/docs/PORTABLE_RU.md) · [Both Git comparisons](https://github.com/beta-tom2/albert-devcore/blob/v1.12.0/bench/compare/RELEASE_112.md)
