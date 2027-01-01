@@ -528,3 +528,62 @@ test('1.9 splits oversized Git logs without losing co-edits across the split', t
   assert.equal(result.matches.find(m=>m.path==='src/peer.ts').count,900);
   assert.equal(run(300).commits,300);
 });
+
+test('1.10 output inventory admits only narrow tracked names without changing planner access', t => {
+  const f=fixture(t);
+  const allowed=['dist/widget.min.js','app/build/index.cjs','bin/cli.mts','lib/DIST/view.tsx'];
+  const blocked=['dist/ignored.js','dist/apiKey.js','dist/credentials.js','dist/.hidden.ts',
+    'dist/accessToken.ts','dist/PRIVATE/user.ts','dist/PROD/pkg.js','dist/oauth/client.js',
+    'dist/clientKeyBundle.ts','dist/local.js','dist/auth-service.js','dist/SessionID.ts',
+    'dist/settings.js','dist/appConfig.ts','dist/.env.js','dist/env.prod.js',
+    'dist/passwordStore.js','dist/secret-token.js','dist/config/app.ts','dist/data.json',
+    'dist/widget.js.map','dist/archive.zip.ts.map','dist/vendor/pkg.js','node_modules/dist/pkg.js',
+    'vendor/build/widget.js','bin/coverage/summary.js','dist/.cache/lib.js','obj/dist/tool.ts',
+    'dist/user info.js','dist/api_key.json.js','dist/client-token.js'];
+  if (process.platform !== 'win32') blocked.push('dist/token\\path.ts','dist/odd\npath.ts','dist/meta:stream.ts');
+  for (const path of [...allowed,...blocked]) mkdirSync(join(f.root,path.slice(0,path.lastIndexOf('/'))),{recursive:true});
+  f.commit(1,'main.ts',...allowed,...blocked);
+  writeFileSync(join(f.root,'.gitignore'),'dist/ignored.js\n');
+  f.edit('dist/untracked.ts');
+  const hash=f.git('rev-parse','HEAD:main.ts').trim();
+  f.git('update-index','--add','--cacheinfo','120000,'+hash+',dist/link.js');
+  const scan=(opts=[],flag=false)=>trackedNames(f.root,opts,false,flag);
+  assert.deepEqual(scan().records,[{path:'main.ts'}]);
+  assert.equal(scan().filtered.outputs,allowed.length);
+  assert.deepEqual(scan(['dist/widget.min.js']).filtered,scan(['dist/missing.js']).filtered);
+  assert.deepEqual(scan(['dist/secret-token.js'],true).filtered,scan(['dist/missing.js'],true).filtered);
+  assert.deepEqual(scan([],true).records,[...allowed,'main.ts'].sort().map(path=>({path})));
+  assert.equal(scan([],true).filtered.outputs,undefined);
+  assert.ok(trackedNames(f.root,[],true).records.every(item=>item.path==='main.ts'));
+  assert.ok(filesIn(f.root).records.every(item=>item.path==='main.ts'));
+});
+
+test('1.10 CLI keeps tracked outputs opt-in, honors exclusions and separates blob and config permissions', t => {
+  const f=fixture(t);
+  mkdirSync(join(f.root,'dist'));
+  for (const day of [1,2,3]) f.commit(day,'price.ts','dist/price.min.js','dist/config.ts','dist/secret.ts','dist/total.js');
+  const cli=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const run=(mode,focus,...flags)=>execFileSync(process.execPath,[cli,mode,'--project',f.root,
+    '--focus',focus,...flags],{encoding:'utf8',stdio:'pipe'});
+  const data=(...flags)=>JSON.parse(run('history','price.ts','--json',...flags));
+  assert.equal(data().diagnostics.filtered,undefined);
+  assert.equal(data('--explain').diagnostics.filtered.outputs,2);
+  assert.equal(data('--public-names').matches.length,0);
+  assert.doesNotMatch(run('history','price.ts','--explain'),/dist\/|hidden-content|hidden-message/);
+  const opts=['--tracked-outputs','--explain','--exclude','DIST\\total.js'];
+  const result=data(...opts);
+  assert.deepEqual(result.matches.map(m=>[m.path,m.count]),[['dist/price.min.js',2]]);
+  assert.doesNotMatch(JSON.stringify(result)+run('history','price.ts',...opts),/secret\.ts|config\.ts|total\.js|hidden-content|hidden-message/);
+  assert.equal(data('--tracked-outputs','--exclude','DiST').matches.length,0);
+  assert.match(run('history','dist/price.min.js','--tracked-outputs'),/price\.ts/);
+  for (const name of ['dist/price.min.js','dist/secret.ts','dist/missing.js']) {
+    assert.throws(()=>run('history',name),e=>e.stderr.trim()==='Tracked path unavailable or excluded.');
+  }
+  for (const name of ['dist/secret.ts','dist/config.ts','dist/missing.js']) {
+    assert.throws(()=>run('history',name,'--tracked-outputs'),e=>e.stderr.trim()==='Tracked path unavailable or excluded.');
+  }
+  for (const flag of ['--public-names','--follow-edits']) {
+    assert.throws(()=>run('history','price.ts','--tracked-outputs',flag));
+  }
+  assert.throws(()=>run('plan','price.ts','--tracked-outputs'));
+});
