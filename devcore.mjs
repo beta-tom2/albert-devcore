@@ -17,7 +17,7 @@ const help = `DevCore | Local file selection with Node.js 20+
   --depth <1-8>     Trace consumers and dependencies (one hop by default).
   --symbol <name>   Trace possible calls. Use name@line for overloads. Requires --focus and --ast-python.
   --history         Look for repeated Git co-edits in 3,000 commits, up to 12,000 for a single sparse focus.
-  --explain         History only. Show aggregate reasons for missing recurring pairs.
+  --explain         History only. Explain recurring evidence and first-choice changes.
   --classic         History only. Restore the 1.3 order and its optional test lookup.
   --target-root <n> Services only. Match root 0 or a specific peer number.
   --module-tests    History only. Pair an index and a test inside one JS/TS module folder.
@@ -160,6 +160,9 @@ async function main([command, ...args]) {
       console.log('Inventory omitted · '+Object.entries(filtered).map(([k,n])=>n+' '+k).join(', '));
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
+      if (d.firstChoice) {
+        console.log('First suggestion · matching module name and '+d.firstChoice.jointEdits+' shared edit(s)');
+      }
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
     if (data.suggestions.length) console.log('Check first');

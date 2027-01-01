@@ -241,3 +241,55 @@ test('PowerShell rejects module searches, escaped roots, rebinding, wildcards, c
   };
   assert.deepEqual(read(files),[]);
 });
+
+test('component script blocks isolate JS requests, skip markup and preserve source offsets',()=>{
+  const files = {
+    'src/page.svelte': [
+      '<!-- <script>import "./ignored"</script> -->',
+      '<p>import "./ignored"</p>',
+      '<script context="module">',
+      'export { x } from "./api.js"; import "./init";',
+      '</script>',
+      '<script lang="ts">',
+      'const sample = `import "./ignored"`; /* import "./ignored" */',
+      'const widget = import("./Widget.vue");',
+      'import("./ignored" + v); import "./ambiguous";',
+      '</script>'
+    ].join('\n'),
+    'src/ignored.ts':'', 'src/api.ts':'', 'src/Widget.vue':'', 'src/init.mjs':'',
+    'src/ambiguous.ts':'', 'src/ambiguous/index.js':''
+  };
+  assert.deepEqual(targets(files),[
+    ['src/page.svelte','src/api.ts',4],['src/page.svelte','src/init.mjs',4],
+    ['src/page.svelte','src/Widget.vue',8]
+  ]);
+  assert.deepEqual(read({'page.vue':'<script>import "./x";'.concat('import "./x";'.repeat(512),'</script>'),'x.js':''}).at(-1),{truncated:true});
+});
+
+test('Rust use groups resolve individual modules and renamed items without a spurious parent',()=>{
+  const files = {
+    'src/lib.rs':'', 'src/store/mod.rs':'', 'src/store/price.rs':'', 'src/store/cart/mod.rs':'',
+    'src/store/sale.rs':'', 'src/store/sale/mod.rs':'',
+    'src/api.rs':'// facade\npub(crate) use crate::store::{\n price::compute as amount, // price\n cart::Item, sale::Coupon,\n};',
+    'src/store/view.rs':'use super::price::compute as total;\nuse super::{cart, sale};'
+  };
+  assert.deepEqual(targets(files),[
+    ['src/api.rs','src/store/price.rs',2],['src/api.rs','src/store/cart/mod.rs',2],
+    ['src/store/view.rs','src/store/price.rs',1],['src/store/view.rs','src/store/cart/mod.rs',2]
+  ]);
+  assert.deepEqual(read({'src/lib.rs':'use crate::{cart,\n'+ '\n'.repeat(64)+'order};','src/cart.rs':''}),[{truncated:true}]);
+  assert.deepEqual(read({'src/lib.rs':'use crate::{cart,','src/cart.rs':''}),[]);
+});
+
+test('non-script component content, incomplete blocks and ambiguous aliases are ignored',()=>{
+  assert.deepEqual(read({
+    'tsconfig.json':'{"compilerOptions":{"paths":{"@/*":["src/*","backup/*"]}}}',
+    'src/x.ts':'', 'backup/x.ts':'',
+    'app.vue':[
+      '<script type="application/json">import "./src/x"</script>',
+      '<script lang="coffee">import "./src/x"</script>',
+      '<script>import "@/x"</script>',
+      '<script>import "./src/x"'
+    ].join('\n')
+  }),[]);
+});

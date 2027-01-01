@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.9.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.9.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.9.0/bench/compare/RELEASE_19.md)
+
+- Try `history --explain` for matching module names across naming conventions. Only candidates in the existing shortlist can move up. Git now splits oversized log requests while preserving the 8 MiB per-command cap.
+- Follow four imports across TypeScript, Vue, Svelte and a test. Resolve flat Rust import groups with renamed items.
+- Across 8,013 queries on 23 new projects, first hits rose from 3,514 to 3,536. Repowise 0.66.0 reached 4,267. One Puppeteer window was recovered separately after fixing the reader.
+- On two Python projects, all 1,679 observed links between tests and changed lines matched an independent CPython trace. [Read the evidence and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.9.0/bench/compare/IMPACT_19.md).
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.9.0/devcore-portable-1.9.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.9.0/albert-devcore-1.9.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.9.0/devcore-skills-1.9.0.zip)
+
 ## 1.8.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.8.0/docs/PORTABLE_RU.md) · [Full evaluation](https://github.com/beta-tom2/albert-devcore/blob/v1.8.0/bench/compare/RELEASE_18.md)

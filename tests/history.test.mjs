@@ -31,7 +31,7 @@ function fixture(t) {
     const scan = filesIn(root, ['omit.py']);
     return historyHints(scan.git, scan.records, new Set(seeds), limit, options);
   }
-  return { root, git, edit, commit, hints };
+  return { root, git, edit, commit, hints, env };
 }
 
 test('requires repeated commits and only reports allowed current paths, even with spaces', t => {
@@ -481,4 +481,50 @@ test('1.8 CLI distinguishes name evidence from a weak package link and protects 
   assert.deepEqual(JSON.parse(run('--json','--exclude','packages/cart/model')).suggestions,
     data.suggestions.slice(0,1));
   assert.deepEqual(JSON.parse(run('--json','--classic')).suggestions,[]);
+});
+
+test('1.9 explains a change to the first suggestion without leaking commit metadata', t => {
+  const f=fixture(t);
+  const files=['src/cart-price.ts','src/model.ts','tests/cart_price.spec.ts'];
+  for (const dir of ['src','tests']) mkdirSync(join(f.root,dir));
+  for (const day of [1,2,3]) f.commit(day,...files);
+  const args=[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),'history','--project',f.root,'--focus',files[0]];
+  const cli=(...extra)=>execFileSync(process.execPath,[...args,...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--explain','--json'));
+  assert.equal(data.suggestions[0].path,files[2]);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'module-name',jointEdits:2});
+  const output=cli('--explain');
+  assert.match(output,/First suggestion .*matching module name/);
+  assert.doesNotMatch(output,/hidden-message|HiddenName|hidden-content|hidden@example/);
+  assert.doesNotMatch(cli(),/First suggestion/);
+});
+
+test('1.9 splits oversized Git logs without losing co-edits across the split', t => {
+  const f=fixture(t);
+  // Two reused trees create over 8 MiB of name/status records. No file
+  // content or large working directory is needed for the history scan.
+  const input=(args,data)=>execFileSync('git',['-C',f.root,...args],{
+    input:data, encoding:'utf8',stdio:'pipe',
+    env:f.env
+  }).trim();
+  const names=Array.from({length:92},(_,i)=>'shared_'+String(i).padStart(3,'0')+'x'.repeat(96)+'.ts');
+  const trees=['a','b'].map(text=>{
+    const blob=input(['hash-object','-w','--stdin'],text);
+    return input(['mktree'],['focus.ts','peer.ts',...names].map(name=>'100644 blob '+blob+'\t'+name+'\n').join(''));
+  });
+  const commands=[];
+  for (let i=0;i<901;i++) {
+    commands.push('commit refs/heads/split-history','committer Test <test@example.invalid> '+(1700000000+i)+' +0000',
+      'data 1','x','deleteall','M 040000 '+trees[i%2]+' src','');
+  }
+  input(['fast-import','--quiet'],commands.join('\n')+'\ndone\n');
+  f.git('symbolic-ref','HEAD','refs/heads/split-history');
+  f.git('read-tree','HEAD');
+  const {git,records}=trackedNames(f.root);
+  const run=limit=>historyHints(git,records,new Set(['src/focus.ts']),limit,{forecast:true});
+  const result=run(900);
+  assert.equal(result.unavailable,false);
+  assert.equal(result.commits,900);
+  assert.equal(result.matches.find(m=>m.path==='src/peer.ts').count,900);
+  assert.equal(run(300).commits,300);
 });
