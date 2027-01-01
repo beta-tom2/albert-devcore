@@ -1,0 +1,4057 @@
+{
+  "ai/nanoid": {
+    "candidates": 16,
+    "devcore": {
+      "answered": 12,
+      "hit_at_1": 9,
+      "hit_at_3": 10,
+      "predictions": {
+        "index.browser.js": [
+          "index.js",
+          "test/index.test.js",
+          "non-secure/index.js"
+        ],
+        "index.js": [
+          "test/index.test.js",
+          "index.browser.js",
+          "non-secure/index.js"
+        ],
+        "nanoid.js": [
+          "index.browser.js"
+        ],
+        "oxlint.config.ts": [],
+        "test/index.test.js": [
+          "index.js",
+          "test/non-secure.test.js",
+          "index.browser.js"
+        ],
+        "test/prebuild.js": [],
+        "url-alphabet/index.js": [
+          "non-secure/index.js",
+          "index.browser.js",
+          "index.js"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 16,
+      "targets": 28
+    },
+    "devcore_public_names": {
+      "answered": 12,
+      "hit_at_1": 9,
+      "hit_at_3": 10,
+      "predictions": {
+        "index.browser.js": [
+          "index.js",
+          "test/index.test.js",
+          "non-secure/index.js"
+        ],
+        "index.js": [
+          "test/index.test.js",
+          "index.browser.js",
+          "non-secure/index.js"
+        ],
+        "nanoid.js": [
+          "index.browser.js"
+        ],
+        "oxlint.config.ts": [],
+        "test/index.test.js": [
+          "index.js",
+          "test/non-secure.test.js",
+          "index.browser.js"
+        ],
+        "test/prebuild.js": [],
+        "url-alphabet/index.js": [
+          "non-secure/index.js",
+          "index.browser.js",
+          "index.js"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 16,
+      "targets": 28
+    },
+    "distinct_queries": 7,
+    "events": {
+      "05057d860107d47c09f356da8347179e2ce9c23c": [
+        "index.browser.js",
+        "nanoid.js",
+        "oxlint.config.ts",
+        "url-alphabet/index.js"
+      ],
+      "0b2cec58ffd5ddc45978bf75a3bab46f53c76128": [
+        "index.browser.js",
+        "index.js",
+        "test/index.test.js"
+      ],
+      "57a250cd7ed9c7df4748443a800df9e903d6c6f9": [
+        "index.browser.js",
+        "test/prebuild.js"
+      ],
+      "87f282154ddd6845d6f674e87fb5ea8e1d5c702e": [
+        "index.js",
+        "test/index.test.js"
+      ],
+      "ccb0e6ee5582eeb241ed3ea361eb98d5c5c7aea4": [
+        "index.browser.js",
+        "index.js",
+        "test/index.test.js"
+      ]
+    },
+    "qualifying_commits": 5,
+    "repowise": {
+      "answered": 12,
+      "hit_at_1": 9,
+      "hit_at_3": 10,
+      "predictions": {
+        "index.browser.js": [
+          "index.js",
+          "non-secure/index.js",
+          "test/index.test.js"
+        ],
+        "index.js": [
+          "test/index.test.js",
+          "index.browser.js",
+          "non-secure/index.js"
+        ],
+        "nanoid.js": [
+          "index.browser.js"
+        ],
+        "oxlint.config.ts": [],
+        "test/index.test.js": [
+          "index.js",
+          "test/non-secure.test.js",
+          "index.browser.js"
+        ],
+        "test/prebuild.js": [],
+        "url-alphabet/index.js": [
+          "non-secure/index.js",
+          "index.browser.js",
+          "index.js"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 16,
+      "targets": 28
+    },
+    "tip": "194748e3074ecf4252bde95afabf28141b83aade",
+    "training": "abe87963a7344fdaf6b90443e243904449707cfe",
+    "window": 50
+  },
+  "ai/size-limit": {
+    "candidates": 152,
+    "devcore": {
+      "answered": 41,
+      "hit_at_1": 7,
+      "hit_at_3": 20,
+      "predictions": {
+        "packages/esbuild-why/test/index.test.js": [
+          "packages/esbuild-why/index.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack-why/test/index.test.js"
+        ],
+        "packages/esbuild/index.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/esbuild-why/test/index.test.js"
+        ],
+        "packages/esbuild/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "packages/file/index.js": [
+          "packages/file/test/index.test.js",
+          "packages/time/test/index.test.js",
+          "packages/time/index.js"
+        ],
+        "packages/file/test/index.test.js": [
+          "packages/file/index.js",
+          "packages/time/test/index.test.js",
+          "packages/time/index.js"
+        ],
+        "packages/size-limit/calc.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/index.js"
+        ],
+        "packages/size-limit/create-help.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/create-reporter.js": [
+          "packages/size-limit/test/create-reporter.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/size-limit/get-config.js": [],
+        "packages/size-limit/index.d.ts": [
+          "packages/size-limit/calc.js"
+        ],
+        "packages/size-limit/load-plugins.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/load-plugins.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/parse-args.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/size-limit-error.js"
+        ],
+        "packages/size-limit/process-import.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/esbuild-why/index.js",
+          "packages/webpack-why/test/index.test.js"
+        ],
+        "packages/size-limit/size-limit-error.js": [
+          "packages/size-limit/test/size-limit-error.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/parse-args.js"
+        ],
+        "packages/size-limit/test/bin.test.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/file/test/index.test.js"
+        ],
+        "packages/size-limit/test/create-reporter.test.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/parse-args.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/test/get-config.test.js": [],
+        "packages/size-limit/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/index.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/size-limit/test/load-plugins.test.js": [
+          "packages/webpack-css/index.js",
+          "packages/size-limit/load-plugins.js",
+          "packages/size-limit/read-pkg-up.js"
+        ],
+        "packages/size-limit/test/run.test.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/calc.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/time/test/get-running-time.test.js": [
+          "packages/time/get-running-time.js",
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/webpack-why/test/fixtures/big.js": [],
+        "packages/webpack-why/test/index.test.js": [
+          "packages/webpack-css/test/index.test.js",
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild-why/test/index.test.js"
+        ],
+        "packages/webpack/index.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/time/index.js",
+          "packages/webpack/test/fixtures/esm/module.js"
+        ],
+        "packages/webpack/test/fixtures/cjs/big.js": [],
+        "packages/webpack/test/index.test.js": [
+          "packages/webpack/index.js",
+          "packages/size-limit/test/index.test.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "vitest.config.js": []
+      },
+      "queries": 64,
+      "recovered_at_3": 22,
+      "targets": 150
+    },
+    "devcore_public_names": {
+      "answered": 61,
+      "hit_at_1": 23,
+      "hit_at_3": 41,
+      "predictions": {
+        "packages/esbuild-why/test/index.test.js": [
+          "packages/esbuild-why/index.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack-why/test/index.test.js"
+        ],
+        "packages/esbuild/index.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/esbuild-why/test/index.test.js"
+        ],
+        "packages/esbuild/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "packages/file/index.js": [
+          "packages/file/test/index.test.js",
+          "packages/time/test/index.test.js",
+          "packages/time/index.js"
+        ],
+        "packages/file/test/index.test.js": [
+          "packages/file/index.js",
+          "packages/time/test/index.test.js",
+          "packages/time/index.js"
+        ],
+        "packages/size-limit/calc.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js"
+        ],
+        "packages/size-limit/create-help.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/create-reporter.js": [
+          "packages/size-limit/test/create-reporter.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/size-limit/get-config.js": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/parse-args.js",
+          "packages/size-limit/run.js"
+        ],
+        "packages/size-limit/index.d.ts": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/calc.js"
+        ],
+        "packages/size-limit/load-plugins.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/load-plugins.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/parse-args.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/process-import.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/esbuild/get-config.js",
+          "packages/webpack/get-config.js"
+        ],
+        "packages/size-limit/size-limit-error.js": [
+          "packages/size-limit/test/size-limit-error.test.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/test/bin.test.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/file/test/index.test.js"
+        ],
+        "packages/size-limit/test/create-reporter.test.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/get-config.test.js"
+        ],
+        "packages/size-limit/test/get-config.test.js": [
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/index.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/size-limit/test/load-plugins.test.js": [
+          "packages/webpack-css/index.js",
+          "packages/size-limit/load-plugins.js",
+          "packages/webpack/convert-config.js"
+        ],
+        "packages/size-limit/test/run.test.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/calc.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/time/test/get-running-time.test.js": [
+          "packages/time/get-running-time.js",
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/webpack-why/test/fixtures/big.js": [],
+        "packages/webpack-why/test/index.test.js": [
+          "packages/webpack-css/test/index.test.js",
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild-why/test/index.test.js"
+        ],
+        "packages/webpack/index.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/webpack/get-config.js",
+          "packages/time/index.js"
+        ],
+        "packages/webpack/test/fixtures/cjs/big.js": [],
+        "packages/webpack/test/index.test.js": [
+          "packages/webpack/get-config.js",
+          "packages/webpack/index.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "vitest.config.js": []
+      },
+      "queries": 64,
+      "recovered_at_3": 46,
+      "targets": 150
+    },
+    "distinct_queries": 27,
+    "events": {
+      "0a8011b91776773f4cfab2d75b27c834bce8c85e": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/test/create-reporter.test.js"
+      ],
+      "0c075138bb063c2f44e544ff4b2bda244e29ebd6": [
+        "packages/size-limit/create-help.js",
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/get-config.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "15adb26f4311b99403e706a7bf5d1c71115f63c1": [
+        "packages/webpack-why/test/fixtures/big.js",
+        "packages/webpack/test/fixtures/cjs/big.js",
+        "packages/webpack/test/index.test.js"
+      ],
+      "2b763e33a163ab6e0b1af36db879fad5360a78ef": [
+        "packages/esbuild-why/test/index.test.js",
+        "packages/size-limit/test/get-config.test.js",
+        "packages/size-limit/test/run.test.js",
+        "packages/time/test/get-running-time.test.js",
+        "packages/webpack-why/test/index.test.js",
+        "vitest.config.js"
+      ],
+      "2ba96cf3d19272324bde3eda3a03ca1ccf2bc472": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/index.d.ts",
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/index.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "4207575c999bfd9f82e0d8449e3ecf4492cb3f63": [
+        "packages/file/index.js",
+        "packages/file/test/index.test.js"
+      ],
+      "464d07d74dbda14d4be94a8d3caf2a798e2d3981": [
+        "packages/size-limit/create-reporter.js",
+        "packages/size-limit/get-config.js"
+      ],
+      "4c05c857f781e98eb97a445fc4ea8598c0680f9e": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "56099b8edf02b649d5cd1bc69a1d8cab3903c0ab": [
+        "packages/size-limit/create-help.js",
+        "packages/size-limit/create-reporter.js"
+      ],
+      "67eca850f776bd8a528a4f660e448e42662536e1": [
+        "packages/size-limit/load-plugins.js",
+        "packages/size-limit/test/load-plugins.test.js"
+      ],
+      "77ea1c0aec9224017a02e37bb19b019846f0c7bf": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/size-limit-error.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "7830ec90a03cc8fd63cf4d486cd7a201e935ffd2": [
+        "packages/size-limit/calc.js",
+        "packages/size-limit/test/index.test.js"
+      ],
+      "7e407168ca2a66bb4f7aba80e0a9831cabbdcc5d": [
+        "packages/esbuild/index.js",
+        "packages/size-limit/test/bin.test.js",
+        "packages/webpack/index.js"
+      ],
+      "89076f5302e34b8d0ea31023db3b15752ec1000c": [
+        "packages/esbuild/test/index.test.js",
+        "packages/size-limit/process-import.js"
+      ],
+      "8afbde166d38a4086c1bd4f051e0ed5a112c644b": [
+        "packages/esbuild/index.js",
+        "packages/webpack/index.js"
+      ],
+      "97cd39c046da87372edfdd7c56b2ce9c7f0903dd": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "a2dbe11d3176c0e73ad808ee544f490345003f65": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "be95cd6a78fbb8ff51a121eb5692b306cfa58773": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "c0f35187223bb337c8dd7ecd04b42c05afc29d47": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "c83d13a4837e1a83f88ae96e31959e4f820e3edd": [
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/get-config.test.js"
+      ],
+      "d90e982314ec263440b4fa6514963c45b704b0a1": [
+        "packages/size-limit/test/load-plugins.test.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "d9302d6e39aa3f0f860b36a7092a14f6cb004a15": [
+        "packages/size-limit/parse-args.js",
+        "packages/size-limit/test/run.test.js"
+      ],
+      "db5e3de586950abb501aece615fefebe963f5319": [
+        "packages/esbuild/index.js",
+        "packages/esbuild/test/index.test.js"
+      ],
+      "f6827f7409cfc03519659a237d85b09c3a76434b": [
+        "packages/size-limit/get-config.js",
+        "packages/size-limit/test/get-config.test.js"
+      ]
+    },
+    "qualifying_commits": 24,
+    "repowise": {
+      "answered": 62,
+      "hit_at_1": 27,
+      "hit_at_3": 39,
+      "predictions": {
+        "packages/esbuild-why/test/index.test.js": [
+          "packages/esbuild-why/index.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/esbuild/index.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/esbuild/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "packages/file/index.js": [
+          "packages/file/test/index.test.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/webpack/index.js"
+        ],
+        "packages/file/test/index.test.js": [
+          "packages/file/index.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/time/test/index.test.js"
+        ],
+        "packages/size-limit/calc.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js"
+        ],
+        "packages/size-limit/create-help.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/run.js"
+        ],
+        "packages/size-limit/create-reporter.js": [
+          "packages/size-limit/test/create-reporter.test.js",
+          "packages/size-limit/create-help.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/get-config.js": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/size-limit-error.js",
+          "packages/size-limit/parse-args.js"
+        ],
+        "packages/size-limit/index.d.ts": [
+          "packages/size-limit/test/get-config.test.js",
+          "packages/size-limit/get-config.js",
+          "fixtures/glob/a2.js"
+        ],
+        "packages/size-limit/load-plugins.js": [
+          "packages/size-limit/test/load-plugins.test.js",
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/parse-args.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/process-import.js": [
+          "packages/esbuild/test/index.test.js",
+          "packages/webpack/get-config.js",
+          "packages/esbuild/get-config.js"
+        ],
+        "packages/size-limit/size-limit-error.js": [
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/size-limit-error.test.js",
+          "packages/size-limit/parse-args.js"
+        ],
+        "packages/size-limit/test/bin.test.js": [
+          "packages/size-limit/run.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-help.js"
+        ],
+        "packages/size-limit/test/create-reporter.test.js": [
+          "packages/size-limit/create-reporter.js",
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/get-config.test.js"
+        ],
+        "packages/size-limit/test/get-config.test.js": [
+          "packages/size-limit/get-config.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/size-limit/create-reporter.js"
+        ],
+        "packages/size-limit/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/run.test.js"
+        ],
+        "packages/size-limit/test/load-plugins.test.js": [
+          "packages/webpack-css/index.js",
+          "packages/size-limit/load-plugins.js",
+          "packages/esbuild-why/index.js"
+        ],
+        "packages/size-limit/test/run.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/run.js"
+        ],
+        "packages/time/test/get-running-time.test.js": [
+          "packages/time/get-running-time.js",
+          "packages/size-limit/test/run.test.js",
+          "packages/webpack/test/index.test.js"
+        ],
+        "packages/webpack-why/test/fixtures/big.js": [],
+        "packages/webpack-why/test/index.test.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/webpack-css/test/index.test.js",
+          "packages/esbuild/test/index.test.js"
+        ],
+        "packages/webpack/index.js": [
+          "packages/webpack/test/index.test.js",
+          "packages/webpack/get-config.js",
+          "packages/time/index.js"
+        ],
+        "packages/webpack/test/fixtures/cjs/big.js": [
+          "packages/esbuild/test/fixtures/esm/file.js",
+          "packages/esbuild/test/fixtures/esm/small.js",
+          "packages/webpack/convert-config.js"
+        ],
+        "packages/webpack/test/index.test.js": [
+          "packages/size-limit/test/run.test.js",
+          "packages/esbuild/test/index.test.js",
+          "packages/size-limit/test/index.test.js"
+        ],
+        "vitest.config.js": []
+      },
+      "queries": 64,
+      "recovered_at_3": 47,
+      "targets": 150
+    },
+    "tip": "be95cd6a78fbb8ff51a121eb5692b306cfa58773",
+    "training": "7b5ec5015c10a01f1e7c74c633176e86865b255a",
+    "window": 50
+  },
+  "expressjs/express": {
+    "candidates": 141,
+    "devcore": {
+      "answered": 228,
+      "hit_at_1": 162,
+      "hit_at_3": 192,
+      "predictions": {
+        "examples/auth/index.js": [],
+        "examples/content-negotiation/db.js": [
+          "examples/content-negotiation/users.js",
+          "examples/content-negotiation/index.js",
+          "examples/route-separation/site.js"
+        ],
+        "examples/content-negotiation/index.js": [
+          "test/acceptance/content-negotiation.js",
+          "examples/content-negotiation/users.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/content-negotiation/users.js": [
+          "examples/content-negotiation/db.js",
+          "examples/content-negotiation/index.js"
+        ],
+        "examples/cookie-sessions/index.js": [
+          "examples/cookies/index.js",
+          "examples/error-pages/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/cookies/index.js": [
+          "test/acceptance/cookies.js",
+          "examples/error-pages/index.js",
+          "examples/cookie-sessions/index.js"
+        ],
+        "examples/downloads/index.js": [
+          "test/acceptance/downloads.js",
+          "lib/response.js",
+          "test/res.attachment.js"
+        ],
+        "examples/ejs/index.js": [
+          "examples/route-middleware/index.js",
+          "test/acceptance/ejs.js",
+          "examples/markdown/index.js"
+        ],
+        "examples/error-pages/index.js": [
+          "examples/cookies/index.js",
+          "examples/cookie-sessions/index.js",
+          "examples/params/index.js"
+        ],
+        "examples/error/index.js": [
+          "examples/view-locals/user.js",
+          "examples/web-service/index.js",
+          "examples/view-locals/index.js"
+        ],
+        "examples/hello-world/index.js": [
+          "examples/online/index.js",
+          "examples/route-map/index.js",
+          "examples/view-constructor/index.js"
+        ],
+        "examples/markdown/index.js": [
+          "examples/view-constructor/github-view.js",
+          "examples/view-constructor/index.js",
+          "test/app.render.js"
+        ],
+        "examples/multi-router/controllers/api_v1.js": [
+          "examples/multi-router/controllers/api_v2.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/controllers/api_v2.js": [
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/index.js": [
+          "test/acceptance/multi-router.js",
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/controllers/api_v2.js"
+        ],
+        "examples/mvc/controllers/main/index.js": [
+          "examples/mvc/db.js",
+          "examples/mvc/controllers/user-pet/index.js",
+          "examples/mvc/controllers/user/index.js"
+        ],
+        "examples/mvc/controllers/pet/index.js": [
+          "test/acceptance/mvc.js",
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "examples/mvc/controllers/user-pet/index.js": [
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "examples/mvc/controllers/user/index.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/lib/boot.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/mvc/db.js": [
+          "examples/mvc/controllers/main/index.js",
+          "examples/mvc/controllers/user-pet/index.js",
+          "examples/mvc/controllers/user/index.js"
+        ],
+        "examples/mvc/index.js": [
+          "test/acceptance/mvc.js",
+          "examples/mvc/lib/boot.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/mvc/lib/boot.js": [
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/online/index.js": [
+          "examples/search/index.js",
+          "examples/hello-world/index.js",
+          "examples/route-map/index.js"
+        ],
+        "examples/params/index.js": [
+          "test/acceptance/params.js",
+          "examples/cookies/index.js",
+          "examples/error-pages/index.js"
+        ],
+        "examples/resource/index.js": [
+          "examples/route-middleware/index.js",
+          "examples/route-map/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/route-map/index.js": [
+          "examples/route-middleware/index.js",
+          "examples/resource/index.js",
+          "examples/error/index.js"
+        ],
+        "examples/route-middleware/index.js": [
+          "examples/ejs/index.js",
+          "examples/resource/index.js",
+          "examples/route-map/index.js"
+        ],
+        "examples/route-separation/index.js": [
+          "examples/route-separation/user.js",
+          "examples/mvc/index.js",
+          "examples/downloads/index.js"
+        ],
+        "examples/route-separation/post.js": [
+          "examples/route-separation/user.js",
+          "examples/route-separation/index.js",
+          "examples/route-separation/site.js"
+        ],
+        "examples/route-separation/site.js": [
+          "examples/mvc/controllers/main/index.js",
+          "examples/mvc/db.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/route-separation/user.js": [
+          "examples/route-separation/index.js",
+          "examples/route-separation/post.js",
+          "examples/cookies/index.js"
+        ],
+        "examples/search/index.js": [
+          "examples/online/index.js",
+          "examples/search/public/client.js",
+          "examples/error/index.js"
+        ],
+        "examples/search/public/client.js": [
+          "examples/search/index.js",
+          "examples/route-separation/site.js",
+          "examples/mvc/controllers/main/index.js"
+        ],
+        "examples/session/index.js": [],
+        "examples/session/redis.js": [],
+        "examples/static-files/index.js": [
+          "examples/route-separation/index.js",
+          "examples/error-pages/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/vhost/index.js": [
+          "lib/response.js",
+          "examples/error/index.js",
+          "examples/cookie-sessions/index.js"
+        ],
+        "examples/view-constructor/github-view.js": [
+          "examples/markdown/index.js",
+          "examples/view-constructor/index.js",
+          "test/app.render.js"
+        ],
+        "examples/view-constructor/index.js": [
+          "examples/web-service/index.js",
+          "test/acceptance/web-service.js",
+          "examples/markdown/index.js"
+        ],
+        "examples/view-locals/index.js": [
+          "examples/error/index.js",
+          "examples/web-service/index.js",
+          "examples/view-locals/user.js"
+        ],
+        "examples/view-locals/user.js": [
+          "examples/error/index.js",
+          "examples/view-locals/index.js",
+          "examples/route-separation/post.js"
+        ],
+        "examples/web-service/index.js": [
+          "test/acceptance/web-service.js",
+          "examples/error/index.js",
+          "examples/view-locals/index.js"
+        ],
+        "lib/application.js": [
+          "lib/response.js",
+          "lib/utils.js",
+          "test/app.use.js"
+        ],
+        "lib/express.js": [
+          "test/exports.js",
+          "lib/application.js",
+          "lib/response.js"
+        ],
+        "lib/request.js": [
+          "test/req.ips.js",
+          "lib/response.js",
+          "test/req.protocol.js"
+        ],
+        "lib/response.js": [
+          "test/res.redirect.js",
+          "test/res.send.js",
+          "test/res.jsonp.js"
+        ],
+        "lib/utils.js": [
+          "test/utils.js",
+          "test/req.query.js",
+          "lib/response.js"
+        ],
+        "lib/view.js": [
+          "lib/application.js",
+          "test/app.engine.js",
+          "lib/utils.js"
+        ],
+        "test/Route.js": [
+          "test/Router.js",
+          "test/app.route.js",
+          "lib/utils.js"
+        ],
+        "test/Router.js": [
+          "test/app.use.js",
+          "test/Route.js",
+          "test/app.router.js"
+        ],
+        "test/acceptance/auth.js": [],
+        "test/acceptance/content-negotiation.js": [
+          "examples/content-negotiation/index.js",
+          "test/acceptance/ejs.js",
+          "test/req.path.js"
+        ],
+        "test/acceptance/cookie-sessions.js": [],
+        "test/acceptance/cookies.js": [
+          "examples/cookies/index.js",
+          "test/acceptance/downloads.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/downloads.js": [
+          "examples/downloads/index.js",
+          "test/acceptance/cookies.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/ejs.js": [
+          "examples/ejs/index.js",
+          "test/acceptance/content-negotiation.js",
+          "test/acceptance/web-service.js"
+        ],
+        "test/acceptance/error-pages.js": [
+          "test/acceptance/error.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/acceptance/error.js": [
+          "test/acceptance/error-pages.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/acceptance/hello-world.js": [],
+        "test/acceptance/markdown.js": [
+          "test/acceptance/resource.js",
+          "test/acceptance/params.js",
+          "test/acceptance/error.js"
+        ],
+        "test/acceptance/multi-router.js": [
+          "examples/multi-router/index.js"
+        ],
+        "test/acceptance/mvc.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "test/acceptance/params.js": [
+          "examples/params/index.js",
+          "test/acceptance/resource.js",
+          "test/acceptance/mvc.js"
+        ],
+        "test/acceptance/resource.js": [
+          "test/acceptance/params.js",
+          "test/acceptance/cookies.js",
+          "test/acceptance/downloads.js"
+        ],
+        "test/acceptance/route-map.js": [],
+        "test/acceptance/route-separation.js": [],
+        "test/acceptance/vhost.js": [],
+        "test/acceptance/web-service.js": [
+          "examples/web-service/index.js",
+          "examples/view-constructor/index.js",
+          "test/acceptance/ejs.js"
+        ],
+        "test/app.all.js": [
+          "test/app.router.js",
+          "test/app.head.js",
+          "test/app.use.js"
+        ],
+        "test/app.engine.js": [
+          "lib/application.js",
+          "lib/view.js",
+          "test/app.render.js"
+        ],
+        "test/app.head.js": [
+          "lib/response.js",
+          "lib/application.js",
+          "test/app.all.js"
+        ],
+        "test/app.js": [
+          "lib/application.js",
+          "test/app.param.js",
+          "test/req.range.js"
+        ],
+        "test/app.listen.js": [
+          "lib/application.js",
+          "test/app.router.js",
+          "test/app.options.js"
+        ],
+        "test/app.locals.js": [
+          "lib/application.js",
+          "test/app.use.js",
+          "lib/response.js"
+        ],
+        "test/app.options.js": [
+          "test/Router.js",
+          "test/app.router.js",
+          "lib/application.js"
+        ],
+        "test/app.param.js": [
+          "test/express.static.js",
+          "test/Router.js",
+          "test/app.js"
+        ],
+        "test/app.render.js": [
+          "lib/application.js",
+          "test/res.render.js",
+          "test/app.engine.js"
+        ],
+        "test/app.request.js": [
+          "test/app.response.js",
+          "test/req.get.js",
+          "test/res.render.js"
+        ],
+        "test/app.response.js": [
+          "lib/express.js",
+          "test/app.request.js",
+          "test/req.path.js"
+        ],
+        "test/app.route.js": [
+          "test/app.router.js",
+          "test/Router.js",
+          "test/Route.js"
+        ],
+        "test/app.router.js": [
+          "lib/utils.js",
+          "test/app.route.js",
+          "test/res.format.js"
+        ],
+        "test/app.routes.error.js": [
+          "test/res.send.js",
+          "examples/search/index.js",
+          "test/req.xhr.js"
+        ],
+        "test/app.use.js": [
+          "lib/application.js",
+          "test/Router.js",
+          "test/app.router.js"
+        ],
+        "test/config.js": [],
+        "test/exports.js": [
+          "lib/express.js",
+          "test/express.json.js",
+          "test/app.param.js"
+        ],
+        "test/express.json.js": [
+          "test/express.raw.js",
+          "test/express.text.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.raw.js": [
+          "test/express.text.js",
+          "test/express.json.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.static.js": [
+          "test/app.param.js",
+          "test/support/utils.js",
+          "test/express.raw.js"
+        ],
+        "test/express.text.js": [
+          "test/express.raw.js",
+          "test/express.json.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.urlencoded.js": [
+          "test/express.raw.js",
+          "test/express.text.js",
+          "test/express.json.js"
+        ],
+        "test/middleware.basic.js": [
+          "test/res.status.js",
+          "test/res.sendFile.js",
+          "test/res.format.js"
+        ],
+        "test/regression.js": [
+          "test/req.path.js",
+          "test/app.request.js",
+          "test/app.response.js"
+        ],
+        "test/req.accepts.js": [
+          "lib/request.js",
+          "lib/utils.js",
+          "test/utils.js"
+        ],
+        "test/req.acceptsCharsets.js": [
+          "lib/request.js",
+          "test/req.acceptsEncodings.js",
+          "test/req.query.js"
+        ],
+        "test/req.acceptsEncodings.js": [
+          "test/req.acceptsLanguages.js",
+          "test/req.acceptsCharsets.js",
+          "test/app.router.js"
+        ],
+        "test/req.acceptsLanguages.js": [
+          "test/req.acceptsEncodings.js",
+          "test/app.options.js",
+          "test/req.acceptsCharsets.js"
+        ],
+        "test/req.baseUrl.js": [],
+        "test/req.fresh.js": [
+          "test/req.stale.js",
+          "lib/request.js",
+          "test/res.send.js"
+        ],
+        "test/req.get.js": [
+          "lib/request.js",
+          "test/app.request.js",
+          "test/res.render.js"
+        ],
+        "test/req.host.js": [
+          "lib/request.js",
+          "test/req.ip.js",
+          "test/req.ips.js"
+        ],
+        "test/req.hostname.js": [
+          "lib/request.js",
+          "test/res.sendStatus.js",
+          "test/res.vary.js"
+        ],
+        "test/req.ip.js": [
+          "test/res.sendFile.js",
+          "test/app.use.js",
+          "lib/application.js"
+        ],
+        "test/req.ips.js": [
+          "lib/request.js",
+          "test/req.ip.js",
+          "test/req.host.js"
+        ],
+        "test/req.is.js": [
+          "lib/request.js",
+          "test/res.set.js",
+          "test/res.jsonp.js"
+        ],
+        "test/req.path.js": [
+          "test/regression.js",
+          "test/app.request.js",
+          "test/app.response.js"
+        ],
+        "test/req.protocol.js": [
+          "lib/request.js",
+          "test/req.secure.js",
+          "test/res.redirect.js"
+        ],
+        "test/req.query.js": [
+          "lib/utils.js",
+          "lib/application.js",
+          "test/app.router.js"
+        ],
+        "test/req.range.js": [
+          "lib/request.js",
+          "test/app.js",
+          "test/app.param.js"
+        ],
+        "test/req.route.js": [
+          "test/app.router.js",
+          "test/app.all.js",
+          "test/app.js"
+        ],
+        "test/req.secure.js": [
+          "lib/request.js",
+          "test/req.protocol.js",
+          "test/req.path.js"
+        ],
+        "test/req.signedCookies.js": [
+          "test/res.cookie.js",
+          "lib/response.js",
+          "test/app.param.js"
+        ],
+        "test/req.stale.js": [
+          "test/req.fresh.js",
+          "test/res.send.js",
+          "test/res.set.js"
+        ],
+        "test/req.subdomains.js": [
+          "lib/request.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/req.xhr.js": [
+          "test/app.routes.error.js",
+          "test/app.param.js",
+          "test/app.js"
+        ],
+        "test/res.append.js": [
+          "lib/response.js",
+          "test/app.request.js",
+          "test/req.get.js"
+        ],
+        "test/res.attachment.js": [
+          "lib/utils.js",
+          "lib/response.js",
+          "test/res.send.js"
+        ],
+        "test/res.clearCookie.js": [
+          "lib/response.js",
+          "test/res.cookie.js",
+          "lib/application.js"
+        ],
+        "test/res.cookie.js": [
+          "lib/response.js",
+          "test/res.clearCookie.js",
+          "test/req.signedCookies.js"
+        ],
+        "test/res.download.js": [
+          "lib/response.js",
+          "test/res.sendFile.js",
+          "test/express.raw.js"
+        ],
+        "test/res.format.js": [
+          "lib/response.js",
+          "test/app.router.js",
+          "test/req.accepts.js"
+        ],
+        "test/res.get.js": [
+          "test/res.vary.js",
+          "test/res.links.js",
+          "test/req.stale.js"
+        ],
+        "test/res.json.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "lib/application.js"
+        ],
+        "test/res.jsonp.js": [
+          "lib/response.js",
+          "test/res.json.js",
+          "test/res.location.js"
+        ],
+        "test/res.links.js": [
+          "lib/response.js",
+          "test/res.get.js",
+          "test/res.vary.js"
+        ],
+        "test/res.locals.js": [
+          "test/res.cookie.js",
+          "test/app.router.js",
+          "test/app.locals.js"
+        ],
+        "test/res.location.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "test/res.redirect.js"
+        ],
+        "test/res.redirect.js": [
+          "lib/response.js",
+          "test/res.location.js",
+          "test/res.download.js"
+        ],
+        "test/res.render.js": [
+          "test/app.render.js",
+          "test/support/tmpl.js",
+          "lib/response.js"
+        ],
+        "test/res.send.js": [
+          "lib/response.js",
+          "lib/utils.js",
+          "test/utils.js"
+        ],
+        "test/res.sendFile.js": [
+          "lib/response.js",
+          "test/res.download.js",
+          "test/support/utils.js"
+        ],
+        "test/res.sendStatus.js": [
+          "lib/response.js",
+          "test/res.status.js",
+          "test/req.hostname.js"
+        ],
+        "test/res.set.js": [
+          "lib/response.js",
+          "test/req.stale.js",
+          "test/req.fresh.js"
+        ],
+        "test/res.status.js": [
+          "lib/response.js",
+          "test/middleware.basic.js",
+          "test/res.sendStatus.js"
+        ],
+        "test/res.type.js": [
+          "test/res.sendFile.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/res.vary.js": [
+          "lib/response.js",
+          "test/res.format.js",
+          "test/res.get.js"
+        ],
+        "test/support/env.js": [],
+        "test/support/tmpl.js": [
+          "test/app.render.js",
+          "test/res.render.js"
+        ],
+        "test/support/utils.js": [
+          "test/res.sendFile.js",
+          "test/res.send.js",
+          "test/app.router.js"
+        ],
+        "test/utils.js": [
+          "lib/utils.js",
+          "test/res.send.js",
+          "lib/response.js"
+        ]
+      },
+      "queries": 247,
+      "recovered_at_3": 478,
+      "targets": 20578
+    },
+    "devcore_public_names": {
+      "answered": 229,
+      "hit_at_1": 163,
+      "hit_at_3": 192,
+      "predictions": {
+        "examples/auth/index.js": [],
+        "examples/content-negotiation/db.js": [
+          "examples/content-negotiation/users.js",
+          "examples/content-negotiation/index.js",
+          "examples/route-separation/site.js"
+        ],
+        "examples/content-negotiation/index.js": [
+          "test/acceptance/content-negotiation.js",
+          "examples/content-negotiation/users.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/content-negotiation/users.js": [
+          "examples/content-negotiation/db.js",
+          "examples/content-negotiation/index.js"
+        ],
+        "examples/cookie-sessions/index.js": [
+          "examples/cookies/index.js",
+          "examples/error-pages/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/cookies/index.js": [
+          "test/acceptance/cookies.js",
+          "examples/error-pages/index.js",
+          "examples/cookie-sessions/index.js"
+        ],
+        "examples/downloads/index.js": [
+          "test/acceptance/downloads.js",
+          "lib/response.js",
+          "test/res.attachment.js"
+        ],
+        "examples/ejs/index.js": [
+          "examples/route-middleware/index.js",
+          "test/acceptance/ejs.js",
+          "examples/markdown/index.js"
+        ],
+        "examples/error-pages/index.js": [
+          "examples/cookies/index.js",
+          "examples/cookie-sessions/index.js",
+          "examples/params/index.js"
+        ],
+        "examples/error/index.js": [
+          "examples/view-locals/user.js",
+          "examples/web-service/index.js",
+          "examples/view-locals/index.js"
+        ],
+        "examples/hello-world/index.js": [
+          "examples/online/index.js",
+          "examples/route-map/index.js",
+          "examples/view-constructor/index.js"
+        ],
+        "examples/markdown/index.js": [
+          "examples/view-constructor/github-view.js",
+          "examples/view-constructor/index.js",
+          "test/app.render.js"
+        ],
+        "examples/multi-router/controllers/api_v1.js": [
+          "examples/multi-router/controllers/api_v2.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/controllers/api_v2.js": [
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/index.js": [
+          "test/acceptance/multi-router.js",
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/controllers/api_v2.js"
+        ],
+        "examples/mvc/controllers/main/index.js": [
+          "examples/mvc/db.js",
+          "examples/mvc/controllers/user-pet/index.js",
+          "examples/mvc/controllers/user/index.js"
+        ],
+        "examples/mvc/controllers/pet/index.js": [
+          "test/acceptance/mvc.js",
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "examples/mvc/controllers/user-pet/index.js": [
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "examples/mvc/controllers/user/index.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/lib/boot.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/mvc/db.js": [
+          "examples/mvc/controllers/main/index.js",
+          "examples/mvc/controllers/user-pet/index.js",
+          "examples/mvc/controllers/user/index.js"
+        ],
+        "examples/mvc/index.js": [
+          "test/acceptance/mvc.js",
+          "examples/mvc/lib/boot.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/mvc/lib/boot.js": [
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/online/index.js": [
+          "examples/search/index.js",
+          "examples/hello-world/index.js",
+          "examples/route-map/index.js"
+        ],
+        "examples/params/index.js": [
+          "test/acceptance/params.js",
+          "examples/cookies/index.js",
+          "examples/error-pages/index.js"
+        ],
+        "examples/resource/index.js": [
+          "examples/route-middleware/index.js",
+          "examples/route-map/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/route-map/index.js": [
+          "examples/route-middleware/index.js",
+          "examples/resource/index.js",
+          "examples/error/index.js"
+        ],
+        "examples/route-middleware/index.js": [
+          "examples/ejs/index.js",
+          "examples/resource/index.js",
+          "examples/route-map/index.js"
+        ],
+        "examples/route-separation/index.js": [
+          "examples/route-separation/user.js",
+          "examples/mvc/index.js",
+          "examples/downloads/index.js"
+        ],
+        "examples/route-separation/post.js": [
+          "examples/route-separation/user.js",
+          "examples/route-separation/index.js",
+          "examples/route-separation/site.js"
+        ],
+        "examples/route-separation/site.js": [
+          "examples/mvc/controllers/main/index.js",
+          "examples/mvc/db.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/route-separation/user.js": [
+          "examples/route-separation/index.js",
+          "examples/route-separation/post.js",
+          "examples/cookies/index.js"
+        ],
+        "examples/search/index.js": [
+          "examples/online/index.js",
+          "examples/search/public/client.js",
+          "examples/error/index.js"
+        ],
+        "examples/search/public/client.js": [
+          "examples/search/index.js",
+          "examples/route-separation/site.js",
+          "examples/mvc/controllers/main/index.js"
+        ],
+        "examples/session/index.js": [],
+        "examples/session/redis.js": [],
+        "examples/static-files/index.js": [
+          "examples/route-separation/index.js",
+          "examples/error-pages/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/vhost/index.js": [
+          "lib/response.js",
+          "examples/error/index.js",
+          "examples/cookie-sessions/index.js"
+        ],
+        "examples/view-constructor/github-view.js": [
+          "examples/markdown/index.js",
+          "examples/view-constructor/index.js",
+          "test/app.render.js"
+        ],
+        "examples/view-constructor/index.js": [
+          "examples/web-service/index.js",
+          "test/acceptance/web-service.js",
+          "examples/markdown/index.js"
+        ],
+        "examples/view-locals/index.js": [
+          "examples/error/index.js",
+          "examples/web-service/index.js",
+          "examples/view-locals/user.js"
+        ],
+        "examples/view-locals/user.js": [
+          "examples/error/index.js",
+          "examples/view-locals/index.js",
+          "examples/route-separation/post.js"
+        ],
+        "examples/web-service/index.js": [
+          "test/acceptance/web-service.js",
+          "examples/error/index.js",
+          "examples/view-locals/index.js"
+        ],
+        "lib/application.js": [
+          "lib/response.js",
+          "lib/utils.js",
+          "test/app.use.js"
+        ],
+        "lib/express.js": [
+          "test/exports.js",
+          "lib/application.js",
+          "lib/response.js"
+        ],
+        "lib/request.js": [
+          "test/req.ips.js",
+          "lib/response.js",
+          "test/req.protocol.js"
+        ],
+        "lib/response.js": [
+          "test/res.redirect.js",
+          "test/res.send.js",
+          "test/res.jsonp.js"
+        ],
+        "lib/utils.js": [
+          "test/utils.js",
+          "test/req.query.js",
+          "lib/response.js"
+        ],
+        "lib/view.js": [
+          "lib/application.js",
+          "test/app.engine.js",
+          "lib/utils.js"
+        ],
+        "test/Route.js": [
+          "test/Router.js",
+          "test/app.route.js",
+          "lib/utils.js"
+        ],
+        "test/Router.js": [
+          "test/app.use.js",
+          "test/Route.js",
+          "test/app.router.js"
+        ],
+        "test/acceptance/auth.js": [],
+        "test/acceptance/content-negotiation.js": [
+          "examples/content-negotiation/index.js",
+          "test/acceptance/ejs.js",
+          "test/req.path.js"
+        ],
+        "test/acceptance/cookie-sessions.js": [],
+        "test/acceptance/cookies.js": [
+          "examples/cookies/index.js",
+          "test/acceptance/downloads.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/downloads.js": [
+          "examples/downloads/index.js",
+          "test/acceptance/cookies.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/ejs.js": [
+          "examples/ejs/index.js",
+          "test/acceptance/content-negotiation.js",
+          "test/acceptance/web-service.js"
+        ],
+        "test/acceptance/error-pages.js": [
+          "test/acceptance/error.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/acceptance/error.js": [
+          "test/acceptance/error-pages.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/acceptance/hello-world.js": [],
+        "test/acceptance/markdown.js": [
+          "test/acceptance/resource.js",
+          "test/acceptance/params.js",
+          "test/acceptance/error.js"
+        ],
+        "test/acceptance/multi-router.js": [
+          "examples/multi-router/index.js"
+        ],
+        "test/acceptance/mvc.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "test/acceptance/params.js": [
+          "examples/params/index.js",
+          "test/acceptance/resource.js",
+          "test/acceptance/mvc.js"
+        ],
+        "test/acceptance/resource.js": [
+          "test/acceptance/params.js",
+          "test/acceptance/cookies.js",
+          "test/acceptance/downloads.js"
+        ],
+        "test/acceptance/route-map.js": [],
+        "test/acceptance/route-separation.js": [],
+        "test/acceptance/vhost.js": [],
+        "test/acceptance/web-service.js": [
+          "examples/web-service/index.js",
+          "examples/view-constructor/index.js",
+          "test/acceptance/ejs.js"
+        ],
+        "test/app.all.js": [
+          "test/app.router.js",
+          "test/app.head.js",
+          "test/app.use.js"
+        ],
+        "test/app.engine.js": [
+          "lib/application.js",
+          "lib/view.js",
+          "test/app.render.js"
+        ],
+        "test/app.head.js": [
+          "lib/response.js",
+          "lib/application.js",
+          "test/app.all.js"
+        ],
+        "test/app.js": [
+          "lib/application.js",
+          "test/app.param.js",
+          "test/req.range.js"
+        ],
+        "test/app.listen.js": [
+          "lib/application.js",
+          "test/app.router.js",
+          "test/app.options.js"
+        ],
+        "test/app.locals.js": [
+          "lib/application.js",
+          "test/app.use.js",
+          "lib/response.js"
+        ],
+        "test/app.options.js": [
+          "test/Router.js",
+          "test/app.router.js",
+          "lib/application.js"
+        ],
+        "test/app.param.js": [
+          "test/express.static.js",
+          "test/Router.js",
+          "test/app.js"
+        ],
+        "test/app.render.js": [
+          "lib/application.js",
+          "test/res.render.js",
+          "test/app.engine.js"
+        ],
+        "test/app.request.js": [
+          "test/app.response.js",
+          "test/req.get.js",
+          "test/res.render.js"
+        ],
+        "test/app.response.js": [
+          "lib/express.js",
+          "test/app.request.js",
+          "test/req.path.js"
+        ],
+        "test/app.route.js": [
+          "test/app.router.js",
+          "test/Router.js",
+          "test/Route.js"
+        ],
+        "test/app.router.js": [
+          "lib/utils.js",
+          "test/app.route.js",
+          "test/res.format.js"
+        ],
+        "test/app.routes.error.js": [
+          "test/res.send.js",
+          "examples/search/index.js",
+          "test/req.xhr.js"
+        ],
+        "test/app.use.js": [
+          "lib/application.js",
+          "test/Router.js",
+          "test/app.router.js"
+        ],
+        "test/config.js": [
+          "lib/application.js",
+          "test/utils.js",
+          "test/exports.js"
+        ],
+        "test/exports.js": [
+          "lib/express.js",
+          "test/express.json.js",
+          "test/app.param.js"
+        ],
+        "test/express.json.js": [
+          "test/express.raw.js",
+          "test/express.text.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.raw.js": [
+          "test/express.text.js",
+          "test/express.json.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.static.js": [
+          "test/app.param.js",
+          "test/support/utils.js",
+          "test/express.raw.js"
+        ],
+        "test/express.text.js": [
+          "test/express.raw.js",
+          "test/express.json.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.urlencoded.js": [
+          "test/express.raw.js",
+          "test/express.text.js",
+          "test/express.json.js"
+        ],
+        "test/middleware.basic.js": [
+          "test/res.status.js",
+          "test/res.sendFile.js",
+          "test/res.format.js"
+        ],
+        "test/regression.js": [
+          "test/req.path.js",
+          "test/app.request.js",
+          "test/app.response.js"
+        ],
+        "test/req.accepts.js": [
+          "lib/request.js",
+          "lib/utils.js",
+          "test/utils.js"
+        ],
+        "test/req.acceptsCharsets.js": [
+          "lib/request.js",
+          "test/req.acceptsEncodings.js",
+          "test/req.query.js"
+        ],
+        "test/req.acceptsEncodings.js": [
+          "test/req.acceptsLanguages.js",
+          "test/req.acceptsCharsets.js",
+          "test/app.router.js"
+        ],
+        "test/req.acceptsLanguages.js": [
+          "test/req.acceptsEncodings.js",
+          "test/app.options.js",
+          "test/req.acceptsCharsets.js"
+        ],
+        "test/req.baseUrl.js": [],
+        "test/req.fresh.js": [
+          "test/req.stale.js",
+          "lib/request.js",
+          "test/res.send.js"
+        ],
+        "test/req.get.js": [
+          "lib/request.js",
+          "test/app.request.js",
+          "test/res.render.js"
+        ],
+        "test/req.host.js": [
+          "lib/request.js",
+          "test/req.ip.js",
+          "test/req.ips.js"
+        ],
+        "test/req.hostname.js": [
+          "lib/request.js",
+          "test/res.sendStatus.js",
+          "test/res.vary.js"
+        ],
+        "test/req.ip.js": [
+          "test/res.sendFile.js",
+          "test/app.use.js",
+          "test/config.js"
+        ],
+        "test/req.ips.js": [
+          "lib/request.js",
+          "test/req.ip.js",
+          "test/req.host.js"
+        ],
+        "test/req.is.js": [
+          "lib/request.js",
+          "test/res.set.js",
+          "test/res.jsonp.js"
+        ],
+        "test/req.path.js": [
+          "test/regression.js",
+          "test/app.request.js",
+          "test/app.response.js"
+        ],
+        "test/req.protocol.js": [
+          "lib/request.js",
+          "test/req.secure.js",
+          "test/res.redirect.js"
+        ],
+        "test/req.query.js": [
+          "lib/utils.js",
+          "lib/application.js",
+          "test/app.router.js"
+        ],
+        "test/req.range.js": [
+          "lib/request.js",
+          "test/app.js",
+          "test/app.param.js"
+        ],
+        "test/req.route.js": [
+          "test/app.router.js",
+          "test/app.all.js",
+          "test/app.js"
+        ],
+        "test/req.secure.js": [
+          "lib/request.js",
+          "test/req.protocol.js",
+          "test/req.path.js"
+        ],
+        "test/req.signedCookies.js": [
+          "test/res.cookie.js",
+          "lib/response.js",
+          "test/app.param.js"
+        ],
+        "test/req.stale.js": [
+          "test/req.fresh.js",
+          "test/res.send.js",
+          "test/res.set.js"
+        ],
+        "test/req.subdomains.js": [
+          "lib/request.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/req.xhr.js": [
+          "test/app.routes.error.js",
+          "test/app.param.js",
+          "test/app.js"
+        ],
+        "test/res.append.js": [
+          "lib/response.js",
+          "test/app.request.js",
+          "test/req.get.js"
+        ],
+        "test/res.attachment.js": [
+          "lib/utils.js",
+          "lib/response.js",
+          "test/res.send.js"
+        ],
+        "test/res.clearCookie.js": [
+          "lib/response.js",
+          "test/res.cookie.js",
+          "lib/application.js"
+        ],
+        "test/res.cookie.js": [
+          "lib/response.js",
+          "test/res.clearCookie.js",
+          "test/req.signedCookies.js"
+        ],
+        "test/res.download.js": [
+          "lib/response.js",
+          "test/res.sendFile.js",
+          "test/express.raw.js"
+        ],
+        "test/res.format.js": [
+          "lib/response.js",
+          "test/app.router.js",
+          "test/req.accepts.js"
+        ],
+        "test/res.get.js": [
+          "test/res.vary.js",
+          "test/res.links.js",
+          "test/req.stale.js"
+        ],
+        "test/res.json.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "lib/application.js"
+        ],
+        "test/res.jsonp.js": [
+          "lib/response.js",
+          "test/res.json.js",
+          "test/res.location.js"
+        ],
+        "test/res.links.js": [
+          "lib/response.js",
+          "test/res.get.js",
+          "test/res.vary.js"
+        ],
+        "test/res.locals.js": [
+          "test/res.cookie.js",
+          "test/app.router.js",
+          "test/app.locals.js"
+        ],
+        "test/res.location.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "test/res.redirect.js"
+        ],
+        "test/res.redirect.js": [
+          "lib/response.js",
+          "test/res.location.js",
+          "test/res.download.js"
+        ],
+        "test/res.render.js": [
+          "test/app.render.js",
+          "test/support/tmpl.js",
+          "lib/response.js"
+        ],
+        "test/res.send.js": [
+          "lib/response.js",
+          "lib/utils.js",
+          "test/utils.js"
+        ],
+        "test/res.sendFile.js": [
+          "lib/response.js",
+          "test/res.download.js",
+          "test/support/utils.js"
+        ],
+        "test/res.sendStatus.js": [
+          "lib/response.js",
+          "test/res.status.js",
+          "test/req.hostname.js"
+        ],
+        "test/res.set.js": [
+          "lib/response.js",
+          "test/req.stale.js",
+          "test/req.fresh.js"
+        ],
+        "test/res.status.js": [
+          "lib/response.js",
+          "test/middleware.basic.js",
+          "test/res.sendStatus.js"
+        ],
+        "test/res.type.js": [
+          "test/res.sendFile.js",
+          "test/req.path.js",
+          "test/regression.js"
+        ],
+        "test/res.vary.js": [
+          "lib/response.js",
+          "test/res.format.js",
+          "test/res.get.js"
+        ],
+        "test/support/env.js": [],
+        "test/support/tmpl.js": [
+          "test/app.render.js",
+          "test/res.render.js"
+        ],
+        "test/support/utils.js": [
+          "test/res.sendFile.js",
+          "test/res.send.js",
+          "test/app.router.js"
+        ],
+        "test/utils.js": [
+          "lib/utils.js",
+          "test/res.send.js",
+          "lib/response.js"
+        ]
+      },
+      "queries": 247,
+      "recovered_at_3": 480,
+      "targets": 20578
+    },
+    "distinct_queries": 139,
+    "events": {
+      "18e5985b8a9d5e8423db0a9121f22bdaecd5b120": [
+        "lib/response.js",
+        "test/res.send.js"
+      ],
+      "1c6f1b0fe4000977b9a7b4f34097e4d527dd9824": [
+        "test/app.listen.js",
+        "test/app.render.js",
+        "test/req.is.js",
+        "test/res.append.js",
+        "test/res.jsonp.js",
+        "test/res.render.js",
+        "test/res.sendFile.js"
+      ],
+      "2b40687138943154feb41dbf378b3c795db54c72": [
+        "lib/application.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/utils.js",
+        "lib/view.js"
+      ],
+      "30356b294d252adfb8431a578a3c73aa513dc569": [
+        "examples/downloads/index.js",
+        "examples/mvc/index.js",
+        "examples/resource/index.js",
+        "examples/route-middleware/index.js",
+        "lib/request.js",
+        "lib/response.js"
+      ],
+      "59e205a57a04fced6bb7b8ec0b5dec29461a9996": [
+        "lib/response.js",
+        "test/acceptance/downloads.js",
+        "test/res.attachment.js",
+        "test/res.download.js"
+      ],
+      "6d2df035a95f3d1002be3e29997b7a4bfe976b5f": [
+        "test/acceptance/downloads.js",
+        "test/express.static.js",
+        "test/support/utils.js"
+      ],
+      "8c2fcfcb7d37c9c2e89363b7b86a092768c3a8a3": [
+        "lib/request.js",
+        "lib/response.js"
+      ],
+      "8d3860859ac1cf6b3fe886079cf2961ced5e188c": [
+        "examples/auth/index.js",
+        "examples/cookies/index.js",
+        "examples/markdown/index.js",
+        "examples/mvc/controllers/pet/index.js",
+        "examples/mvc/controllers/user-pet/index.js",
+        "examples/mvc/controllers/user/index.js",
+        "examples/online/index.js",
+        "examples/params/index.js",
+        "examples/resource/index.js",
+        "examples/route-middleware/index.js",
+        "examples/route-separation/user.js",
+        "examples/vhost/index.js",
+        "examples/view-constructor/github-view.js",
+        "examples/view-constructor/index.js",
+        "examples/web-service/index.js",
+        "test/acceptance/auth.js",
+        "test/acceptance/cookies.js",
+        "test/acceptance/error-pages.js",
+        "test/acceptance/mvc.js",
+        "test/acceptance/params.js",
+        "test/acceptance/resource.js",
+        "test/acceptance/route-separation.js",
+        "test/acceptance/vhost.js",
+        "test/acceptance/web-service.js"
+      ],
+      "9169cbe1127ed1f9bc4f80a70b82c412467dd156": [
+        "examples/mvc/controllers/user/index.js",
+        "lib/response.js"
+      ],
+      "9a34acf03cb818ff3f8bc40e44176e277a25cbb9": [
+        "lib/response.js",
+        "test/res.send.js"
+      ],
+      "9d208cbd7cb06e0c81e72a2bd529c503875ecd06": [
+        "examples/session/redis.js",
+        "test/app.use.js"
+      ],
+      "9efc29e280018dafc1f0617f3a3d28f4e463b7be": [
+        "lib/response.js",
+        "test/app.router.js"
+      ],
+      "a419aa7350389a275ab45fde2e849ed1f02449ef": [
+        "test/acceptance/downloads.js",
+        "test/express.static.js",
+        "test/support/utils.js"
+      ],
+      "ae6dd37680e3a00618d6c8a3e522f0ee4eeba1a4": [
+        "lib/request.js",
+        "test/req.fresh.js"
+      ],
+      "d2bf34ffa8fd3dc3f86c1c9d9013a8172ac1309e": [
+        "examples/auth/index.js",
+        "examples/content-negotiation/db.js",
+        "examples/content-negotiation/index.js",
+        "examples/content-negotiation/users.js",
+        "examples/cookie-sessions/index.js",
+        "examples/cookies/index.js",
+        "examples/downloads/index.js",
+        "examples/ejs/index.js",
+        "examples/error-pages/index.js",
+        "examples/error/index.js",
+        "examples/hello-world/index.js",
+        "examples/markdown/index.js",
+        "examples/multi-router/controllers/api_v1.js",
+        "examples/multi-router/controllers/api_v2.js",
+        "examples/multi-router/index.js",
+        "examples/mvc/controllers/main/index.js",
+        "examples/mvc/controllers/pet/index.js",
+        "examples/mvc/controllers/user-pet/index.js",
+        "examples/mvc/controllers/user/index.js",
+        "examples/mvc/db.js",
+        "examples/mvc/index.js",
+        "examples/mvc/lib/boot.js",
+        "examples/online/index.js",
+        "examples/params/index.js",
+        "examples/resource/index.js",
+        "examples/route-map/index.js",
+        "examples/route-middleware/index.js",
+        "examples/route-separation/index.js",
+        "examples/route-separation/post.js",
+        "examples/route-separation/site.js",
+        "examples/route-separation/user.js",
+        "examples/search/index.js",
+        "examples/search/public/client.js",
+        "examples/session/index.js",
+        "examples/session/redis.js",
+        "examples/static-files/index.js",
+        "examples/vhost/index.js",
+        "examples/view-constructor/github-view.js",
+        "examples/view-constructor/index.js",
+        "examples/view-locals/index.js",
+        "examples/view-locals/user.js",
+        "examples/web-service/index.js",
+        "lib/application.js",
+        "lib/express.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/utils.js",
+        "lib/view.js",
+        "test/Route.js",
+        "test/Router.js",
+        "test/acceptance/auth.js",
+        "test/acceptance/content-negotiation.js",
+        "test/acceptance/cookie-sessions.js",
+        "test/acceptance/cookies.js",
+        "test/acceptance/downloads.js",
+        "test/acceptance/ejs.js",
+        "test/acceptance/error-pages.js",
+        "test/acceptance/error.js",
+        "test/acceptance/hello-world.js",
+        "test/acceptance/markdown.js",
+        "test/acceptance/multi-router.js",
+        "test/acceptance/mvc.js",
+        "test/acceptance/params.js",
+        "test/acceptance/resource.js",
+        "test/acceptance/route-map.js",
+        "test/acceptance/route-separation.js",
+        "test/acceptance/vhost.js",
+        "test/acceptance/web-service.js",
+        "test/app.all.js",
+        "test/app.engine.js",
+        "test/app.head.js",
+        "test/app.js",
+        "test/app.listen.js",
+        "test/app.locals.js",
+        "test/app.options.js",
+        "test/app.param.js",
+        "test/app.render.js",
+        "test/app.request.js",
+        "test/app.response.js",
+        "test/app.route.js",
+        "test/app.router.js",
+        "test/app.routes.error.js",
+        "test/app.use.js",
+        "test/config.js",
+        "test/exports.js",
+        "test/express.json.js",
+        "test/express.raw.js",
+        "test/express.static.js",
+        "test/express.text.js",
+        "test/express.urlencoded.js",
+        "test/middleware.basic.js",
+        "test/regression.js",
+        "test/req.accepts.js",
+        "test/req.acceptsCharsets.js",
+        "test/req.acceptsEncodings.js",
+        "test/req.acceptsLanguages.js",
+        "test/req.baseUrl.js",
+        "test/req.fresh.js",
+        "test/req.get.js",
+        "test/req.host.js",
+        "test/req.hostname.js",
+        "test/req.ip.js",
+        "test/req.ips.js",
+        "test/req.is.js",
+        "test/req.path.js",
+        "test/req.protocol.js",
+        "test/req.query.js",
+        "test/req.range.js",
+        "test/req.route.js",
+        "test/req.secure.js",
+        "test/req.signedCookies.js",
+        "test/req.stale.js",
+        "test/req.subdomains.js",
+        "test/req.xhr.js",
+        "test/res.append.js",
+        "test/res.attachment.js",
+        "test/res.clearCookie.js",
+        "test/res.cookie.js",
+        "test/res.download.js",
+        "test/res.format.js",
+        "test/res.get.js",
+        "test/res.json.js",
+        "test/res.jsonp.js",
+        "test/res.links.js",
+        "test/res.locals.js",
+        "test/res.location.js",
+        "test/res.redirect.js",
+        "test/res.render.js",
+        "test/res.send.js",
+        "test/res.sendFile.js",
+        "test/res.sendStatus.js",
+        "test/res.set.js",
+        "test/res.status.js",
+        "test/res.type.js",
+        "test/res.vary.js",
+        "test/support/env.js",
+        "test/support/tmpl.js",
+        "test/support/utils.js",
+        "test/utils.js"
+      ],
+      "d72f2f41eb0324608a2aeb6d1f11a6c7725e1c86": [
+        "test/app.use.js",
+        "test/req.fresh.js",
+        "test/req.ip.js",
+        "test/req.range.js",
+        "test/res.cookie.js",
+        "test/res.type.js"
+      ],
+      "dc356f9ce2b7cbfbe8752cf28ba89896bc52be0f": [
+        "examples/error-pages/index.js",
+        "examples/route-middleware/index.js",
+        "examples/search/index.js",
+        "examples/static-files/index.js",
+        "examples/view-constructor/github-view.js",
+        "examples/view-locals/index.js",
+        "examples/web-service/index.js",
+        "lib/application.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/view.js",
+        "test/req.ip.js"
+      ],
+      "df1d3f5ff2cc0496689fa393beaefd8ae6ba0afe": [
+        "examples/auth/index.js",
+        "examples/content-negotiation/index.js",
+        "examples/cookie-sessions/index.js",
+        "examples/cookies/index.js",
+        "examples/downloads/index.js",
+        "examples/ejs/index.js",
+        "examples/error-pages/index.js",
+        "examples/error/index.js",
+        "examples/hello-world/index.js",
+        "examples/markdown/index.js",
+        "examples/multi-router/index.js",
+        "examples/mvc/index.js",
+        "examples/online/index.js",
+        "examples/params/index.js",
+        "examples/resource/index.js",
+        "examples/route-map/index.js",
+        "examples/route-middleware/index.js",
+        "examples/route-separation/index.js",
+        "examples/search/index.js",
+        "examples/session/index.js",
+        "examples/vhost/index.js",
+        "examples/view-constructor/index.js",
+        "examples/view-locals/index.js",
+        "examples/web-service/index.js"
+      ]
+    },
+    "qualifying_commits": 18,
+    "repowise": {
+      "answered": 238,
+      "hit_at_1": 170,
+      "hit_at_3": 197,
+      "predictions": {
+        "examples/auth/index.js": [
+          "examples/ejs/index.js",
+          "examples/route-middleware/index.js",
+          "test/acceptance/auth.js"
+        ],
+        "examples/content-negotiation/db.js": [
+          "examples/mvc/db.js",
+          "examples/web-service/index.js",
+          "examples/search/public/client.js"
+        ],
+        "examples/content-negotiation/index.js": [
+          "examples/content-negotiation/db.js",
+          "examples/content-negotiation/users.js",
+          "test/acceptance/content-negotiation.js"
+        ],
+        "examples/content-negotiation/users.js": [
+          "examples/content-negotiation/db.js",
+          "examples/content-negotiation/index.js"
+        ],
+        "examples/cookie-sessions/index.js": [
+          "examples/cookies/index.js",
+          "examples/error-pages/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/cookies/index.js": [
+          "examples/auth/index.js",
+          "examples/route-separation/user.js",
+          "lib/response.js"
+        ],
+        "examples/downloads/index.js": [
+          "test/acceptance/downloads.js",
+          "test/app.router.js",
+          "test/Router.js"
+        ],
+        "examples/ejs/index.js": [
+          "examples/auth/index.js",
+          "examples/route-middleware/index.js",
+          "examples/error-pages/index.js"
+        ],
+        "examples/error-pages/index.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/auth/index.js",
+          "examples/cookies/index.js"
+        ],
+        "examples/error/index.js": [
+          "examples/web-service/index.js",
+          "examples/view-locals/index.js",
+          "examples/view-locals/user.js"
+        ],
+        "examples/hello-world/index.js": [
+          "examples/cookie-sessions/index.js",
+          "examples/auth/index.js",
+          "examples/ejs/index.js"
+        ],
+        "examples/markdown/index.js": [
+          "examples/auth/index.js",
+          "examples/route-separation/index.js",
+          "examples/search/index.js"
+        ],
+        "examples/multi-router/controllers/api_v1.js": [
+          "examples/multi-router/controllers/api_v2.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/controllers/api_v2.js": [
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/index.js"
+        ],
+        "examples/multi-router/index.js": [
+          "test/acceptance/multi-router.js",
+          "examples/multi-router/controllers/api_v1.js",
+          "examples/multi-router/controllers/api_v2.js"
+        ],
+        "examples/mvc/controllers/main/index.js": [
+          "examples/mvc/db.js",
+          "examples/content-negotiation/db.js",
+          "examples/resource/index.js"
+        ],
+        "examples/mvc/controllers/pet/index.js": [
+          "examples/error-pages/index.js",
+          "examples/mvc/index.js",
+          "test/acceptance/mvc.js"
+        ],
+        "examples/mvc/controllers/user-pet/index.js": [
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/controllers/user/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/mvc/controllers/user/index.js": [
+          "examples/mvc/index.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "examples/mvc/db.js": [
+          "examples/mvc/controllers/main/index.js",
+          "examples/route-separation/site.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/mvc/index.js": [
+          "examples/mvc/controllers/user/index.js",
+          "examples/auth/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/mvc/lib/boot.js": [
+          "examples/mvc/index.js",
+          "examples/ejs/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/online/index.js": [
+          "examples/session/index.js",
+          "examples/search/index.js",
+          "examples/auth/index.js"
+        ],
+        "examples/params/index.js": [
+          "test/acceptance/params.js",
+          "examples/resource/index.js",
+          "examples/web-service/index.js"
+        ],
+        "examples/resource/index.js": [
+          "examples/downloads/index.js",
+          "examples/route-separation/index.js",
+          "examples/web-service/index.js"
+        ],
+        "examples/route-map/index.js": [
+          "examples/route-middleware/index.js",
+          "examples/auth/index.js",
+          "examples/error-pages/index.js"
+        ],
+        "examples/route-middleware/index.js": [
+          "examples/auth/index.js",
+          "examples/ejs/index.js",
+          "examples/resource/index.js"
+        ],
+        "examples/route-separation/index.js": [
+          "examples/downloads/index.js",
+          "examples/mvc/index.js",
+          "test/app.router.js"
+        ],
+        "examples/route-separation/post.js": [
+          "examples/route-separation/user.js",
+          "examples/route-separation/index.js",
+          "examples/route-separation/site.js"
+        ],
+        "examples/route-separation/site.js": [
+          "examples/search/public/client.js",
+          "examples/mvc/db.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/route-separation/user.js": [
+          "examples/cookies/index.js",
+          "examples/auth/index.js",
+          "examples/route-separation/index.js"
+        ],
+        "examples/search/index.js": [
+          "examples/search/public/client.js",
+          "examples/session/index.js",
+          "examples/online/index.js"
+        ],
+        "examples/search/public/client.js": [
+          "examples/search/index.js",
+          "examples/error-pages/index.js",
+          "examples/auth/index.js"
+        ],
+        "examples/session/index.js": [
+          "examples/search/index.js",
+          "examples/online/index.js",
+          "examples/session/redis.js"
+        ],
+        "examples/session/redis.js": [
+          "examples/session/index.js",
+          "examples/auth/index.js",
+          "examples/mvc/index.js"
+        ],
+        "examples/static-files/index.js": [
+          "examples/route-separation/index.js",
+          "examples/error-pages/index.js",
+          "examples/auth/index.js"
+        ],
+        "examples/vhost/index.js": [
+          "examples/session/index.js",
+          "examples/session/redis.js",
+          "lib/response.js"
+        ],
+        "examples/view-constructor/github-view.js": [
+          "examples/markdown/index.js",
+          "examples/downloads/index.js",
+          "examples/ejs/index.js"
+        ],
+        "examples/view-constructor/index.js": [
+          "examples/web-service/index.js",
+          "test/acceptance/web-service.js",
+          "examples/markdown/index.js"
+        ],
+        "examples/view-locals/index.js": [
+          "examples/error/index.js",
+          "examples/web-service/index.js",
+          "examples/auth/index.js"
+        ],
+        "examples/view-locals/user.js": [
+          "examples/error/index.js",
+          "examples/view-locals/index.js",
+          "examples/content-negotiation/db.js"
+        ],
+        "examples/web-service/index.js": [
+          "test/acceptance/web-service.js",
+          "examples/error/index.js",
+          "examples/view-locals/index.js"
+        ],
+        "lib/application.js": [
+          "lib/response.js",
+          "test/app.render.js",
+          "test/app.listen.js"
+        ],
+        "lib/express.js": [
+          "test/exports.js",
+          "lib/request.js",
+          "lib/response.js"
+        ],
+        "lib/request.js": [
+          "test/req.protocol.js",
+          "test/req.acceptsCharsets.js",
+          "test/req.fresh.js"
+        ],
+        "lib/response.js": [
+          "test/res.location.js",
+          "test/res.sendFile.js",
+          "test/res.send.js"
+        ],
+        "lib/utils.js": [
+          "test/req.query.js",
+          "lib/response.js",
+          "test/utils.js"
+        ],
+        "lib/view.js": [
+          "test/res.render.js",
+          "lib/request.js",
+          "lib/express.js"
+        ],
+        "test/Route.js": [
+          "test/Router.js",
+          "test/res.sendFile.js",
+          "test/exports.js"
+        ],
+        "test/Router.js": [
+          "test/app.router.js",
+          "test/Route.js",
+          "test/app.use.js"
+        ],
+        "test/acceptance/auth.js": [
+          "examples/auth/index.js",
+          "test/acceptance/cookies.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/content-negotiation.js": [
+          "examples/content-negotiation/index.js",
+          "test/acceptance/ejs.js",
+          "test/acceptance/cookies.js"
+        ],
+        "test/acceptance/cookie-sessions.js": [],
+        "test/acceptance/cookies.js": [
+          "test/acceptance/downloads.js",
+          "examples/cookies/index.js",
+          "test/res.sendFile.js"
+        ],
+        "test/acceptance/downloads.js": [
+          "examples/downloads/index.js",
+          "test/acceptance/cookies.js",
+          "test/res.redirect.js"
+        ],
+        "test/acceptance/ejs.js": [
+          "examples/ejs/index.js",
+          "test/acceptance/mvc.js",
+          "test/res.download.js"
+        ],
+        "test/acceptance/error-pages.js": [
+          "test/acceptance/error.js",
+          "test/acceptance/auth.js",
+          "test/acceptance/cookies.js"
+        ],
+        "test/acceptance/error.js": [
+          "test/acceptance/error-pages.js",
+          "examples/error/index.js",
+          "test/acceptance/content-negotiation.js"
+        ],
+        "test/acceptance/hello-world.js": [],
+        "test/acceptance/markdown.js": [
+          "test/acceptance/resource.js",
+          "test/acceptance/params.js",
+          "test/acceptance/auth.js"
+        ],
+        "test/acceptance/multi-router.js": [
+          "examples/multi-router/index.js"
+        ],
+        "test/acceptance/mvc.js": [
+          "test/acceptance/params.js",
+          "examples/mvc/controllers/pet/index.js",
+          "examples/mvc/index.js"
+        ],
+        "test/acceptance/params.js": [
+          "examples/params/index.js",
+          "test/acceptance/mvc.js",
+          "test/acceptance/resource.js"
+        ],
+        "test/acceptance/resource.js": [
+          "test/acceptance/params.js",
+          "examples/params/index.js",
+          "examples/cookies/index.js"
+        ],
+        "test/acceptance/route-map.js": [],
+        "test/acceptance/route-separation.js": [],
+        "test/acceptance/vhost.js": [],
+        "test/acceptance/web-service.js": [
+          "examples/web-service/index.js",
+          "examples/view-constructor/index.js",
+          "test/res.download.js"
+        ],
+        "test/app.all.js": [
+          "test/app.router.js",
+          "test/app.use.js",
+          "test/app.head.js"
+        ],
+        "test/app.engine.js": [
+          "test/app.render.js",
+          "test/res.sendFile.js",
+          "test/res.render.js"
+        ],
+        "test/app.head.js": [
+          "test/app.use.js",
+          "test/app.router.js",
+          "test/app.all.js"
+        ],
+        "test/app.js": [
+          "lib/application.js",
+          "test/app.param.js",
+          "test/app.routes.error.js"
+        ],
+        "test/app.listen.js": [
+          "lib/application.js",
+          "test/app.router.js",
+          "test/res.format.js"
+        ],
+        "test/app.locals.js": [
+          "lib/application.js",
+          "test/res.send.js",
+          "test/app.router.js"
+        ],
+        "test/app.options.js": [
+          "test/app.router.js",
+          "test/Router.js",
+          "test/req.acceptsEncodings.js"
+        ],
+        "test/app.param.js": [
+          "test/express.static.js",
+          "test/Router.js",
+          "test/app.router.js"
+        ],
+        "test/app.render.js": [
+          "lib/application.js",
+          "test/res.render.js",
+          "test/support/tmpl.js"
+        ],
+        "test/app.request.js": [
+          "test/app.response.js",
+          "test/res.sendFile.js",
+          "test/res.send.js"
+        ],
+        "test/app.response.js": [
+          "test/app.request.js",
+          "test/app.all.js",
+          "test/app.options.js"
+        ],
+        "test/app.route.js": [
+          "test/app.router.js",
+          "test/Router.js",
+          "test/Route.js"
+        ],
+        "test/app.router.js": [
+          "test/res.format.js",
+          "test/app.route.js",
+          "test/res.send.js"
+        ],
+        "test/app.routes.error.js": [
+          "test/res.send.js",
+          "test/app.js",
+          "test/app.render.js"
+        ],
+        "test/app.use.js": [
+          "test/Router.js",
+          "lib/application.js",
+          "test/app.router.js"
+        ],
+        "test/config.js": [
+          "lib/application.js",
+          "test/app.use.js",
+          "test/utils.js"
+        ],
+        "test/exports.js": [
+          "lib/express.js",
+          "test/express.json.js",
+          "test/res.sendFile.js"
+        ],
+        "test/express.json.js": [
+          "test/express.raw.js",
+          "test/express.text.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.raw.js": [
+          "test/express.json.js",
+          "test/express.text.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.static.js": [
+          "test/app.param.js",
+          "test/support/utils.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.text.js": [
+          "test/express.json.js",
+          "test/express.raw.js",
+          "test/express.urlencoded.js"
+        ],
+        "test/express.urlencoded.js": [
+          "test/express.json.js",
+          "test/express.raw.js",
+          "test/express.text.js"
+        ],
+        "test/middleware.basic.js": [
+          "test/res.sendFile.js",
+          "test/res.format.js",
+          "test/res.jsonp.js"
+        ],
+        "test/regression.js": [
+          "test/app.all.js",
+          "test/app.options.js",
+          "test/app.request.js"
+        ],
+        "test/req.accepts.js": [
+          "lib/request.js",
+          "lib/utils.js",
+          "test/utils.js"
+        ],
+        "test/req.acceptsCharsets.js": [
+          "lib/request.js",
+          "test/req.acceptsEncodings.js",
+          "test/app.router.js"
+        ],
+        "test/req.acceptsEncodings.js": [
+          "test/req.acceptsLanguages.js",
+          "test/app.router.js",
+          "test/req.acceptsCharsets.js"
+        ],
+        "test/req.acceptsLanguages.js": [
+          "test/req.acceptsEncodings.js",
+          "test/app.router.js",
+          "test/app.options.js"
+        ],
+        "test/req.baseUrl.js": [],
+        "test/req.fresh.js": [
+          "lib/request.js",
+          "test/req.stale.js",
+          "test/res.set.js"
+        ],
+        "test/req.get.js": [
+          "lib/request.js",
+          "test/res.download.js",
+          "test/res.json.js"
+        ],
+        "test/req.host.js": [
+          "lib/request.js",
+          "test/app.locals.js",
+          "test/res.send.js"
+        ],
+        "test/req.hostname.js": [
+          "lib/request.js",
+          "test/Route.js",
+          "test/app.listen.js"
+        ],
+        "test/req.ip.js": [
+          "test/res.sendFile.js",
+          "test/app.use.js",
+          "test/config.js"
+        ],
+        "test/req.ips.js": [
+          "lib/request.js",
+          "test/req.host.js",
+          "test/req.ip.js"
+        ],
+        "test/req.is.js": [
+          "lib/request.js",
+          "test/req.accepts.js",
+          "test/utils.js"
+        ],
+        "test/req.path.js": [
+          "test/app.all.js",
+          "test/app.options.js",
+          "test/app.request.js"
+        ],
+        "test/req.protocol.js": [
+          "lib/request.js",
+          "test/req.secure.js",
+          "test/req.host.js"
+        ],
+        "test/req.query.js": [
+          "lib/utils.js",
+          "lib/application.js",
+          "test/app.router.js"
+        ],
+        "test/req.range.js": [
+          "lib/request.js",
+          "test/app.js",
+          "test/app.param.js"
+        ],
+        "test/req.route.js": [
+          "test/app.router.js",
+          "test/app.all.js",
+          "test/app.js"
+        ],
+        "test/req.secure.js": [
+          "lib/request.js",
+          "test/req.protocol.js",
+          "test/app.head.js"
+        ],
+        "test/req.signedCookies.js": [
+          "test/app.param.js",
+          "test/app.router.js",
+          "test/res.cookie.js"
+        ],
+        "test/req.stale.js": [
+          "test/req.fresh.js",
+          "lib/request.js",
+          "test/res.set.js"
+        ],
+        "test/req.subdomains.js": [
+          "lib/request.js",
+          "test/app.all.js",
+          "test/app.request.js"
+        ],
+        "test/req.xhr.js": [
+          "test/app.routes.error.js",
+          "test/app.param.js",
+          "test/app.render.js"
+        ],
+        "test/res.append.js": [
+          "lib/response.js",
+          "test/Route.js",
+          "test/app.engine.js"
+        ],
+        "test/res.attachment.js": [
+          "lib/utils.js",
+          "lib/response.js",
+          "test/res.send.js"
+        ],
+        "test/res.clearCookie.js": [
+          "lib/response.js",
+          "test/res.cookie.js",
+          "test/app.param.js"
+        ],
+        "test/res.cookie.js": [
+          "lib/response.js",
+          "lib/application.js",
+          "test/app.router.js"
+        ],
+        "test/res.download.js": [
+          "lib/response.js",
+          "test/res.sendFile.js",
+          "test/express.json.js"
+        ],
+        "test/res.format.js": [
+          "test/app.router.js",
+          "lib/response.js",
+          "test/Router.js"
+        ],
+        "test/res.get.js": [
+          "test/req.fresh.js",
+          "test/req.stale.js",
+          "test/res.format.js"
+        ],
+        "test/res.json.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "lib/application.js"
+        ],
+        "test/res.jsonp.js": [
+          "lib/response.js",
+          "test/res.location.js",
+          "test/res.json.js"
+        ],
+        "test/res.links.js": [
+          "lib/response.js",
+          "test/req.fresh.js",
+          "test/res.format.js"
+        ],
+        "test/res.locals.js": [
+          "test/res.cookie.js",
+          "test/app.router.js",
+          "test/res.render.js"
+        ],
+        "test/res.location.js": [
+          "lib/response.js",
+          "test/res.jsonp.js",
+          "examples/auth/index.js"
+        ],
+        "test/res.redirect.js": [
+          "lib/response.js",
+          "test/res.sendFile.js",
+          "test/res.send.js"
+        ],
+        "test/res.render.js": [
+          "test/app.render.js",
+          "lib/view.js",
+          "test/support/tmpl.js"
+        ],
+        "test/res.send.js": [
+          "lib/response.js",
+          "test/app.router.js",
+          "test/support/utils.js"
+        ],
+        "test/res.sendFile.js": [
+          "lib/response.js",
+          "test/res.download.js",
+          "test/support/utils.js"
+        ],
+        "test/res.sendStatus.js": [
+          "lib/response.js",
+          "test/res.status.js",
+          "test/Route.js"
+        ],
+        "test/res.set.js": [
+          "lib/response.js",
+          "test/req.fresh.js",
+          "test/req.stale.js"
+        ],
+        "test/res.status.js": [
+          "lib/response.js",
+          "test/res.sendStatus.js",
+          "test/middleware.basic.js"
+        ],
+        "test/res.type.js": [
+          "test/res.sendFile.js",
+          "test/app.all.js",
+          "test/app.options.js"
+        ],
+        "test/res.vary.js": [
+          "lib/response.js",
+          "test/res.send.js",
+          "test/res.sendFile.js"
+        ],
+        "test/support/env.js": [],
+        "test/support/tmpl.js": [
+          "test/app.render.js",
+          "test/res.render.js"
+        ],
+        "test/support/utils.js": [
+          "test/res.send.js",
+          "test/res.sendFile.js",
+          "test/app.router.js"
+        ],
+        "test/utils.js": [
+          "lib/utils.js",
+          "test/res.send.js",
+          "lib/response.js"
+        ]
+      },
+      "queries": 247,
+      "recovered_at_3": 501,
+      "targets": 20578
+    },
+    "tip": "2b40687138943154feb41dbf378b3c795db54c72",
+    "training": "b3004cb8c825321279efa48d6ad115d91a6c1b83",
+    "window": 50
+  },
+  "postcss/postcss": {
+    "candidates": 63,
+    "devcore": {
+      "answered": 24,
+      "hit_at_1": 11,
+      "hit_at_3": 16,
+      "predictions": {
+        "eslint.config.mjs": [],
+        "lib/container.js": [
+          "lib/lazy-result.js",
+          "lib/node.js",
+          "lib/stringifier.js"
+        ],
+        "lib/css-syntax-error.js": [
+          "lib/terminal-highlight.js",
+          "lib/warning.js",
+          "lib/input.js"
+        ],
+        "lib/input.js": [
+          "test/input.test.ts",
+          "lib/map-generator.js",
+          "lib/input.d.ts"
+        ],
+        "lib/map-generator.js": [
+          "test/map.test.ts",
+          "lib/input.js",
+          "lib/parser.js"
+        ],
+        "lib/no-work-result.js": [
+          "lib/lazy-result.js",
+          "lib/map-generator.js",
+          "lib/postcss.js"
+        ],
+        "lib/node.js": [
+          "lib/fromJSON.js",
+          "lib/lazy-result.js",
+          "test/warning.test.ts"
+        ],
+        "lib/previous-map.js": [
+          "lib/postcss.d.ts",
+          "lib/map-generator.js",
+          "lib/node.js"
+        ],
+        "lib/stringify.js": [
+          "test/map.test.ts",
+          "lib/stringifier.js",
+          "lib/comment.js"
+        ],
+        "test/location.test.ts": [
+          "lib/parser.js"
+        ],
+        "test/map.test.ts": [
+          "lib/map-generator.js",
+          "lib/stringify.js",
+          "lib/stringifier.js"
+        ],
+        "test/no-work-result.test.ts": [
+          "lib/map-generator.js",
+          "lib/no-work-result.js",
+          "test/map.test.ts"
+        ]
+      },
+      "queries": 25,
+      "recovered_at_3": 17,
+      "targets": 42
+    },
+    "devcore_public_names": {
+      "answered": 25,
+      "hit_at_1": 11,
+      "hit_at_3": 16,
+      "predictions": {
+        "eslint.config.mjs": [
+          "lib/no-work-result.js",
+          "lib/list.d.ts",
+          "lib/input.d.ts"
+        ],
+        "lib/container.js": [
+          "lib/lazy-result.js",
+          "lib/node.js",
+          "lib/stringifier.js"
+        ],
+        "lib/css-syntax-error.js": [
+          "lib/terminal-highlight.js",
+          "lib/warning.js",
+          "lib/input.js"
+        ],
+        "lib/input.js": [
+          "test/input.test.ts",
+          "lib/map-generator.js",
+          "lib/input.d.ts"
+        ],
+        "lib/map-generator.js": [
+          "test/map.test.ts",
+          "lib/input.js",
+          "lib/parser.js"
+        ],
+        "lib/no-work-result.js": [
+          "lib/lazy-result.js",
+          "lib/map-generator.js",
+          "lib/postcss.js"
+        ],
+        "lib/node.js": [
+          "lib/fromJSON.js",
+          "lib/lazy-result.js",
+          "test/warning.test.ts"
+        ],
+        "lib/previous-map.js": [
+          "lib/postcss.d.ts",
+          "lib/map-generator.js",
+          "lib/node.js"
+        ],
+        "lib/stringify.js": [
+          "test/map.test.ts",
+          "lib/stringifier.js",
+          "lib/comment.js"
+        ],
+        "test/location.test.ts": [
+          "lib/parser.js"
+        ],
+        "test/map.test.ts": [
+          "lib/map-generator.js",
+          "lib/stringify.js",
+          "lib/stringifier.js"
+        ],
+        "test/no-work-result.test.ts": [
+          "lib/map-generator.js",
+          "lib/no-work-result.js",
+          "test/map.test.ts"
+        ]
+      },
+      "queries": 25,
+      "recovered_at_3": 17,
+      "targets": 42
+    },
+    "distinct_queries": 12,
+    "events": {
+      "15825c9ff059a0564aeddcd691a677a643ca87e9": [
+        "lib/map-generator.js",
+        "test/map.test.ts"
+      ],
+      "24054188d41e975d11a3ae8b1c77fb40d997f6a1": [
+        "eslint.config.mjs",
+        "lib/map-generator.js"
+      ],
+      "2c8e194db9fd429053ea3951e72c00eaba74df0b": [
+        "lib/map-generator.js",
+        "test/map.test.ts"
+      ],
+      "40971f299b8a9c72bad80019add37a8b8c748ebc": [
+        "lib/map-generator.js",
+        "test/no-work-result.test.ts"
+      ],
+      "53a9d5cbe5d2664a0ece2acd20a981d8e4c30bee": [
+        "lib/map-generator.js",
+        "lib/previous-map.js",
+        "test/map.test.ts"
+      ],
+      "6f9dab84c0c72b0298924138545fa597095c243b": [
+        "lib/map-generator.js",
+        "test/map.test.ts"
+      ],
+      "7bbffd5178dba0111adb98717d82dfb0336b9eaf": [
+        "lib/no-work-result.js",
+        "lib/stringify.js",
+        "test/no-work-result.test.ts"
+      ],
+      "8cfb88669abb8c950ff50193c9f55d53cbc867c4": [
+        "lib/css-syntax-error.js",
+        "lib/input.js",
+        "lib/node.js",
+        "test/location.test.ts"
+      ],
+      "b6c8ec308e3122ef6c90f905ddd929faf6233e87": [
+        "lib/input.js",
+        "lib/map-generator.js",
+        "test/map.test.ts"
+      ],
+      "f82f951929c2ce6314d8a4eefb6d08df5f477ab4": [
+        "lib/container.js",
+        "lib/node.js"
+      ]
+    },
+    "qualifying_commits": 10,
+    "repowise": {
+      "answered": 25,
+      "hit_at_1": 10,
+      "hit_at_3": 17,
+      "predictions": {
+        "eslint.config.mjs": [
+          "lib/no-work-result.js",
+          "lib/list.d.ts",
+          "lib/container.d.ts"
+        ],
+        "lib/container.js": [
+          "lib/lazy-result.js",
+          "lib/node.js",
+          "lib/container.d.ts"
+        ],
+        "lib/css-syntax-error.js": [
+          "lib/terminal-highlight.js",
+          "lib/input.js",
+          "lib/node.js"
+        ],
+        "lib/input.js": [
+          "test/input.test.ts",
+          "lib/map-generator.js",
+          "lib/input.d.ts"
+        ],
+        "lib/map-generator.js": [
+          "test/map.test.ts",
+          "lib/input.js",
+          "lib/parser.js"
+        ],
+        "lib/no-work-result.js": [
+          "lib/lazy-result.js",
+          "test/no-work-result.test.ts",
+          "lib/map-generator.js"
+        ],
+        "lib/node.js": [
+          "lib/node.d.ts",
+          "test/warning.test.ts",
+          "lib/lazy-result.js"
+        ],
+        "lib/previous-map.js": [
+          "lib/postcss.d.ts",
+          "lib/map-generator.js",
+          "lib/input.js"
+        ],
+        "lib/stringify.js": [
+          "test/map.test.ts",
+          "lib/stringifier.js",
+          "lib/input.js"
+        ],
+        "test/location.test.ts": [
+          "lib/parser.js"
+        ],
+        "test/map.test.ts": [
+          "lib/map-generator.js",
+          "lib/stringify.js",
+          "test/warning.test.ts"
+        ],
+        "test/no-work-result.test.ts": [
+          "lib/node.d.ts",
+          "lib/no-work-result.js",
+          "lib/map-generator.js"
+        ]
+      },
+      "queries": 25,
+      "recovered_at_3": 19,
+      "targets": 42
+    },
+    "tip": "2a4821a890dab2d40caf64ce0d400eb2dc286eb8",
+    "training": "ba705bcab2bbae04045b8ff568f3a06907830931",
+    "window": 50
+  },
+  "reduxjs/redux": {
+    "candidates": 195,
+    "devcore": {
+      "answered": 6,
+      "hit_at_1": 1,
+      "hit_at_3": 3,
+      "predictions": {
+        "src/types/reducers.ts": [
+          "src/types/store.ts",
+          "src/combineReducers.ts",
+          "src/types/middleware.ts"
+        ],
+        "src/types/store.ts": [
+          "src/createStore.ts",
+          "src/types/reducers.ts",
+          "src/types/middleware.ts"
+        ],
+        "src/utils/warning.ts": [
+          "src/utils/isPlainObject.ts"
+        ],
+        "test/combineReducers.spec.ts": [
+          "test/createStore.spec.ts",
+          "test/bindActionCreators.spec.ts",
+          "src/createStore.ts"
+        ],
+        "test/typescript/actionCreators.test-d.ts": [],
+        "test/typescript/compose.test-d.ts": [],
+        "test/typescript/dispatch.test-d.ts": [],
+        "test/typescript/enhancers.test-d.ts": [],
+        "test/typescript/injectedDispatch.test-d.ts": [],
+        "test/typescript/middleware.test-d.ts": [],
+        "test/typescript/reducers.test-d.ts": [],
+        "test/typescript/store.test-d.ts": [],
+        "test/utils/warning.spec.ts": [
+          "test/utils/isPlainObject.spec.ts",
+          "test/applyMiddleware.spec.ts",
+          "test/combineReducers.spec.ts"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 3,
+      "targets": 70
+    },
+    "devcore_public_names": {
+      "answered": 6,
+      "hit_at_1": 1,
+      "hit_at_3": 3,
+      "predictions": {
+        "src/types/reducers.ts": [
+          "src/types/store.ts",
+          "src/combineReducers.ts",
+          "src/types/middleware.ts"
+        ],
+        "src/types/store.ts": [
+          "src/createStore.ts",
+          "src/types/reducers.ts",
+          "src/types/middleware.ts"
+        ],
+        "src/utils/warning.ts": [
+          "src/utils/isPlainObject.ts"
+        ],
+        "test/combineReducers.spec.ts": [
+          "test/createStore.spec.ts",
+          "test/bindActionCreators.spec.ts",
+          "src/createStore.ts"
+        ],
+        "test/typescript/actionCreators.test-d.ts": [],
+        "test/typescript/compose.test-d.ts": [],
+        "test/typescript/dispatch.test-d.ts": [],
+        "test/typescript/enhancers.test-d.ts": [],
+        "test/typescript/injectedDispatch.test-d.ts": [],
+        "test/typescript/middleware.test-d.ts": [],
+        "test/typescript/reducers.test-d.ts": [],
+        "test/typescript/store.test-d.ts": [],
+        "test/utils/warning.spec.ts": [
+          "test/utils/isPlainObject.spec.ts",
+          "test/applyMiddleware.spec.ts",
+          "test/combineReducers.spec.ts"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 3,
+      "targets": 70
+    },
+    "distinct_queries": 13,
+    "events": {
+      "0a7e09776cd3b7adaf29cf0dc6b736092b18ef1e": [
+        "test/typescript/actionCreators.test-d.ts",
+        "test/typescript/compose.test-d.ts",
+        "test/typescript/dispatch.test-d.ts",
+        "test/typescript/enhancers.test-d.ts",
+        "test/typescript/injectedDispatch.test-d.ts",
+        "test/typescript/middleware.test-d.ts",
+        "test/typescript/reducers.test-d.ts",
+        "test/typescript/store.test-d.ts"
+      ],
+      "6fea2beba9acdb92a68296246a8af091aafd5dbd": [
+        "src/types/store.ts",
+        "src/utils/warning.ts",
+        "test/combineReducers.spec.ts",
+        "test/utils/warning.spec.ts"
+      ],
+      "fefb7f53254f8176fa6afc7e16a50755e7dddb00": [
+        "src/types/reducers.ts",
+        "src/types/store.ts"
+      ]
+    },
+    "qualifying_commits": 3,
+    "repowise": {
+      "answered": 6,
+      "hit_at_1": 0,
+      "hit_at_3": 2,
+      "predictions": {
+        "src/types/reducers.ts": [
+          "src/types/middleware.ts",
+          "src/bindActionCreators.ts",
+          "src/combineReducers.ts"
+        ],
+        "src/types/store.ts": [
+          "src/createStore.ts",
+          "src/applyMiddleware.ts",
+          "src/types/reducers.ts"
+        ],
+        "src/utils/warning.ts": [
+          "src/utils/isPlainObject.ts",
+          "src/utils/actionTypes.ts",
+          "src/applyMiddleware.ts"
+        ],
+        "test/combineReducers.spec.ts": [
+          "test/createStore.spec.ts",
+          "src/createStore.ts",
+          "test/bindActionCreators.spec.ts"
+        ],
+        "test/typescript/actionCreators.test-d.ts": [],
+        "test/typescript/compose.test-d.ts": [],
+        "test/typescript/dispatch.test-d.ts": [],
+        "test/typescript/enhancers.test-d.ts": [],
+        "test/typescript/injectedDispatch.test-d.ts": [],
+        "test/typescript/middleware.test-d.ts": [],
+        "test/typescript/reducers.test-d.ts": [],
+        "test/typescript/store.test-d.ts": [],
+        "test/utils/warning.spec.ts": [
+          "test/applyMiddleware.spec.ts",
+          "test/createStore.spec.ts",
+          "test/combineReducers.spec.ts"
+        ]
+      },
+      "queries": 14,
+      "recovered_at_3": 2,
+      "targets": 70
+    },
+    "tip": "96510da0fd16671815fa1d8d2890192fe224acd2",
+    "training": "5d65348e26635b6ec627b1030732ed38797e88e9",
+    "window": 50
+  },
+  "tj/commander.js": {
+    "candidates": 160,
+    "devcore": {
+      "answered": 43,
+      "hit_at_1": 6,
+      "hit_at_3": 18,
+      "predictions": {
+        "eslint.config.js": [],
+        "examples/help-centered.mjs": [],
+        "index.js": [
+          "typings/index.d.ts",
+          "tests/command.exitOverride.test.js",
+          "tests/command.help.test.js"
+        ],
+        "lib/command.js": [
+          "typings/index.d.ts",
+          "lib/help.js",
+          "lib/option.js"
+        ],
+        "lib/help.js": [
+          "lib/command.js",
+          "typings/index.test-d.ts",
+          "tests/help.optionDescription.test.js"
+        ],
+        "lib/option.js": [
+          "lib/command.js",
+          "lib/argument.js",
+          "typings/index.d.ts"
+        ],
+        "tests/argument.choices.test.js": [],
+        "tests/argument.custom-processing.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts",
+          "lib/help.js"
+        ],
+        "tests/argument.variadic.test.js": [
+          "lib/argument.js",
+          "tests/options.variadic.test.js",
+          "lib/option.js"
+        ],
+        "tests/command.action.test.js": [
+          "index.js",
+          "tests/command.asterisk.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.addCommand.test.js": [
+          "tests/command.executableSubcommand.signals.test.js",
+          "tests/command.executableSubcommand.lookup.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.addHelpText.test.js": [
+          "typings/index.d.ts",
+          "tests/command.help.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.allowExcessArguments.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.allowUnknownOption.test.js": [
+          "tests/command.help.test.js",
+          "tests/command.unknownCommand.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/command.argumentVariations.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts"
+        ],
+        "tests/command.commandHelp.test.js": [
+          "tests/command.helpCommand.test.js",
+          "typings/index.d.ts",
+          "index.js"
+        ],
+        "tests/command.configureOutput.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "index.js"
+        ],
+        "tests/command.executableSubcommand.inspect.test.js": [],
+        "tests/command.executableSubcommand.lookup.test.js": [
+          "tests/command.default.test.js",
+          "tests/command.exitOverride.test.js",
+          "tests/command.executableSubcommand.signals.test.js"
+        ],
+        "tests/command.executableSubcommand.mock.test.cjs": [],
+        "tests/command.executableSubcommand.signals.test.js": [
+          "tests/command.executableSubcommand.lookup.test.js",
+          "tests/command.exitOverride.test.js",
+          "tests/command.addCommand.test.js"
+        ],
+        "tests/command.executableSubcommand.test.js": [
+          "tests/command.help.test.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.exitOverride.test.js": [
+          "index.js",
+          "lib/command.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.help.test.js": [
+          "index.js",
+          "tests/command.allowUnknownOption.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.helpOption.test.js": [
+          "tests/args.variadic.test.js",
+          "tests/options.version.test.js",
+          "tests/command.chain.test.js"
+        ],
+        "tests/command.hook.test.js": [
+          "examples/hook.js",
+          "typings/index.test-d.ts",
+          "typings/index.d.ts"
+        ],
+        "tests/command.nested.test.js": [],
+        "tests/command.parse.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "typings/index.test-d.ts"
+        ],
+        "tests/command.parseOptions.test.js": [
+          "typings/index.d.ts",
+          "index.js",
+          "tests/args.literal.test.js"
+        ],
+        "tests/command.positionalOptions.test.js": [
+          "lib/command.js",
+          "tests/command.parseOptions.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.registerClash.test.js": [],
+        "tests/command.showHelpAfterError.test.js": [
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/command.summary.test.js": [],
+        "tests/command.unknownCommand.test.js": [
+          "tests/command.unknownOption.test.js",
+          "tests/command.asterisk.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/commander.storeOptionsAsProperties.test.js": [],
+        "tests/help.preformatted.test.js": [],
+        "tests/help.suggestion.test.js": [
+          "tests/command.showSuggestionAfterError.test.js",
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/helpGroup.test.js": [],
+        "tests/imports.test.cjs": [],
+        "tests/imports.test.mjs": [],
+        "tests/incrementNodeInspectorPort.test.cjs": [],
+        "tests/negatives.test.js": [],
+        "tests/options.bool.small.combined.test.js": [],
+        "tests/options.choices.test.js": [],
+        "tests/options.implies.test.js": [
+          "examples/options-implies.js",
+          "lib/option.js"
+        ],
+        "tests/options.mandatory.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/options.optsWithGlobals.test.js": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "typings/index.d.ts"
+        ],
+        "tests/options.registerClash.test.js": [],
+        "tests/options.variadic.test.js": [
+          "index.js",
+          "tests/argument.variadic.test.js",
+          "lib/argument.js"
+        ],
+        "typings/index.d.ts": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "index.js"
+        ]
+      },
+      "queries": 68,
+      "recovered_at_3": 26,
+      "targets": 1566
+    },
+    "devcore_public_names": {
+      "answered": 45,
+      "hit_at_1": 6,
+      "hit_at_3": 18,
+      "predictions": {
+        "eslint.config.js": [
+          "lib/command.js",
+          "lib/help.js"
+        ],
+        "examples/help-centered.mjs": [],
+        "index.js": [
+          "typings/index.d.ts",
+          "tests/command.exitOverride.test.js",
+          "tests/command.help.test.js"
+        ],
+        "lib/command.js": [
+          "typings/index.d.ts",
+          "lib/help.js",
+          "lib/option.js"
+        ],
+        "lib/help.js": [
+          "lib/command.js",
+          "typings/index.test-d.ts",
+          "tests/help.optionDescription.test.js"
+        ],
+        "lib/option.js": [
+          "lib/command.js",
+          "lib/argument.js",
+          "typings/index.d.ts"
+        ],
+        "tests/argument.choices.test.js": [],
+        "tests/argument.custom-processing.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts",
+          "lib/help.js"
+        ],
+        "tests/argument.variadic.test.js": [
+          "lib/argument.js",
+          "tests/options.variadic.test.js",
+          "lib/option.js"
+        ],
+        "tests/command.action.test.js": [
+          "index.js",
+          "tests/command.asterisk.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.addCommand.test.js": [
+          "tests/command.executableSubcommand.signals.test.js",
+          "tests/command.executableSubcommand.lookup.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.addHelpText.test.js": [
+          "typings/index.d.ts",
+          "tests/command.help.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.allowExcessArguments.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.allowUnknownOption.test.js": [
+          "tests/command.help.test.js",
+          "tests/command.unknownCommand.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/command.argumentVariations.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts"
+        ],
+        "tests/command.commandHelp.test.js": [
+          "tests/command.helpCommand.test.js",
+          "typings/index.d.ts",
+          "index.js"
+        ],
+        "tests/command.configureOutput.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "index.js"
+        ],
+        "tests/command.executableSubcommand.inspect.test.js": [],
+        "tests/command.executableSubcommand.lookup.test.js": [
+          "tests/command.default.test.js",
+          "tests/command.exitOverride.test.js",
+          "tests/command.executableSubcommand.signals.test.js"
+        ],
+        "tests/command.executableSubcommand.mock.test.cjs": [],
+        "tests/command.executableSubcommand.signals.test.js": [
+          "tests/command.executableSubcommand.lookup.test.js",
+          "tests/command.exitOverride.test.js",
+          "tests/command.addCommand.test.js"
+        ],
+        "tests/command.executableSubcommand.test.js": [
+          "tests/command.help.test.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.exitOverride.test.js": [
+          "index.js",
+          "lib/command.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.help.test.js": [
+          "index.js",
+          "tests/command.allowUnknownOption.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.helpOption.test.js": [
+          "tests/args.variadic.test.js",
+          "tests/options.version.test.js",
+          "tests/command.chain.test.js"
+        ],
+        "tests/command.hook.test.js": [
+          "examples/hook.js",
+          "typings/index.test-d.ts",
+          "typings/index.d.ts"
+        ],
+        "tests/command.nested.test.js": [],
+        "tests/command.parse.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "typings/index.test-d.ts"
+        ],
+        "tests/command.parseOptions.test.js": [
+          "typings/index.d.ts",
+          "index.js",
+          "tests/args.literal.test.js"
+        ],
+        "tests/command.positionalOptions.test.js": [
+          "lib/command.js",
+          "tests/command.parseOptions.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.registerClash.test.js": [],
+        "tests/command.showHelpAfterError.test.js": [
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/command.summary.test.js": [],
+        "tests/command.unknownCommand.test.js": [
+          "tests/command.unknownOption.test.js",
+          "tests/command.asterisk.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/commander.storeOptionsAsProperties.test.js": [],
+        "tests/help.preformatted.test.js": [],
+        "tests/help.suggestion.test.js": [
+          "tests/command.showSuggestionAfterError.test.js",
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/helpGroup.test.js": [],
+        "tests/imports.test.cjs": [],
+        "tests/imports.test.mjs": [],
+        "tests/incrementNodeInspectorPort.test.cjs": [],
+        "tests/negatives.test.js": [],
+        "tests/options.bool.small.combined.test.js": [],
+        "tests/options.choices.test.js": [],
+        "tests/options.implies.test.js": [
+          "examples/options-implies.js",
+          "lib/option.js"
+        ],
+        "tests/options.mandatory.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/options.optsWithGlobals.test.js": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "typings/index.d.ts"
+        ],
+        "tests/options.registerClash.test.js": [],
+        "tests/options.variadic.test.js": [
+          "index.js",
+          "tests/argument.variadic.test.js",
+          "lib/argument.js"
+        ],
+        "typings/index.d.ts": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "index.js"
+        ]
+      },
+      "queries": 68,
+      "recovered_at_3": 26,
+      "targets": 1566
+    },
+    "distinct_queries": 50,
+    "events": {
+      "130cf3a9d0dab501f295674166994b41982546a7": [
+        "lib/command.js",
+        "tests/incrementNodeInspectorPort.test.cjs"
+      ],
+      "1536d5bb9da38d1d94926aedfa31c8ece1f7dce5": [
+        "lib/command.js",
+        "tests/options.optsWithGlobals.test.js"
+      ],
+      "234b14524324a776230ca7967cbfa2595fc93493": [
+        "eslint.config.js",
+        "examples/help-centered.mjs",
+        "tests/argument.choices.test.js",
+        "tests/argument.custom-processing.test.js",
+        "tests/argument.variadic.test.js",
+        "tests/command.action.test.js",
+        "tests/command.addCommand.test.js",
+        "tests/command.addHelpText.test.js",
+        "tests/command.allowExcessArguments.test.js",
+        "tests/command.allowUnknownOption.test.js",
+        "tests/command.commandHelp.test.js",
+        "tests/command.configureOutput.test.js",
+        "tests/command.executableSubcommand.inspect.test.js",
+        "tests/command.executableSubcommand.lookup.test.js",
+        "tests/command.executableSubcommand.signals.test.js",
+        "tests/command.executableSubcommand.test.js",
+        "tests/command.exitOverride.test.js",
+        "tests/command.help.test.js",
+        "tests/command.helpOption.test.js",
+        "tests/command.hook.test.js",
+        "tests/command.nested.test.js",
+        "tests/command.parse.test.js",
+        "tests/command.parseOptions.test.js",
+        "tests/command.positionalOptions.test.js",
+        "tests/command.registerClash.test.js",
+        "tests/command.showHelpAfterError.test.js",
+        "tests/command.summary.test.js",
+        "tests/command.unknownCommand.test.js",
+        "tests/commander.storeOptionsAsProperties.test.js",
+        "tests/help.preformatted.test.js",
+        "tests/negatives.test.js",
+        "tests/options.bool.small.combined.test.js",
+        "tests/options.choices.test.js",
+        "tests/options.implies.test.js",
+        "tests/options.mandatory.test.js",
+        "tests/options.registerClash.test.js",
+        "tests/options.variadic.test.js"
+      ],
+      "2e6d92054032e10acebcfb63899fd021cfc6f37f": [
+        "eslint.config.js",
+        "tests/command.action.test.js",
+        "tests/command.allowExcessArguments.test.js",
+        "tests/command.argumentVariations.test.js",
+        "tests/command.configureOutput.test.js",
+        "tests/command.executableSubcommand.lookup.test.js",
+        "tests/command.executableSubcommand.mock.test.cjs",
+        "tests/command.executableSubcommand.signals.test.js",
+        "tests/command.executableSubcommand.test.js",
+        "tests/command.nested.test.js",
+        "tests/command.parse.test.js",
+        "tests/command.summary.test.js",
+        "tests/help.suggestion.test.js",
+        "tests/negatives.test.js",
+        "tests/options.bool.small.combined.test.js"
+      ],
+      "2e76741f46de787518b2ce321d0ab4d02d1501e3": [
+        "index.js",
+        "tests/imports.test.cjs",
+        "tests/imports.test.mjs",
+        "typings/index.d.ts"
+      ],
+      "46c6f6b12829496c1bab71ab11fe00f140d4b3ff": [
+        "lib/help.js",
+        "tests/helpGroup.test.js"
+      ],
+      "6320660fcbced18d458eac165f992440d45a1ae2": [
+        "lib/command.js",
+        "tests/incrementNodeInspectorPort.test.cjs"
+      ],
+      "a6bcd2ec188dd684c11076ea74747b46eb32f44c": [
+        "lib/command.js",
+        "tests/negatives.test.js"
+      ],
+      "a9f06ddfe1a97c932579370a1b4e727f7fa511a7": [
+        "lib/option.js",
+        "tests/options.variadic.test.js"
+      ]
+    },
+    "qualifying_commits": 9,
+    "repowise": {
+      "answered": 66,
+      "hit_at_1": 11,
+      "hit_at_3": 28,
+      "predictions": {
+        "eslint.config.js": [
+          "lib/command.js",
+          "tests/command.parse.test.js",
+          "lib/suggestSimilar.js"
+        ],
+        "examples/help-centered.mjs": [],
+        "index.js": [
+          "typings/index.d.ts",
+          "tests/command.exitOverride.test.js",
+          "tests/command.help.test.js"
+        ],
+        "lib/command.js": [
+          "typings/index.d.ts",
+          "lib/help.js",
+          "typings/index.test-d.ts"
+        ],
+        "lib/help.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "typings/index.test-d.ts"
+        ],
+        "lib/option.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "lib/argument.js"
+        ],
+        "tests/argument.choices.test.js": [
+          "tests/options.choices.test.js",
+          "tests/options.custom-processing.test.js",
+          "tests/argument.custom-processing.test.js"
+        ],
+        "tests/argument.custom-processing.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts",
+          "lib/help.js"
+        ],
+        "tests/argument.variadic.test.js": [
+          "lib/argument.js",
+          "tests/options.variadic.test.js",
+          "lib/command.js"
+        ],
+        "tests/command.action.test.js": [
+          "index.js",
+          "examples/action-this.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.addCommand.test.js": [
+          "tests/command.executableSubcommand.lookup.test.js",
+          "typings/index.d.ts",
+          "tests/command.executableSubcommand.signals.test.js"
+        ],
+        "tests/command.addHelpText.test.js": [
+          "typings/index.d.ts",
+          "tests/command.allowUnknownOption.test.js",
+          "tests/command.help.test.js"
+        ],
+        "tests/command.allowExcessArguments.test.js": [
+          "index.js",
+          "typings/index.d.ts",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.allowUnknownOption.test.js": [
+          "tests/command.help.test.js",
+          "tests/command.addHelpText.test.js",
+          "tests/command.unknownCommand.test.js"
+        ],
+        "tests/command.argumentVariations.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts",
+          "tests/command.createArgument.test.js"
+        ],
+        "tests/command.commandHelp.test.js": [
+          "tests/command.helpCommand.test.js",
+          "index.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.configureOutput.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "index.js"
+        ],
+        "tests/command.executableSubcommand.inspect.test.js": [
+          "tests/command.executableSubcommand.lookup.test.js",
+          "tests/command.executableSubcommand.signals.test.js",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.executableSubcommand.lookup.test.js": [
+          "tests/command.default.test.js",
+          "typings/index.d.ts",
+          "tests/command.exitOverride.test.js"
+        ],
+        "tests/command.executableSubcommand.mock.test.cjs": [
+          "tests/command.executableSubcommand.search.test.cjs",
+          "lib/command.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/command.executableSubcommand.signals.test.js": [
+          "tests/command.executableSubcommand.lookup.test.js",
+          "tests/command.exitOverride.test.js",
+          "lib/command.js"
+        ],
+        "tests/command.executableSubcommand.test.js": [
+          "tests/command.exitOverride.test.js",
+          "tests/command.help.test.js",
+          "index.js"
+        ],
+        "tests/command.exitOverride.test.js": [
+          "index.js",
+          "lib/command.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.help.test.js": [
+          "index.js",
+          "tests/command.allowUnknownOption.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.helpOption.test.js": [
+          "tests/args.variadic.test.js",
+          "index.js",
+          "tests/options.bool.test.js"
+        ],
+        "tests/command.hook.test.js": [
+          "typings/index.test-d.ts",
+          "typings/index.d.ts",
+          "examples/hook.js"
+        ],
+        "tests/command.nested.test.js": [
+          "tests/command.allowUnknownOption.test.js",
+          "tests/command.action.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/command.parse.test.js": [
+          "lib/command.js",
+          "typings/index.d.ts",
+          "typings/index.test-d.ts"
+        ],
+        "tests/command.parseOptions.test.js": [
+          "typings/index.d.ts",
+          "index.js",
+          "tests/command.positionalOptions.test.js"
+        ],
+        "tests/command.positionalOptions.test.js": [
+          "lib/command.js",
+          "tests/command.parseOptions.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/command.registerClash.test.js": [
+          "lib/command.js",
+          "tests/args.literal.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/command.showHelpAfterError.test.js": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "tests/help.suggestion.test.js"
+        ],
+        "tests/command.summary.test.js": [
+          "tests/help.subcommandDescription.test.js",
+          "typings/index.d.ts",
+          "lib/command.js"
+        ],
+        "tests/command.unknownCommand.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "tests/command.unknownOption.test.js"
+        ],
+        "tests/commander.storeOptionsAsProperties.test.js": [
+          "tests/args.literal.test.js",
+          "tests/args.variadic.test.js",
+          "tests/argument.choices.test.js"
+        ],
+        "tests/help.preformatted.test.js": [
+          "tests/help.minWidthToWrap.test.js",
+          "tests/help.style.test.js",
+          "tests/help.boxWrap.test.js"
+        ],
+        "tests/help.suggestion.test.js": [
+          "tests/command.showSuggestionAfterError.test.js",
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/helpGroup.test.js": [
+          "tests/command.helpOption.test.js",
+          "tests/command.chain.test.js",
+          "tests/option.chain.test.js"
+        ],
+        "tests/imports.test.cjs": [
+          "eslint.config.js",
+          "tests/args.literal.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/imports.test.mjs": [],
+        "tests/incrementNodeInspectorPort.test.cjs": [
+          "tests/command.unknownCommand.test.js",
+          "tests/command.addHelpText.test.js",
+          "tests/command.helpCommand.test.js"
+        ],
+        "tests/negatives.test.js": [
+          "lib/command.js",
+          "tests/args.literal.test.js",
+          "tests/args.variadic.test.js"
+        ],
+        "tests/options.bool.small.combined.test.js": [
+          "tests/args.literal.test.js",
+          "tests/options.custom-processing.test.js",
+          "tests/options.required.test.js"
+        ],
+        "tests/options.choices.test.js": [
+          "tests/argument.custom-processing.test.js",
+          "tests/options.custom-processing.test.js",
+          "tests/argument.choices.test.js"
+        ],
+        "tests/options.implies.test.js": [
+          "examples/options-implies.js",
+          "lib/option.js",
+          "tests/options.dual-options.test.js"
+        ],
+        "tests/options.mandatory.test.js": [
+          "index.js",
+          "tests/command.exitOverride.test.js",
+          "typings/index.d.ts"
+        ],
+        "tests/options.optsWithGlobals.test.js": [
+          "typings/index.d.ts",
+          "typings/index.test-d.ts",
+          "lib/command.js"
+        ],
+        "tests/options.registerClash.test.js": [
+          "lib/command.js",
+          "tests/option.bad-flags.test.js",
+          "lib/option.js"
+        ],
+        "tests/options.variadic.test.js": [
+          "index.js",
+          "tests/argument.variadic.test.js",
+          "lib/option.js"
+        ],
+        "typings/index.d.ts": [
+          "typings/index.test-d.ts",
+          "lib/command.js",
+          "index.js"
+        ]
+      },
+      "queries": 68,
+      "recovered_at_3": 39,
+      "targets": 1566
+    },
+    "tip": "6d7d1143f1a681dae2116f216cf255212a6208f8",
+    "training": "c3ffcfcdac9237cb446ae0acc5b228380e6ba52a",
+    "window": 50
+  }
+}

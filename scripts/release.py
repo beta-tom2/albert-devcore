@@ -37,8 +37,11 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n'
 
 portable = ['LICENSE','SECURITY.md','devcore.mjs','lib/plan.mjs','lib/relations.mjs','lib/scan.mjs',
-            'lib/mcp.mjs','docs/PORTABLE.md','docs/PORTABLE_RU.md','docs/MCP.md',
-            'tests/portable.test.mjs','tests/mcp.test.mjs']
+            'lib/mcp.mjs','lib/history.mjs','lib/languages.mjs','lib/aliases.mjs','lib/syntax.mjs','lib/syntax.py',
+            'docs/IMPORTS.md','docs/ALIASES.md','docs/GRAPH.md','docs/PORTABLE.md','docs/PORTABLE_RU.md','docs/MCP.md',
+            'tests/portable.test.mjs','tests/mcp.test.mjs','tests/history.test.mjs',
+            'tests/languages.test.mjs','tests/aliases.test.mjs','tests/graph.test.mjs',
+            'tests/syntax.test.mjs','tests/syntax.json']
 pack(f'devcore-portable-{version}.zip',[(name,name) for name in portable])
 skills = [(folder,folder.removeprefix('skills/')) for folder in
           sorted(p.relative_to(root).as_posix() for p in (root / 'skills').glob('albert-*/**/*')

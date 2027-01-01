@@ -53,18 +53,13 @@ relative path to an eligible file and ignores unrelated edits. A skipped or
 missing focus file is an error. When upgrading, unpack the whole ZIP including
 `lib/`. The standalone script from 0.5 has been split into modules.
 
-Direct JS/TS links are enabled by default. A file marked `imports src/pricing.ts`
-consumes that module. A file marked `imported by src/pricing.ts` is one of its
-dependencies. Name-based matches remain separate. Use `--no-links` to disable
-link expansion. A line marker points to the first whole search term, a substring
-fallback or an import. Open the file to check the match.
-
-This is a lexical hint for relative import/export, literal require and dynamic
-import strings. It checks eligible paths only, including unambiguous extension
-and index matches and common .js-to-.ts substitutions. It skips bare packages,
-aliases and computed requests. Comments, regular expressions, templates,
-unusual syntax and case differences can mislead it. There is no transitive
-traversal. An empty plan cannot justify skipping tests.
+Direct import hints are enabled by default. To walk a chain, try
+`--depth 4`. Add `--history` to find recurring Git partners. Use
+`--no-links` to skip import and possible call links. A file marked
+`imports src/pricing.ts` consumes that module. A file marked
+`imported by src/pricing.ts` is one of its dependencies.
+See [graph and optional function mode](GRAPH.md), [import rules](IMPORTS.md)
+and [aliases](ALIASES.md). An empty plan cannot justify skipping tests.
 
 To expose plans to a coding assistant, see [local MCP](MCP.md).
 
@@ -78,13 +73,16 @@ a result in automation.
 | --- | --- |
 | `schemaVersion` | 1 |
 | `files[]` | Relative path, byte count, reasons and optional 1-based line |
+| `trace`, `direction` on a file | Path chain and traversal direction when known |
+| `cochange` on a file | Repeated joint edits with one starting file |
+| `history`, `syntax` | Optional analysis counts and limits |
 | `selectedCount`, `usedBytes`, `budgetBytes` | Selected files and their total size against the cap |
 | `scannedCount`, `scannedBytes` | Eligible nonempty text files successfully read and their size |
 | `duplicateBytes` | Ranked content skipped because identical bytes were already selected |
 | `omittedForBudget` | Candidates skipped for lack of remaining space |
 | `overBudget[]` | First eight skipped candidates, with metadata only. Excluded from selected counts. |
 | `scanTruncated` | File count, byte limits or read errors limited the scan |
-| `linksTruncated` | Link analysis stopped at 512 module requests in a file |
+| `linksTruncated` | An import or graph limit was reached |
 | `truncated` | A read, scan, link or budget limit affected the result |
 
 ## Boundaries

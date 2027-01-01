@@ -36,7 +36,7 @@ without opening any source. In a clean checkout try `{"task":"InvoiceTotal"}`
 or `{"focus":"src/pricing.ts"}` using an existing path.
 
 Choose exactly one of `task`, `focus`, `changes: true`. Optionally set
-`links: false` to skip import hints. The project and exclusion rules are
+`links: false` to skip import and call hints. Use `{"focus":"src/pricing.ts","depth":4,"history":true}` to inspect deeper links and repeated co-edits. For function tracing supply `--ast-python` and a trusted absolute Python path at server startup as described in [GRAPH.md](GRAPH.md). Clients may then pass `symbol` with `focus`. They cannot choose an executable or change the checkout. The project and exclusion rules are
 fixed at launch. Supply repeatable `--exclude` paths for each trusted project.
 To disconnect, remove this server entry from the client and restart it.
 

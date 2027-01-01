@@ -1,10 +1,9 @@
 # DevCore or Repowise for a code review?
 
-Use the [DevCore portable CLI](PORTABLE.md) to decide which files to open
-in a local checkout under a fixed byte limit. Use [Repowise][repo] when
-you need to follow callers across several files, investigate changes that
-often land together, or query recorded test coverage. Both can work locally
-without a model key.
+Both tools can work locally without a model key. DevCore builds a bounded
+reading plan from a checkout. Repowise builds a reusable index. See the
+[measured comparison](../bench/compare/README.md) for identical file queries,
+two rounds of testing and the time-split co-edit experiment.
 
 ## One change, two questions
 
@@ -17,7 +16,7 @@ trusted Git checkout with the edit still present.
 
 ```sh
 node devcore.mjs plan --project ../shop --changes --budget 8192 --json
-node devcore.mjs plan --project ../shop --focus src/pricing.ts --budget 8192 --json
+node devcore.mjs plan --project ../shop --focus src/pricing.ts --budget 8192 --depth 4 --history --json
 ```
 
 The first command starts with local edits. The second follows one file,
@@ -43,22 +42,25 @@ report matches the code under review.
 | Decision | DevCore portable planner | Repowise |
 | --- | --- | --- |
 | Setup | Node.js 20+ and Git. Each invocation scans eligible files afresh, with no persistent DevCore index. | Python 3.11+ and Git. [Build an index][setup] and keep it current for repeated queries. |
-| Relationships | Task matches, Git edits, test filenames and direct relative imports in supported JS/TS files. An import may be unused. | [File and symbol graphs][graph] include evidence for links and support tracing callers. Dynamic calls can still be unresolved. |
-| History | The plan reflects the files on disk. A deleted file has no readable content. | The [full history pass][history] weights files edited together by recency. Frequent co-edits can suggest a missing change even without an import. |
+| Relationships | [File links](IMPORTS.md) with up to eight hops and [optional call tracing](GRAPH.md). Uniqueness by name can miss overloads or match an unrelated receiver. | [File and symbol graphs][graph] include evidence for links and support tracing callers. Dynamic calls can still be unresolved. |
+| History | Repeated joint edits with age and commit-width weighting. A separate history command works from names. Exact Git moves keep prior evidence. | The [full history pass][history] weights files edited together by recency. Frequent co-edits can suggest a missing change even without an import. |
 | Automation | Inspect versioned JSON in a script, or launch `node devcore.mjs mcp --project ../shop` for one read-only tool, `devcore_plan`, over stdio. | [MCP tools][mcp] can query symbols, decisions and change risk from the same index. |
 
-This comparison covers the portable planner. The optional [Windows
-toolkit](QUICKSTART_RU.md) has its own indexing and project memory.
+DevCore 1.1 uses built-in import hints across languages, components, styles
+and schema formats. The optional parser was tested on a small declaration
+and call pair in each of 41 grammars including dialects. This is different
+from Repowise's full symbol and framework support. In particular, DevCore
+does not ingest per-test runtime coverage, connect services by their routes
+or maintain a persistent multi-repository graph.
 
 ## Comparing measurements
 
-This is a source review of [Repowise at `4780c8a`][repo]. We did not run
-a head-to-head benchmark. Repowise [reports several studies][methods],
-including agent sessions. A smaller file list alone says little about
-agent cost. On your own project, use the same checkout and tasks, record
-which required files each tool found or missed, and count the bytes you
-actually read. For agent costs, also measure tool calls, retries, model
-tokens and caching under the same conditions.
+The [reproduction kit](../bench/compare/README.md) pins Repowise 0.66.0.
+Its file-level import table, rather than all possible symbol queries,
+is compared to DevCore's default graph with depth four. The history
+experiment ranks directly from Git evidence on both sides. No AI model
+was used to score results. Agent cost, latency and ranking quality on
+your own repositories remain open questions. See also [Repowise's methods][methods].
 
 [repo]: https://github.com/repowise-dev/repowise/tree/4780c8aaf66b6af2f10a48a13c2a276ce90902c6
 [setup]: https://github.com/repowise-dev/repowise/blob/4780c8aaf66b6af2f10a48a13c2a276ce90902c6/docs/start/QUICKSTART.md

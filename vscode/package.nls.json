@@ -8,5 +8,10 @@
   "budget": "Set Byte Budget…",
   "budgetHelp": "Limit the combined UTF-8 bytes of whole files in the next plan.",
   "excludeHelp": "Omit exact repository-relative files or folders from every scan. Wildcards are not expanded.",
-  "welcome": "Choose a starting point for this Git checkout. DevCore uses saved files.\n[Find Files for Task](command:devcore.planTask)\n[Review Git Changes](command:devcore.planChanges)"
+  "welcome": "Choose a starting point for this Git checkout. DevCore uses saved files.\n[Find Files for Task](command:devcore.planTask)\n[Review Git Changes](command:devcore.planChanges)",
+  "deep": "Deep Review of Current File",
+  "symbol": "Trace Selected Function",
+  "depthHelp": "Follow up to this many links per direction, from 1 to 8. Deep Review always uses 4.",
+  "historyHelp": "Include repeated co-edits from local Git history. Deep Review always includes history.",
+  "pythonHelp": "Optional absolute path to a trusted Python executable outside all workspace folders with Tree-sitter installed. Leave blank for the built-in scanner."
 }
