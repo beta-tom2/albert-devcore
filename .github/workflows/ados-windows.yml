@@ -7,6 +7,10 @@ on:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
       - "devcore.mjs"
+      - "lib/**"
+      - "vscode/**"
+      - "bench/**"
+      - "site/**"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -20,6 +24,10 @@ on:
       - ".github/workflows/ados-windows.yml"
       - "*.ps1"
       - "devcore.mjs"
+      - "lib/**"
+      - "vscode/**"
+      - "bench/**"
+      - "site/**"
       - "scripts/**"
       - "tests/**"
       - "template/**"
@@ -51,7 +59,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/portable.test.mjs
+      - run: node --test tests/portable.test.mjs tests/mcp.test.mjs tests/vscode.test.mjs tests/benchmark.test.mjs
+      - run: node site/generate.mjs --check
+      - name: Assemble and test the public downloads
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/release.py "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check SHA256SUMS.txt
+          unzip -q devcore-portable-*.zip -d cli
+          cd cli
+          node devcore.mjs demo
+          node --test tests/portable.test.mjs tests/mcp.test.mjs
 
   powershell-51:
     runs-on: windows-latest

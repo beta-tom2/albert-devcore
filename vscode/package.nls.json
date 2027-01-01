@@ -1,0 +1,12 @@
+{
+  "view": "DevCore Reading Plan",
+  "task": "Find Files for Task…",
+  "changes": "Review Git Changes",
+  "focus": "Explore Current File",
+  "show": "Show Reading Plan",
+  "copy": "Copy Plan Paths",
+  "budget": "Set Byte Budget…",
+  "budgetHelp": "Limit the combined UTF-8 bytes of whole files in the next plan.",
+  "excludeHelp": "Omit exact repository-relative files or folders from every scan. Wildcards are not expanded.",
+  "welcome": "Choose a starting point for this Git checkout. DevCore uses saved files.\n[Find Files for Task](command:devcore.planTask)\n[Review Git Changes](command:devcore.planChanges)"
+}

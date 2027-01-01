@@ -196,3 +196,71 @@ test('PowerShell command names keep their verb and noun together', t => {
   f.commit();
   assert.deepEqual(f.plan('Review Get-ProjectFiles').files.map(x => x.path), ['docs/guide.md','scripts/files.ps1']);
 });
+
+test('a change finds its direct dependencies, consumers and differently named tests', t => {
+  const f = fixture(t);
+  f.write('app/currency.ts', 'export const rate = 1;');
+  f.write('app/charge.ts', "import { rate } from './currency.js';\nexport const fee = rate;");
+  f.write('views/cart.ts', "export {fee} from '../app/charge';");
+  f.write('tests/basket.spec.ts', "// regression\nimport {\n fee\n} from '../app/charge.js';");
+  f.write('tests/secondary.test.ts', "require('../views/cart');");
+  f.write('tests/obsolete.test.ts', '/* import "./charge"; */\n// require("../app/charge")\nconst example = "import \'../app/charge\'";');
+  f.commit();
+  f.write('app/charge.ts', "import { rate } from './currency.js';\nexport const fee = rate * 2;");
+  const call = (...args) => JSON.parse(run('plan','--project',f.root,'--json',...args).stdout);
+  const p = call('--changes');
+  assert.deepEqual(p.files.map(i => i.path), ['app/charge.ts', 'tests/basket.spec.ts', 'views/cart.ts', 'app/currency.ts']);
+  assert.equal(p.files[1].line, 2);
+  assert.ok(p.files[1].reasons.includes('imports app/charge.ts'));
+  assert.ok(p.files[3].reasons.includes('imported by app/charge.ts'));
+  assert.deepEqual(call('--changes','--no-links').files.map(i=>i.path),['app/charge.ts']);
+  assert.equal(f.plan('fee').files.find(i => i.path==='app/charge.ts').line,2);
+  const focus = call('--focus','views/cart.ts','--exclude','app/charge.ts');
+  assert.deepEqual(focus.files.map(i=>i.path),['views/cart.ts','tests/secondary.test.ts']);
+  assert.doesNotMatch(JSON.stringify(focus),/charge/);
+});
+
+test('focus follows unambiguous in-scope imports only and cannot widen exclusions', t => {
+  const f=fixture(t);
+  f.write('src/price.js', 'export const n = 1');
+  f.write('src/price.ts', 'export const n = 2');
+  f.write('src/one/index.js', 'export const n = 3');
+  f.write('src/keys.js','secret');
+  f.write('src/entry.cjs', "require('./price');import('./one');import './keys.js';require('../../src/price.js');");
+  f.commit();
+  const focus=(...args)=>run('plan','--project',f.root,'--json','--focus',...args);
+  assert.deepEqual(JSON.parse(focus('src/entry.cjs').stdout).files.map(i=>i.path),['src/entry.cjs','src/one/index.js']);
+  for (const arg of ['../foo', '/root', 'src/../price.ts', 'src/keys.js','src/missing.ts']) {
+    assert.equal(focus(arg).status,1);
+  }
+  assert.equal(focus('src/price.ts','--changes').status,1);
+  assert.equal(focus('src/price.ts','--task','price').status,1);
+  assert.equal(focus('src/price.ts','--exclude','src').status,1);
+});
+
+test('agreement of two hints cannot displace the edited source from a tight budget', t => {
+  const f = fixture(t);
+  f.write('price.js', 'export const fare = 1;');
+  f.write('price.test.js', "import './price.js';");
+  f.commit();
+  f.write('price.js', 'export const fare = 2;');
+  const p = JSON.parse(run('plan','--project',f.root,'--changes','--budget','22','--json').stdout);
+  assert.deepEqual(p.files.map(i=>i.path),['price.js']);
+  assert.equal(p.omittedForBudget,1);
+});
+
+test('over-budget tests stay discoverable without contributing to the selected byte count', t => {
+  const f = fixture(t);
+  f.write('math.js','export const a=1;');
+  f.write('tests/cart.test.js',"// fixture\nimport '../math.js';\n" + 'x'.repeat(200));
+  f.commit();
+  const r = run('plan','--project',f.root,'--focus','math.js','--budget','24','--json');
+  const p = JSON.parse(r.stdout);
+  assert.equal(p.selectedCount,1);
+  assert.equal(p.usedBytes,17);
+  assert.equal(p.scanTruncated,false);
+  assert.equal(p.overBudget[0].path,'tests/cart.test.js');
+  assert.equal(p.overBudget[0].line,2);
+  assert.equal(p.overBudget[0].bytes,232);
+  assert.doesNotMatch(r.stdout,/fixture|xxx/);
+});

@@ -1,0 +1,60 @@
+{
+  "name": "albert-devcore",
+  "displayName": "Albert DevCore",
+  "description": "Rank files and related tests for a task or Git change, jump to a match and copy a size-limited reading list.",
+  "version": "1.0.0",
+  "publisher": "beta-tom2",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/beta-tom2/albert-devcore.git" },
+  "bugs": { "url": "https://github.com/beta-tom2/albert-devcore/issues" },
+  "engines": { "vscode": "^1.96.0" },
+  "categories": ["Other"],
+  "keywords": ["git", "review", "context", "tests"],
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "main": "./extension.cjs",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      { "command": "devcore.planTask", "category": "DevCore", "title": "%task%", "icon": "$(search)" },
+      { "command": "devcore.planChanges", "category": "DevCore", "title": "%changes%", "icon": "$(git-compare)" },
+      { "command": "devcore.focusFile", "category": "DevCore", "title": "%focus%", "icon": "$(references)" },
+      { "command": "devcore.showPlan", "category": "DevCore", "title": "%show%" },
+      { "command": "devcore.copyPaths", "category": "DevCore", "title": "%copy%", "icon": "$(copy)" },
+      { "command": "devcore.setBudget", "category": "DevCore", "title": "%budget%", "icon": "$(settings-gear)" }
+    ],
+    "views": {
+      "explorer": [{ "id": "devcore.readingPlan", "name": "%view%", "visibility": "collapsed", "when": "isWorkspaceTrusted && workspaceFolderCount > 0 && !virtualWorkspace" }]
+    },
+    "viewsWelcome": [{ "view": "devcore.readingPlan", "contents": "%welcome%" }],
+    "menus": {
+      "editor/context": [
+        { "command": "devcore.planTask", "when": "isWorkspaceTrusted && editorHasSelection && resourceScheme == file", "group": "navigation@9" },
+        { "command": "devcore.focusFile", "when": "isWorkspaceTrusted && resourceScheme == file", "group": "navigation@10" }
+      ],
+      "view/title": [
+        { "command": "devcore.planTask", "when": "view == devcore.readingPlan", "group": "navigation@1" },
+        { "command": "devcore.planChanges", "when": "view == devcore.readingPlan", "group": "navigation@2" },
+        { "command": "devcore.copyPaths", "when": "view == devcore.readingPlan", "group": "navigation@3" },
+        { "command": "devcore.focusFile", "when": "view == devcore.readingPlan", "group": "navigation@4" },
+        { "command": "devcore.setBudget", "when": "view == devcore.readingPlan", "group": "settings" }
+      ]
+    },
+    "configuration": {
+      "title": "DevCore",
+      "properties": {
+        "devcore.budgetBytes": {
+          "type": "integer", "minimum": 1, "maximum": 16777216, "default": 32768,
+          "scope": "application", "description": "%budgetHelp%"
+        },
+        "devcore.exclude": {
+          "type": "array", "items": { "type": "string" }, "default": [],
+          "scope": "application", "description": "%excludeHelp%"
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,8 @@
 # Lock manifests hash exact source bytes on Windows and Unix.
 skills/**/*.md text eol=lf
 skills/**/references/lineage.json text eol=lf
+# Keep command output, fixtures and downloadable artifacts consistent.
+*.mjs text eol=lf
+*.cjs text eol=lf
+bench/*.json text eol=lf
+site/*.js text eol=lf

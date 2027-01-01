@@ -1,0 +1,165 @@
+{
+  "tokenizer": "o200k_base",
+  "budget": 32768,
+  "baselineVersion": "0.5.0",
+  "currentVersion": "1.0.0",
+  "totals": {
+    "all": {
+      "bytes": 563762,
+      "tokens": 153597,
+      "files": 141
+    },
+    "baseline": {
+      "hits": 3,
+      "bytes": 86499,
+      "tokens": 22691,
+      "files": 10
+    },
+    "current": {
+      "hits": 5,
+      "bytes": 133829,
+      "tokens": 37095,
+      "files": 32
+    }
+  },
+  "results": [
+    {
+      "repo": "ai/nanoid",
+      "testBytes": 10041,
+      "all": {
+        "files": 15,
+        "tokens": 8916,
+        "bytes": 32360
+      },
+      "baseline": {
+        "targetRank": 3,
+        "files": 3,
+        "bytes": 19156,
+        "tokens": 5007,
+        "partial": false
+      },
+      "current": {
+        "targetRank": 3,
+        "files": 8,
+        "bytes": 27731,
+        "tokens": 7564,
+        "partial": false
+      }
+    },
+    {
+      "repo": "chalk/chalk",
+      "testBytes": 9473,
+      "all": {
+        "files": 13,
+        "tokens": 9840,
+        "bytes": 31529
+      },
+      "baseline": {
+        "targetRank": null,
+        "files": 1,
+        "bytes": 8334,
+        "tokens": 2097,
+        "partial": false
+      },
+      "current": {
+        "targetRank": 4,
+        "files": 12,
+        "bytes": 28210,
+        "tokens": 8834,
+        "partial": false
+      }
+    },
+    {
+      "repo": "sindresorhus/p-limit",
+      "testBytes": 9139,
+      "all": {
+        "files": 4,
+        "tokens": 7158,
+        "bytes": 26972
+      },
+      "baseline": {
+        "targetRank": null,
+        "files": 1,
+        "bytes": 3868,
+        "tokens": 924,
+        "partial": false
+      },
+      "current": {
+        "targetRank": 2,
+        "files": 3,
+        "bytes": 20748,
+        "tokens": 5557,
+        "partial": false
+      }
+    },
+    {
+      "repo": "sindresorhus/p-map",
+      "testBytes": 278055,
+      "all": {
+        "files": 6,
+        "tokens": 82987,
+        "bytes": 307070
+      },
+      "baseline": {
+        "targetRank": null,
+        "files": 1,
+        "bytes": 24417,
+        "tokens": 6045,
+        "partial": false
+      },
+      "current": {
+        "targetRank": null,
+        "files": 3,
+        "bytes": 26248,
+        "tokens": 6483,
+        "partial": true
+      }
+    },
+    {
+      "repo": "davidmarkclements/rfdc",
+      "testBytes": 11410,
+      "all": {
+        "files": 5,
+        "tokens": 6555,
+        "bytes": 22466
+      },
+      "baseline": {
+        "targetRank": 2,
+        "files": 2,
+        "bytes": 17257,
+        "tokens": 4988,
+        "partial": false
+      },
+      "current": {
+        "targetRank": 3,
+        "files": 3,
+        "bytes": 17312,
+        "tokens": 5000,
+        "partial": false
+      }
+    },
+    {
+      "repo": "ai/size-limit",
+      "testBytes": 8675,
+      "all": {
+        "files": 98,
+        "tokens": 38141,
+        "bytes": 143365
+      },
+      "baseline": {
+        "targetRank": 2,
+        "files": 2,
+        "bytes": 13467,
+        "tokens": 3630,
+        "partial": false
+      },
+      "current": {
+        "targetRank": 2,
+        "files": 3,
+        "bytes": 13580,
+        "tokens": 3657,
+        "partial": false
+      }
+    }
+  ]
+}
