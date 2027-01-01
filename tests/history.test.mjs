@@ -780,3 +780,26 @@ test('1.14 explains distinct repeated sweeps and respects exclusions on disk',t=
   assert.ok(!filtered.includes(peer));
   assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
 });
+
+test('1.15 explains a filename tie on short co-edits without exposing unavailable paths',t=>{
+  const f=fixture(t);
+  for(const name of ['src','lib']) mkdirSync(join(f.root,name));
+  const focus='src/cartPrice.ts', leader='src/a.ts', peer='src/z-cart.ts', hidden='src/cart-auth.ts';
+  const bulk=Array.from({length:11},(_,i)=>'lib/t'+i+'.js');
+  f.commit(1,focus,peer,leader,hidden,...bulk);
+  f.commit(2,focus,leader);
+  f.commit(3,focus,peer);
+  f.commit(4,focus,leader);
+  f.commit(5,focus,peer);
+  f.commit(6,focus,leader,...bulk);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions[0].path,peer);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'short-word',shortEdits:2,priorShortEdits:2});
+  assert.match(cli(),/First suggestion · shared filename word, 2 joint edits of up to 12 paths/);
+  const filtered=cli('--json','--exclude',peer);
+  assert.equal(JSON.parse(filtered).suggestions[0].path,leader);
+  assert.ok(!filtered.includes(peer));
+  assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/cart-auth|hidden-message|hidden-content|HiddenName/);
+});

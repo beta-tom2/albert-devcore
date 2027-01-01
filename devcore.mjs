@@ -167,8 +167,10 @@ async function main([command, ...args]) {
       console.log('History · '+data.skippedBroad+' broad changes excluded from recurring pairs, '+d.editedMoves+' edited moves followed');
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
-        const {reason,support,priorSupport,jointEdits,priorEdits,groupEdits} = d.firstChoice;
-        const evidence = reason === 'sweep-support' ?
+        const {reason,support,priorSupport,jointEdits,priorEdits,groupEdits,shortEdits,priorShortEdits} = d.firstChoice;
+        const evidence = reason === 'short-word' ?
+          'shared filename word, '+shortEdits+' joint edit'+(shortEdits===1?'':'s')+' of up to 12 paths vs '+priorShortEdits+' for the previous lead' :
+          reason === 'sweep-support' ?
           support+' shared sweeps (97–4096 paths) vs '+priorSupport+' for the previous lead' :
           reason === 'group-support' ?
           groupEdits+' group edit'+(groupEdits===1?'':'s')+' (3–5 files) among '+jointEdits+' joint edits, '+priorEdits+' for the previous lead' :
