@@ -123,3 +123,51 @@ test('1.6 keeps sweeping edits out of fallback and protects sparse independent f
   assert.deepEqual(run('a.js',[['a.js','b.js']],[],{forecast:true}).suggestions,[]);
   assert.equal(run('a.js',[['a.js','b.js']],[],{forecast:true,sparse:true}).suggestions[0].kind,'single-pair');
 });
+
+test('1.7 recovers small repeated subgroups in large changes without adding recurring pairs',()=>{
+  const focus='packages/one/src/time.js', other='packages/two/src/time.js';
+  const bulk=[focus,other,...Array.from({length:350},(_,i)=>'other/'+i+'.js')];
+  const r=run(focus,[bulk,bulk],[],{forecast:true});
+  assert.deepEqual(r.matches,[]);
+  assert.deepEqual(r.suggestions,[{kind:'batch-peer',path:other,count:0,support:2}]);
+  assert.equal(r.diagnostics.batchEdits,2);
+  assert.deepEqual(run(focus,[bulk],[],{forecast:true}).suggestions,[]);
+  assert.deepEqual(run(focus,[bulk,bulk],[],{forecast:'v16'}).suggestions,[]);
+  const huge=bulk.concat(Array.from({length:4097},(_,i)=>'tmp/'+i+'.js'));
+  assert.deepEqual(run(focus,[huge,huge],[],{forecast:true}).suggestions,[]);
+  const pair=[focus,'direct.js'];
+  assert.equal(run(focus,[bulk,bulk,pair,pair],[],{forecast:true}).suggestions[0].path,'direct.js');
+});
+
+test('rare paths need a small local cluster or multiple recent independent edits',()=>{
+  const file='pkg/thing.ts', b='pkg/calendar.ts', c='pkg/day.ts';
+  const run17=(events,extra=[])=>run(file,events,extra,{forecast:true}).suggestions;
+  const bulk=[file,b,c,...Array.from({length:300},(_,i)=>'misc/'+i+'.ts')];
+  assert.equal(run17([bulk,bulk])[0].kind,'batch-peer');
+  const log=[[b,c],[b,c],[b,c]];
+  assert.deepEqual(run17(log.slice(1)),[]);
+  assert.equal(run17(log)[0].kind,'folder-prior');
+  assert.equal(run17(log)[0].count,0);
+  assert.deepEqual(run17([['pkg/sub/day.ts','out.js'],['pkg/sub/day.ts','out.js'],['pkg/sub/day.ts','out.js']]),[]);
+  assert.equal(run17([[file],...log])[0].kind,'folder-history');
+});
+
+test('1.7 breaks ties using the matching file role and keeps 1.6 reproducible',()=>{
+  const a='packages/aa/src/color.ts', b='packages/bb/src/color.ts', c='packages/aa/src/a.ts';
+  const log=[[a,b,c],[a,b,c]];
+  const current=run(a,log,[],{forecast:true});
+  assert.equal(current.suggestions[0].path,b);
+  assert.equal(run(a,log,[],{forecast:'v16'}).suggestions[0].path,c);
+  assert.deepEqual(current.suggestions,run(a,log.map(v=>[...v].reverse()),[],{forecast:true}).suggestions);
+});
+
+test('1.7 can use a small active folder, without turning a sweep into joint evidence',()=>{
+  const focus='billing/cart.ts', peer='billing/order.ts';
+  const hints=(events,extra=[])=>run(focus,events,extra,{forecast:true});
+  assert.deepEqual(hints([[focus],[peer],[peer]]).suggestions,
+    [{kind:'active-sibling',path:peer,count:0,support:2}]);
+  assert.deepEqual(hints([[focus],[peer]]).suggestions,[]);
+  assert.deepEqual(hints([[focus],[peer],[peer]],Array.from({length:15},(_,i)=>'billing/'+i+'.ts')).suggestions,[]);
+  assert.deepEqual(hints([[focus],['other/order.ts'],['other/order.ts']]).suggestions,[]);
+  assert.deepEqual(hints([[focus],[peer],[peer]]).matches,[]);
+});

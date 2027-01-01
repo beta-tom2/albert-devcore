@@ -1,0 +1,35 @@
+name: Paired 1.7 history measurement
+on:
+  push:
+    branches: [bench/de17-a]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["0 1 2", "3 4 5", "6 7 8", "9 10 11", "12 13 14", "15 16 17", "18", "19 20", "21", "22 23"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evaluate training prefixes in isolated checkouts
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          failed=0
+          for i in $BATCH; do
+            echo "PROJECT $i"
+            /usr/bin/time -f "RESOURCES %e %M" python -B bench/compare/cohort.py --replay17 "$i" || failed=1
+          done
+          exit "$failed"
