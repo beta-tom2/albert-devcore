@@ -1,0 +1,29 @@
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ try{
+ for(const [w,lang] of [[390,'ru'],[320,'ru'],[1280,'en'],[768,'ru']]){
+ const page=await browser.newPage({viewport:{width:w,height:820}});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.route('**/*',route=>route.request().url().startsWith('file:')?route.continue():route.abort());
+ await page.goto('file://'+process.cwd()+'/roadmap/index.html#'+lang);
+ const read=id=>page.locator('#'+id).innerText();
+ console.log(w,lang,errors,await read('a'),await read('b'),await read('effort'));
+ assert.equal((await read('a')).replace(',','.'),'51.75%');assert.equal((await read('b')).replace(',','.'),'59.80%');
+ await page.selectOption('#metric','1');assert.equal(await read('a'),'2498 / 5621');
+ await page.selectOption('#mode','both');assert.equal(await read('a'),'3150 / 5621');
+ await page.selectOption('#group','mono');assert.equal(await page.locator('.bars').count(),6);
+ await page.selectOption('#group','all');
+ await page.selectOption('#mode','regular');
+ await page.selectOption('#metric','0');
+ for(let i=4;i>=0;i--)await page.locator('#steps button').nth(i).click();
+ const wide=await page.evaluate(()=>document.documentElement.scrollWidth);console.log('width',wide);
+ if(w===390||w===1280)await page.screenshot({path:'test'+w+'.png',fullPage:true});
+ assert.ok(wide<=w);assert.equal(errors.length,0);
+ await page.click('#language');assert.notEqual(await page.locator('html').getAttribute('lang'),lang);
+ await page.close();
+ }
+ }finally{await browser.close()}
+})()
