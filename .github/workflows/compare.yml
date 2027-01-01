@@ -1,7 +1,7 @@
-name: Confirm the revised first choice on N and O
+name: Check the final shortlist on 60 archived histories
 on:
   push:
-    branches: [bench/confirm19]
+    branches: [bench/repeat19]
 permissions:
   contents: read
 jobs:
@@ -23,14 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
       - name: Measure project windows in isolation
         env:
           BATCH: ${{ matrix.batch }}
         run: |
-          failed=0
-          for i in $BATCH; do
-            echo "PROJECT $i"
-            python -B bench/compare/cohort.py --review19 "$i" || failed=1
-          done
-          exit "$failed"
+          set -- $BATCH
+          python -B bench/compare/cohort.py --mass19 "$1"
+          python -B bench/compare/cohort.py --replay19 $BATCH
+          python -B bench/compare/cohort.py --replay-lm19 $BATCH
