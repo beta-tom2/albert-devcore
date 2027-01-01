@@ -30,10 +30,10 @@
     "tip": "a9739fb3e5384a810e90d7376446f6d84ecc5029"
   },
   {
-    "project": "reduxjs/reselect",
+    "project": "hapijs/joi",
     "group": "single",
-    "train": "7cab533a2045089623f925bbb158ffc80f6127be",
-    "tip": "9bb024cb2b4a8fe15ba27df47e87cb17d0398005"
+    "train": "f309431e17bce06c3d4e2ace35ed35cbabd01799",
+    "tip": "7cfb3ce20017a4289f7efdcd8803625d4be889df"
   },
   {
     "project": "trpc/trpc",
