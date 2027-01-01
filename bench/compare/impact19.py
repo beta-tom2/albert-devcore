@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parent.parent.parent
 IMAGE = 'python:3.12.8-slim'
 PACKAGES = ('pytest==8.3.5', 'coverage==7.6.12', 'iniconfig==2.1.0',
             'packaging==24.2', 'pluggy==1.5.0')
