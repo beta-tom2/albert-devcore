@@ -19,17 +19,14 @@ function rank(path) {
     return hints;
   }
   if (process.argv.includes('--review17')) {
-    const start=performance.now();
-    const normal=run(regular.records,{forecast:true});
-    const elapsed=performance.now()-start;
-    const options={forecast:true,followEdits:true};
-    const {state,seedCommits}=normal.diagnostics;
-    return {state,seedCommits,elapsed,scores:{
-      regular:paths(normal.suggestions),
-      baseline:paths(run(regular.records,{forecast:'v16'}).suggestions),
-      moves:paths(run(regular.records,options).suggestions),
-      expanded:paths(run(expanded.records,{...options,sparse:true}).suggestions)
-    }};
+    const orig=run(regular.records,{forecast:'v17'});
+    const scores={baseline:paths(orig.suggestions)};
+    for(const mode of ['regular','heat','heat2','bind','bind2','more','popular','limited','compact','tight','two']){
+       globalThis.profile=mode;
+       scores[mode]=paths(run(regular.records,{forecast:true}).suggestions);
+    }
+    const {state,seedCommits}=orig.diagnostics;
+    return {state,seedCommits,elapsed:0,scores};
   }
   if (process.argv.includes('--review16')) {
     const normal=run(regular.records,{forecast:'v16'});
