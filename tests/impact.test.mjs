@@ -229,3 +229,89 @@ test('recording fails closed for invalid tokens, conflicting options and invento
   write('math.mjs','// changed focus\n');
   refused(run('--capture','--lines','2',...singleReport));
 });
+
+test('case IDs distinguish isolated parameter values, protect labels and separate hints',t=>{
+  const {write,data,run,git}=fixture(t);
+  write('PriceTest.java','class PriceTest {}');
+  git('add','PriceTest.java');
+  git('commit','-qm','Add test');
+  const path='coverage/cases.json', args=['--lines','2','--cases',path];
+  function save(ids) {
+    write(path,JSON.stringify({version:1,runs:ids.map((id,i)=>({
+      runner:'junit',test:'PriceTest.java',id,files:[{path:'math.mjs',lines:i===2?[5]:[2,2]}]
+    }))}));
+  }
+  save(['secret-a','secret-b','secret-c']);
+  const {fingerprint}=data(...args,'--capture');
+  const r=data(...args,'--recording',fingerprint);
+  assert.equal(new Set(r.cases.map(c=>c.id)).size,2);
+  assert.deepEqual(r.tests,[{path:'PriceTest.java',lines:[2]}]);
+  assert.ok(r.cases.every(c=>c.runner==='junit' && /^[a-f0-9]{64}$/.test(c.id)));
+  assert.doesNotMatch(JSON.stringify(r),/secret-/);
+  assert.equal(r.recommendation,'full-suite');
+  save(['secret-a','secret-a']);
+  refused(run(...args));
+  save(['']);
+  refused(run(...args));
+  save(['secret-c']);
+  refused(run(...args,'--recording',fingerprint));
+});
+
+test('named LCOV and pytest identify cases only with explicit identities',t=>{
+  const {write,data}=fixture(t);
+  write('coverage/named.info','TN:a.test.mjs::sensitive[1]\n'+sampleReport()+
+    'TN:b.test.mjs\n'+sampleReport(5));
+  const result=data('--lcov','coverage/named.info','--lines','2');
+  assert.deepEqual(result.hints,['b.test.mjs']);
+  assert.equal(result.cases.length,1);
+  assert.equal(result.cases[0].runner,'lcov');
+  assert.doesNotMatch(JSON.stringify(result),/sensitive/);
+  const contexts={'2':['a.test.mjs::case[one]|setup','a.test.mjs::case[one]|run','a.test.mjs::case[two]|run']};
+  write('coverage/contexts.json',JSON.stringify({meta:{show_contexts:true},files:{'math.mjs':{executed_lines:[2],contexts}}}));
+  const r=data('--lines','2','--contexts','coverage/contexts.json');
+  assert.equal(r.cases.length,2);
+  assert.doesNotMatch(JSON.stringify(r),/case\[|one|two/);
+});
+
+test('two committed files use independent current line numbers and bind both focus paths',t=>{
+  const {write,git,data,run}=fixture(t);
+  const base=git('rev-parse','HEAD');
+  write('math.mjs','// shift\nexport function double(n) {\n  return n + n;\n}\nexport function triple(n) {\n  return n * 3;\n}\n');
+  write('other.mjs','export const x = 1;\n');
+  git('add','*.mjs');
+  git('commit','-qm','Two files');
+  write('coverage/a.info',sampleReport(3)+'SF:other.mjs\nDA:1,1\nend_of_record\n');
+  const args=['--focus','other.mjs','--base',base,...singleReport];
+  const {fingerprint}=data('--capture',...args);
+  const r=data('--recording',fingerprint,...args);
+  assert.deepEqual(r.files.map(f=>[f.focus,f.lines,f.tests[0].lines,f.unattributed]),
+    [['math.mjs',[1,3],[3],[1]],['other.mjs',[1],[1],[]]]);
+  assert.equal(r.recommendation,'full-suite');
+  refused(run('--last-commit','--recording',fingerprint,...singleReport));
+  refused(run('--focus','math.mjs','--last-commit',...singleReport));
+  write('other.mjs','// dirty');
+  refused(run(...args));
+});
+
+test('committed range reports deletion-only hunks, exact moves and filtered files without old names',t=>{
+  const {cwd,write,git}=fixture(t);
+  write('delete-me.mjs','a\n');
+  write('old.mjs','first\n');
+  git('add','*.mjs');
+  git('commit','-qm','Before');
+  git('mv','old.mjs','renamed.mjs');
+  git('rm','delete-me.mjs');
+  write('private.mjs','ignored\n');
+  write('math.mjs','export function double(n) {\n}\nexport function triple(n) {\n  return n * 3;\n}\n');
+  git('add','*.mjs');
+  git('commit','-qm','After');
+  write('coverage/a.info',sampleReport()+'SF:renamed.mjs\nDA:1,1\nend_of_record\n');
+  const r=JSON.parse(execFileSync(process.execPath,[cli,'impact','--project',cwd,'--changes','--last-commit',...singleReport,'--json'],{encoding:'utf8'}));
+  assert.equal(r.deletedFiles,1);
+  assert.equal(r.unavailableFiles,1);
+  assert.equal(r.files.find(f=>f.focus==='math.mjs').deletedLines,1);
+  assert.equal(r.files.find(f=>f.focus==='renamed.mjs').change,'renamed');
+  assert.ok(r.files.every(f=>!f.tests.length && !f.lines.length));
+  assert.doesNotMatch(JSON.stringify(r),/private|delete-me|old\.mjs/);
+  assert.equal(r.recommendation,'full-suite');
+});

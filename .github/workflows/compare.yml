@@ -1,18 +1,17 @@
-name: Paired 1.6 history measurement
+name: Check 100 patches against native test runners
 on:
   push:
-    branches: [bench/history16]
+    branches: [bench/impact16]
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 8
     strategy:
       fail-fast: false
-      max-parallel: 8
       matrix:
-        batch: ["0 6 12","1 7 19","2 8 14","3 9 15","4 10 16","5 11 17","13 18 20","21 22 23"]
+        runner: [go, pytest, jest, junit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,14 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
-      - name: Evaluate training prefixes in isolated checkouts
+      - name: Trace cases and verify against a full run
         env:
-          BATCH: ${{ matrix.batch }}
-        run: |
-          failed=0
-          for i in $BATCH; do
-            echo "PROJECT $i"
-            python -B bench/compare/cohort.py --review16 --index-only "$i" || failed=1
-          done
-          exit "$failed"
+          STACK: ${{ matrix.runner }}
+        run: bash bench/compare/impact_replay.sh "$STACK"
