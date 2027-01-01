@@ -419,3 +419,20 @@ test('a policy-blocked path cannot be confirmed using an explicit exclusion', t 
   const summary=options => trackedNames(f.root,options).filtered;
   assert.deepEqual(summary(['missing.ts']),summary(['secret.js','settings.js']));
 });
+
+test('1.4 standalone history separates public-name and move permissions and preserves classic ordering',t=>{
+  const f=fixture(t);
+  f.commit(1,'sample.ts','config.ts','secret.ts','sample.spec.ts');
+  f.commit(2,'sample.ts','config.ts','secret.ts');
+  f.commit(3,'sample.ts','config.ts','secret.ts');
+  const cli=fileURLToPath(new URL('../devcore.mjs',import.meta.url));
+  const run=(...opts)=>JSON.parse(execFileSync(process.execPath,[cli,'history','--project',f.root,
+    '--focus','sample.ts','--json',...opts],{encoding:'utf8'}));
+  const regular=run(), moves=run('--follow-edits'), classic=run('--classic');
+  for(const entry of [regular,moves,classic]) assert.doesNotMatch(JSON.stringify(entry),/secret\.ts|config\.ts/);
+  const expanded=run('--public-names','--sparse','--follow-edits');
+  assert.equal(expanded.suggestions[0].path,'config.ts');
+  assert.doesNotMatch(JSON.stringify(expanded),/secret\.ts|hidden-message/);
+  assert.deepEqual(run('--public-names','--exclude','config.ts').suggestions,regular.suggestions);
+  assert.deepEqual(regular.matches,classic.matches);
+});

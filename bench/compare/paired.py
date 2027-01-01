@@ -28,6 +28,11 @@ def unique_keys(items):
 
 
 def profile_names(row):
+    if "expanded" in row["scores"]:
+        names = ("regular", "baseline", "moves", "expanded", "repowise")
+        if "public" in row["scores"]:
+            names = CORE[:-1] + names[2:]
+        return names
     return MODES if "moves" in row["scores"] else CORE
 
 
@@ -45,7 +50,7 @@ def validate(row):
     ) or len(set(ids)) != len(ids):
         raise ValueError("expected unique full commit IDs")
     scores = row.get("scores")
-    if not isinstance(scores, dict) or set(scores) not in (set(CORE), set(MODES)):
+    if not isinstance(scores, dict) or set(scores) != set(profile_names(row)):
         raise ValueError(f"expected scores for {', '.join(CORE)} with optional {', '.join(ABLATIONS)}")
     for mode in profile_names(row):
         counts = scores[mode]

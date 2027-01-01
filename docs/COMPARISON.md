@@ -9,6 +9,10 @@ two rounds of testing and the time-split co-edit experiment.
 projects and separate results for short histories and monorepos. It scores
 the standalone history command.
 
+[The 1.4 comparison](../bench/compare/RELEASE_14.md) separates three Git
+samples from synthetic route checks. It shows the default and optional
+settings, errors, incomplete runs and the limits of each claim.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.4.0 · 2027-01-01
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.4.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.4.0/bench/compare/RELEASE_14.md)
+
+- Ask `history --explain` which files to review next. The top three suggestions now account for recency, change size, shared folders and tests. Use `--classic` to restore the previous order.
+- On 511 independent held-out changes the mean top-three hit rate by commit rose from 49.92% to 53.68%. Expanded settings reached 55.89% and Repowise 0.66.0 reached 56.12%. Keep defaults for private projects.
+- Follow HTTP requests across repositories with `services`. Check imported handlers, nested routers and data-access helpers. Choose a service explicitly with `--target-root` when routes overlap.
+- Inspect gRPC definitions, KafkaJS topics and AMQP queues with `messages`. Static hints include source locations. Confirm delivery separately.
+- Recheck the comparison offline with `python -B bench/compare/review14.py`. The synthetic HTTP check covers 100 routes, 50 decoys and 60 data endpoints.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-portable-1.4.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/albert-devcore-1.4.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.4.0/devcore-skills-1.4.0.zip)
+
 ## 1.3.0 · 2027-01-01
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.3.0/docs/PORTABLE_RU.md) · [Evidence and limitations](https://github.com/beta-tom2/albert-devcore/blob/v1.3.0/bench/compare/COHORT.md)

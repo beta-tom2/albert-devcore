@@ -9,17 +9,27 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 ```
 
 Read `suggestions` first. The standalone command returns up to three paths.
-An existing recurring result always outranks a guess. Earlier changes can
-support a suggestion even when the file has since moved.
+Version 1.4 scores more recent commits by their distance from HEAD in the
+inspected stream. Each contribution is divided by the number of other changed
+paths. Same-folder candidates, a shared package and a matching test name can
+raise a candidate. The score is a ranking signal, not a probability.
+A labeled structural suggestion can rank above a repeated pair.
+`--classic` restores the 1.3 order and fills only free slots. The recurring
+`matches` list, reading plans and editor continue to use their earlier weights.
 
 | Kind | What supports this suggestion |
 | --- | --- |
-| `recurring` | At least two joint edits, in the same order as `matches`. |
+| `recurring` | Two or more joint edits within the ordinary 96-path cap. |
+| `local-pair` | One joint edit of at most eight paths in a shared non-root directory. Check for coincidence. |
+| `broad-pair` | At least two co-edits but fewer than two within the 96-path cap. The forecast additionally admits changes touching 97–200 paths. |
 | `test-name` | A source and a possible test share a stem, such as `cart.ts` and `cart.spec.ts`. This can appear with zero commits. Generic stems and ambiguous candidates are skipped. The package check uses common folder conventions. |
 | `single-pair` | Available only with `--sparse` and without recurring pairs. See the limits below. |
 | `shared-neighbor` | A recurring partner in `via` also changed with the suggested file in independent commits without the focus. For changes touching 2–8 files, the sum of 1 / (files touched − 1) must reach 1.5. |
 
-`count` always refers to direct co-edits with the focus. For example, two
+A forecast count includes direct changes up to 200 paths. Changes above 200
+contribute nothing. `skippedBroad`, `diagnostics` and `matches` continue to
+describe the ordinary history list. Its counts may be lower. A pair with
+only one broad edit cannot earn a broad-pair hint. For example, two
 edits to cart and checkout together, then two edits to checkout and receipts,
 can suggest receipts with zero direct cart edits. Inspect the proposed link
 before relying on it. The CLI, editor and MCP reading plans continue to use
@@ -29,6 +39,21 @@ For the full recurring list, see `matches`. Every result needs at least two join
 the inspected history. Its `count` is the number of qualifying joint edits
 and `score` is used to order them. For the weighting rule and exclusions,
 see [the graph guide](GRAPH.md#history-is-a-separate-signal).
+
+## Which settings should I use?
+
+Keep the default in a private checkout. Use `--classic` for direct comparison
+with 1.3. On a public repository that you trust, our expanded evaluation
+combined three independent options.
+
+```sh
+node devcore.mjs history --project ../public-shop --focus src/pricing.ts --public-names --follow-edits --sparse --explain
+```
+
+This admits config and settings names, lets Git compare local content for
+renames and permits one-off leads. Config names can be sensitive. Git may
+compare excluded blobs locally. The command keeps protected-name filters
+and explicit exclusions. Only share the output after checking its paths.
 
 ## Why the list can be short
 
@@ -49,13 +74,13 @@ focus gets the same generic error.
 
 ### Checking a folder with an index and a test
 
-`--module-tests` can suggest a same-folder companion for `src/cart/index.ts`
+The default 1.4 shortlist (or `--classic --module-tests`) can suggest a same-folder companion for `src/cart/index.ts`
 and `src/cart/test.ts`. It also accepts `index.test` and `index.spec` stems.
 Both paths must have the same JS/TS extension. There must be exactly one
-eligible index and one such test inside a non-root directory. The opt-in
+eligible index and one such test inside a non-root directory. In classic mode the
 `module-test` hint fills a free slot after an ordinary name match. It may
 have zero joint edits. Neither the name match nor this option proves that
-the test ran. This option was developed after inspecting a benchmark miss.
+the test ran. This rule was first explored on the 1.3 measurement, then evaluated on new projects.
 
 ### Following a file moved with edits
 
