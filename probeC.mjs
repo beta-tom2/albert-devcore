@@ -1,0 +1,40 @@
+  const trial={regular:selected.map(x=>x.path)};
+  const words=new Set(fileWords(focus));
+  const exact=new Map();
+  for(const [age,c] of commits.entries())if(c.exactPair&&c.paths.has(focus))for(const p of c.paths)if(p!==focus)exact.set(p, (exact.get(p)||0)+Math.exp(-age/260));
+  const mult=(k,f)=>{
+    trial[k]=shortlist.map(x=>({...x,weight:x.weight*f(x.path,candidates.get(x.path)||{},fileWords(x.path).some(w=>words.has(w)),exact.get(x.path)||0)})).sort((a,b)=>b.weight-a.weight).map(x=>x.path);
+    trial[k].push(...trial.regular.slice(shortlist.length));
+  };
+  for (const s of [0.5,1,2]) {
+    const match=p=>moduleName(p).stem.replace(/[-_.]/g,'');
+    const exactName=p=>match(p)===match(focus)&&!generic.test(match(p));
+    const mirrored=p=>exactName(p)&&moduleName(p).test!==moduleName(focus).test;
+    const overlaps=p=>fileWords(p).filter(x=>words.has(x)).length;
+    const different=p=>moduleName(p).test!==moduleName(focus).test;
+    const winner=shortlist[0]?.path;
+    const initial=winner&&candidates.get(winner);
+    const agreement=(p,c,w)=>w&&c.smallest<=12;
+    mult('word'+s,(p,c,w)=>1+s*agreement(p,c,w));
+    mult('test'+s,(p,c,w)=>1+s*(w&&different(p)&&(c.count||0)));
+    mult('paired'+s,(p,c,w)=>1+s*(w&&different(p)&&!!c.count));
+    mult('paired12'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&different(p)));
+    mult('stem'+s,(p,c,w)=>1+s*(exactName(p)&&!!c.count));
+    mult('stem12'+s,(p,c,w)=>1+s*(exactName(p)&&c.smallest<=12));
+    mult('testName'+s,(p,c,w)=>1+s*(mirrored(p)&&!!c.count));
+    mult('shared'+s,(p,c,w,e)=>1+s*(w&&e>0));
+    mult('adjacent'+s,(p,c,w,e)=>1+s*(w&&c.smallest<=3));
+    mult('rare'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&compactEdits<6));
+    mult('protect'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&!sweeps.has(winner)));
+    mult('strong'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&initial&&c.count>=initial.count||0));
+    mult('close'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&initial&&c.count*2>=initial.count||0));
+    mult('both'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&(different(p)||exactName(p))));
+    mult('shared2'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&(overlaps(p)>1||exactName(p))));
+    mult('sharedWord'+s,(p,c,w)=>1+s*(agreement(p,c,w)&&(exactName(p)||c.smallest===2)));
+    mult('pairWeight'+s,(p,c,w,e)=>1+s*(w&&c.smallest<=12)*Math.min(e,1));
+    mult('sameScope'+s,(p,c,w,e)=>1+s*(agreement(p,c,w)&&moduleName(p).scope===scope&&!!scope));
+    mult('solo'+s,(p,c,w,e)=>1+s*(agreement(p,c,w)&&!different(p)));
+    mult('small'+s,(p,c,w,e)=>1+s*(w&&c.smallest<=5));
+    mult('exact'+s,(p,c,w,e)=>1+s*e);
+    mult('tied'+s,(p,c,w,e)=>1+s*(initial&&c.count>=initial.count&&!!e||0));
+  }
