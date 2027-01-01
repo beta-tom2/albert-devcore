@@ -10,6 +10,30 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a filename can break a tie in 1.15
+
+Suppose `cartPrice.ts` has two short changes with `a.ts` and two with
+`cart-info.ts`. If one larger edit puts `a.ts` just ahead, the shared
+word `cart` can move `cart-info.ts` into first place. Use
+`history --explain --json` and look for `short-word` in
+`diagnostics.firstChoice`. The two counts, `shortEdits` and
+`priorShortEdits`, refer to joint changes of at most 12 paths.
+
+This step compares every direct suggestion with the same leader after
+the 1.14 ranking. A distinctive whole filename word multiplies weight
+by 1.5 only when the candidate has at least one short co-edit and
+matches or exceeds the leader on both short co-edits and joint sweeps
+of 97–4096 paths. Ties keep their previous order.
+
+If fewer than three suggestions remain, DevCore can use evidence from
+separate changes of up to 96 paths without the focus file. A single
+ordinary co-edit requires three such changes (`active-pair`). With no
+direct co-edit, it takes two and a shared word within the same package
+scope (`active-name`). Two files outside named packages share a scope.
+These fallback rules run last. Earlier rules can still qualify a file
+on stronger evidence from shorter edits. Neither fallback changes the
+recurring pairs, planner, path filters or classic mode.
+
 ### Why repeated sweeps can change the first suggestion in 1.14
 
 Suppose you usually edit `cart.ts` with both `a.ts` and `z.ts`. In

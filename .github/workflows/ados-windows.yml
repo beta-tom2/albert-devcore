@@ -92,6 +92,9 @@ jobs:
           python3 -B tests/eligibility114_test.py
           python3 -B tests/review114_test.py
           python3 -B bench/compare/review114.py
+          python3 -B tests/switches115_test.py
+          python3 -B tests/review115_test.py
+          python3 -B bench/compare/review115.py
           python3 -B tests/impact19_test.py
           python3 -B bench/compare/review14.py
           python3 -B bench/compare/review15.py

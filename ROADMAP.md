@@ -1,5 +1,15 @@
 # Albert DevCore roadmap
 
+## 1.15 · Short co-edits and the first suggestion
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_115.md) · [Ranking](docs/HISTORY.md)
+
+Both independent groups missed parity with Repowise. Of eight lower
+95% bounds, none cleared zero. Pooled first hits improved by eight over
+1.14, including four on edits of 2–5 files. On the earlier AC and AD
+windows the 19-hit deficit against 1.13 for 2–5 files remains. The
+97+ slice kept 95 of the previous 97 net additional first hits.
+
 ## 1.14 · Repeated mass changes and first suggestions
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_114.md) · [How to read the counts](docs/HISTORY.md)
@@ -131,7 +141,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.12 · First suggestions | Shipped. Preserve earlier files and use co-edit support to rank name matches | 528 of 1,120 first hits for pairs, versus 527 for 1.11 and 454 for Repowise |
 | 1.13 · Group edits | Shipped. Retain prior hints and check evidence from different edit sizes | 1,203 first hits for 3–5 files vs 1,196 for 1.12 and 1,190 for Repowise. Overall lead remains unproven |
 | 1.14 · Mass changes | Shipped. Use repeated sweeps, keep earlier choices and measure filtered queries separately | 3,212 first hits vs 3,115 in 1.13 and 2,600 for Repowise on 97+ files. Lost 19 vs 1.13 on 2–5 files |
-| Next | Protect pairs and improve the top three per commit | Diagnose the 15 lost net first hits on pairs and four on 3–5 files. Preserve mass gains and default exclusions. Require two new independent cohorts |
+| 1.15 · Short edits | Shipped. Check short co-edits and sweep evidence independently, record gains and losses | 2,054 first hits on 2–5 files against 2,050 for 1.14 and 2,308 for Repowise. No earlier top-three hit lost |
+| Next | Improve first hits on pairs and top-three accuracy per commit | Separate protected misses from ranking errors. Revisit the 33 individual AC and AD losses. Keep defaults and 97+ evidence, then confirm on two new groups |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

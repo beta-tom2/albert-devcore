@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.15.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.15.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.15.0/bench/compare/RELEASE_115.md)
+
+- Run `history --explain` to see when a shared filename word and short co-edits put a file first. The new ranking step protects stronger sweep evidence. Independent edits can fill empty slots. Earlier suggestions, recurring pairs and privacy filters stay intact.
+- On 17,870 queries from 48 new projects, 1.15 gained eight first hits, four top-three hits and two answers over 1.14. First hits rose by five on pairs and one on 97+ files, but fell by one on 3–5 files. The earlier 19-hit deficit on small edits in AC and AD remains.
+- DevCore led Repowise 0.66.0 on pooled top-three hits by query and coverage. Repowise led by 36 first hits and by 3.26 percentage points on top-three hits by commit. Neither group met the parity threshold.
+- The offline audit verifies 240 historical comparisons and detects individual top-three losses even when gains offset them.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/devcore-portable-1.15.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/albert-devcore-1.15.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/devcore-skills-1.15.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/SHA256SUMS.txt)
+
 ## 1.14.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.14.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.14.0/bench/compare/RELEASE_114.md)
