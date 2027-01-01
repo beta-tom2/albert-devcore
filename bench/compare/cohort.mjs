@@ -17,6 +17,14 @@ function rank(path) {
     return hints;
   }
   const normal = run(regular.records);
+  if (process.argv.includes('--forecast')) {
+    const forecast = (options = {})=>paths(run(regular.records,{forecast:true,...options}).suggestions);
+    const open = options=>paths(run(expanded.records,{forecast:true,...options}).suggestions);
+    return {state:normal.diagnostics.state, scores:{
+      regular:forecast(), baseline:paths(normal.suggestions),
+      regular_sparse:forecast({sparse:true}), public:open(), public_sparse:open({sparse:true})
+    }};
+  }
   if (process.argv.includes('--extra')) return {
     state:normal.diagnostics.state,
     scores:{
