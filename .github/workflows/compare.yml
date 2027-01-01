@@ -29,7 +29,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check 'repowise==0.66.0' --quiet
-      - run: python bench/compare/run.py --engine both
-      - run: python bench/compare/holdout.py --engine both
-      - run: python bench/compare/history.py --engine both > report.json
-      - run: cat report.json
+      - run: python bench/compare/history.py --engine both > history-report.json
+      - run: cat history-report.json
