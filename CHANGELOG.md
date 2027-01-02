@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.19.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.19.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.19.0/bench/compare/RELEASE_119.md)
+
+- Use `history --explain` to see why a file entered the second or third slot. A file that also changes separately from the other suggestions can replace one of them. The first suggestion, list length, path filters and Git reads stay the same as in 1.18.
+- On 192 fresh JS/TS projects DevCore gained 221 top-three hits over 1.18. With equal weight per commit, the hit rate increased from 53.98% to 54.50%. Repowise 0.66.0 scored 51.97%.
+- In single projects on changes to 3–5 files, DevCore gained 28 hits and reached 51.23% per commit. Repowise led with 56.07%. All 962 requests with a filtered focus or no eligible target stayed in the denominator.
+- Both fresh cohorts led on all four point estimates, including after each project omission. Both passed parity. The 95% intervals for the per-commit lead crossed zero, so a stable four-measure lead remains unproven. The per-commit rate improved over 1.18 in all 13 earlier samples (480 windows). On AK and AL none of the 20 top-three hits lost in 1.18 on edits to 3–5 files returned.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/devcore-portable-1.19.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/albert-devcore-1.19.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/devcore-skills-1.19.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/SHA256SUMS.txt)
+
 ## 1.18.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.18.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.18.0/bench/compare/RELEASE_118.md)

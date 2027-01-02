@@ -1,5 +1,20 @@
 # Albert DevCore roadmap
 
+## 1.19 · Top three per commit
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Study](bench/compare/RELEASE_119.md) · [Ranking](docs/HISTORY.md)
+
+On 192 fresh projects the top three gained 221 hits over 1.18. With equal
+weight per commit the improvement was 0.525 percentage points (95%
+interval +0.23 to +0.85). The first suggestion and list length stayed
+fixed. Both cohorts passed parity against Repowise and led on all four
+estimates after each project omission. Neither established a stable lead.
+
+Single projects gained 28 hits on changes to 3–5 files. Repowise remained
+ahead by 4.84 points per commit. Among 4,767 queries with an eligible
+focus and target, 1,834 received a list that missed and eight got no list.
+The next ranking experiment should focus on the 1,834 misses.
+
 ## 1.18 · File pairs and single projects
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_118.md) · [Ranking](docs/HISTORY.md)
@@ -178,7 +193,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.16 · Source and test pairs | Shipped. Check exact pairs before filtering and separate open and excluded queries by project structure | 8,537 first hits, up seven on 1.15. No prior top-three hits lost. Single projects still trail on four measures |
 | 1.17 · Recent co-edits | Shipped. Reconsider one lower position while retaining the former leader | 15 more first hits and 26 more top-three hits on 2–5 files. Only AJ cleared all four stability checks |
 | 1.18 · File pairs | Shipped. Weight small edits by the focus file's own history | 18 additional first hits on pairs, three more top-three hits. Repowise led the overall per-commit metric by 0.14 points |
-| Next | Improve the first three suggestions on ordinary projects, especially changes to 3–5 files | Track lost hits and open misses separately. Keep every excluded query in the denominator and test two new cohorts |
+| 1.19 · Top three | Shipped. Vary one lower suggestion using earlier co-edits | 221 more hits, including 28 on changes to 3–5 files in single projects |
+| Next | Recover missed targets on 3–5 files in single projects | Track wins and losses by project, preserve path filters and repeat both independent checks |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects
