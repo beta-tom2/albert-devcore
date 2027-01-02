@@ -1,0 +1,50 @@
+name: Check next preassigned reserves for AO and AP
+on:
+  push:
+    branches: [bench/reserve120]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        batch: [516]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check next preassigned reserves for AO and AP
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+
+
+          evaluate() {
+            local dest=$1
+            shift
+            echo "PROJECT $*"
+            python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              { echo "FAILED $*"; failed=1; }
+          }
+          failed=0
+          evaluate results.jsonl --review120 "$BATCH"
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results.jsonl
+          name: results-${{ matrix.batch }}
+          retention-days: 3
+          if-no-files-found: error
