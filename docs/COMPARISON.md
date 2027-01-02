@@ -69,6 +69,14 @@ percentage points. This leaves consistent superiority unproven. Against
 1.13, the new version gained 97 first hits on large changes and lost
 19 on two to five files. All filtered queries still count.
 
+[Version 1.15](../bench/compare/RELEASE_115.md) compares 17,870 queries
+from another 48 projects. The pooled top-three gap was +0.70 percentage
+points by query and −3.26 by commit. A large change supplies more queries
+but counts as one commit. Repowise 0.66.0 scored 9,403 first hits against
+9,367 for DevCore. The 97+ slice favored DevCore on all four estimates,
+while 2–5 files favored Repowise on all four. Neither cohort cleared
+parity. The comparison includes every filtered query.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

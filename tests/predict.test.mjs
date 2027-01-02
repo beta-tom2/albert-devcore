@@ -564,3 +564,58 @@ test('1.14 repeated sweeps reorder direct suggestions without outvoting stronger
     assert.deepEqual(hints(log),hints(log,'v113'));
   }
 });
+
+test('1.15 compares short edits separately from broad history when names agree',()=>{
+  const focus='src/cartPrice.ts', leader='src/a.ts', peer='src/z-cart.ts';
+  const hints=(events,forecast=true)=>run(focus,events,[],{forecast});
+  const pairs=[[focus,leader],[focus,peer],[focus,leader],[focus,peer]];
+  const wide=n=>[focus,leader,...Array.from({length:n-2},(_,i)=>'lib/t'+i+'.js')];
+  const story=[...pairs,wide(13)];
+  const old=hints(story,'v114'), now=hints(story);
+  assert.equal(old.suggestions[0].path,leader);
+  assert.equal(now.suggestions[0].path,peer);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'short-word',shortEdits:2,priorShortEdits:2});
+  assert.deepEqual(now.suggestions,[old.suggestions[1],old.suggestions[0]]);
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now,hints(story.map(e=>[...e].reverse())));
+  const compact=[...pairs,wide(12)];
+  assert.deepEqual(hints(compact),hints(compact,'v114'));
+});
+
+test('1.15 keeps a sweep advantage when short edits are tied',()=>{
+  const focus='src/cartPrice.ts', leader='src/a.ts', peer='src/z-cart.ts';
+  const big=[focus,leader,...Array.from({length:210},(_,i)=>'other/p'+i+'.js')];
+  const edits=[[focus,leader],[focus,peer],[focus,leader],[focus,peer],[focus,leader,...big.slice(2,13)],...Array(600).fill(['tmp.ts']),big];
+  const hints=forecast=>run(focus,edits,[],{forecast});
+  assert.equal(hints('v114').suggestions[0].path,leader);
+  assert.deepEqual(hints(true),hints('v114'));
+});
+
+test('1.15 needs three separate ordinary changes for a lone link outside short edits',()=>{
+  const focus='checkout/tax.ts', peer='ui/report.ts', other='api/invoice.ts';
+  const edits=(n,p=peer)=>[p,...Array.from({length:n-1},(_,i)=>'shared/t'+i+'.ts')];
+  const hint=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const direct=[focus,peer], log=[direct,[peer],edits(13)];
+  assert.deepEqual(hint(log).suggestions,[]);
+  assert.deepEqual(hint([...log,edits(97)]).suggestions,[]);
+  const events=[...log,edits(96)];
+  assert.deepEqual(hint(events,'v114').suggestions,[]);
+  const lead={kind:'active-pair',path:peer,count:1,support:3};
+  assert.deepEqual(hint(events).suggestions,[lead]);
+  for(const size of [1,2,3]){
+    const anchor=[focus,...[other,'api/code.ts','api/item.ts'].slice(0,size)];
+    const story=[...events,anchor,anchor], old=hint(story,'v114'), now=hint(story);
+    assert.deepEqual(now.suggestions,[...old.suggestions,lead].slice(0,3));
+    assert.deepEqual(now.matches,old.matches);
+    assert.deepEqual(now,hint(story.map(e=>[...e].reverse())));
+  }
+});
+
+test('1.15 uses only independent ordinary changes in the same scope for name leads',()=>{
+  const focus='packages/shop/src/cartPrice.ts', peer='packages/shop/ui/cart-badge.ts';
+  const hint=(p,n)=>run(focus,[[p],[p,...Array.from({length:n-1},(_,i)=>'temp/'+i+'.js')]],[],{forecast:true});
+  assert.deepEqual(hint(peer,96).suggestions,[{kind:'active-name',path:peer,count:0,support:2}]);
+  for(const [p,n] of [[peer,97],['packages/admin/ui/cart-badge.ts',96],['packages/shop/ui/cartridge.ts',96]]) {
+    assert.deepEqual(hint(p,n).suggestions,[]);
+  }
+});
