@@ -1,0 +1,55 @@
+name: Replay 384 windows and verify the 1.17 baseline
+on:
+  push:
+    branches: [bench/replay118]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Replay 384 windows and verify the 1.17 baseline
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+
+          failed=0
+          evaluate() {
+            echo "PROJECT $*"
+            python -B bench/compare/cohort.py "$@" >> results.jsonl ||
+              python -B bench/compare/cohort.py "$@" >> results.jsonl ||
+              { echo "FAILED $*"; failed=1; }
+          }
+
+          for sample in AIAJ AGAH AEAF ACAD AABB; do
+            evaluate --replay118 "$sample" "$BATCH"
+            evaluate --replay118 "$sample" $((BATCH+24))
+          done
+          for sample in XY VW TU RS PQ; do evaluate --replay118 "$sample" "$BATCH"; done
+          if [ "$BATCH" -lt 12 ]; then
+            for sample in MASS MEGA; do evaluate --replay118 "$sample" "$BATCH"; done
+          fi
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results.jsonl
+          name: results-${{ matrix.batch }}
+          retention-days: 3
+          if-no-files-found: error
