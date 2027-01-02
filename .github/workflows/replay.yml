@@ -1,0 +1,80 @@
+name: Recheck 672 windows with DevCore and Repowise
+on:
+  push:
+    branches: [bench/replay120]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recheck 672 windows with DevCore and Repowise
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+
+
+          evaluate() {
+            local dest=$1
+            shift
+            echo "PROJECT $*"
+            python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              { echo "FAILED $*"; failed=1; }
+          }
+          python -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          folder=Path("bench/compare")
+          tasks=[]
+          def add(mode, rows):
+              for i,row in enumerate(rows):
+                  tasks.append((row["queries"] if "queries" in row else sum(v[0] for v in row["scores"]["regular"]),mode,i))
+          for key in "AMAN AKAL AIAJ AGAH AEAF ACAD MEGA AABB XY VW TU RS PQ MASS".split():
+              names=["group-am-results","group-an-results"] if key=="AMAN" else ["replay-"+key.lower()+"119"]
+              add("--replay120 "+key,[json.loads(l) for n in names for l in (folder/(n+".jsonl")).read_text().splitlines()])
+          for index,(_,mode,i) in enumerate(sorted(tasks, reverse=True)):
+              if index%24 == int(os.environ["BATCH"]):
+                  with open(f"lane-{index//24%3}.txt","a") as out:
+                      print(mode,i,file=out)
+          PY
+          lane() {
+            local lane=$1 failed=0 file="results-$1.txt"
+            while read -r -a args; do
+              evaluate "$file" "${args[@]}" </dev/null
+            done < "lane-$lane.txt"
+            return "$failed"
+          }
+          rc=0
+          lane 0 &
+          first=$!
+          lane 1 &
+          second=$!
+          lane 2 || rc=1
+          wait "$first" || rc=1
+          wait "$second" || rc=1
+          cat results-0.txt results-1.txt results-2.txt > results.jsonl
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results.jsonl
+          name: results-${{ matrix.batch }}
+          retention-days: 3
+          if-no-files-found: error
