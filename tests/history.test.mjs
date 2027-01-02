@@ -803,3 +803,25 @@ test('1.15 explains a filename tie on short co-edits without exposing unavailabl
   assert.ok(!filtered.includes(peer));
   assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/cart-auth|hidden-message|hidden-content|HiddenName/);
 });
+
+test('1.16 explains exact test pairs on disk and honors default and explicit exclusions',t=>{
+  const f=fixture(t);
+  for (const dir of ['src','tests']) mkdirSync(join(f.root,dir));
+  const focus='src/meter.ts', lead='src/engine.ts', peer='tests/render.ts', hidden='tests/auth.ts';
+  f.commit(1,focus,lead,peer,hidden);
+  f.commit(2,focus,lead);
+  f.commit(3,focus,peer);
+  f.commit(4,focus,lead);
+  f.commit(5,focus,peer);
+  f.commit(6,lead,hidden);
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions[0].path,peer);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'test-pair',exactPairs:2,priorPairs:2,separateEdits:0,priorSeparateEdits:1});
+  assert.match(cli(),/First suggestion · 2 exact source.test pairs.*0 separate edits vs 1/);
+  const filtered=cli('--json','--exclude',peer);
+  assert.equal(JSON.parse(filtered).suggestions[0].path,lead);
+  assert.ok(!filtered.includes(peer));
+  assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
+});

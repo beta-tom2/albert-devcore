@@ -168,7 +168,13 @@ async function main([command, ...args]) {
       if (d.batchEdits) console.log('Large changes involving the focus · '+d.batchEdits+' (201–4096 paths)');
       if (d.firstChoice) {
         const {reason,support,priorSupport,jointEdits,priorEdits,groupEdits,shortEdits,priorShortEdits} = d.firstChoice;
-        const evidence = reason === 'short-word' ?
+        const {exactPairs,priorPairs,separateEdits,priorSeparateEdits} = d.firstChoice;
+        const evidence = reason === 'test-pair' ?
+          exactPairs+' exact source/test pair'+(exactPairs===1?'':'s')+' vs '+priorPairs+
+          ', '+separateEdits+' separate edit'+(separateEdits===1?'':'s')+' vs '+priorSeparateEdits+' for the previous lead' :
+          reason === 'backed-word' ?
+          'shared filename word supported by history, '+jointEdits+' joint edit(s) vs '+priorEdits+' for the previous lead' :
+          reason === 'short-word' ?
           'shared filename word, '+shortEdits+' joint edit'+(shortEdits===1?'':'s')+' of up to 12 paths vs '+priorShortEdits+' for the previous lead' :
           reason === 'sweep-support' ?
           support+' shared sweeps (97–4096 paths) vs '+priorSupport+' for the previous lead' :
@@ -193,6 +199,7 @@ async function main([command, ...args]) {
         'role-pair':'tentative, one small edit and a matching filename',
         'batch-module':'tentative, small package group in '+item.support+' broad change'+(item.support===1?'':'s'),
         'batch-peer':'weak, matching subgroup in '+item.support+' large changes',
+        'cross-sweep':'tentative, across scopes, '+item.sweeps+' shared sweep(s) and '+item.support+' separate short edits',
         'sweep-word':'tentative, shared filename word, '+item.support+(item.support===1?' sweep and separate activity':' shared sweeps'),
         'sweep-pair':'tentative, ordinary co-edit and '+item.support+' separate shared sweep(s)',
         'sweep-sibling':'tentative, active sibling in '+item.support+' shared sweep(s)',
