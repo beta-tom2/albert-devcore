@@ -619,3 +619,63 @@ test('1.15 uses only independent ordinary changes in the same scope for name lea
     assert.deepEqual(hint(p,n).suggestions,[]);
   }
 });
+
+test('1.16 distinguishes an exact test pair from a busier source file',()=>{
+  const focus='src/meter.ts', lead='src/engine.ts', test='tests/render.ts';
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const base=[[focus,lead],[focus,lead],[focus,test],[focus,test]];
+  const story=[[lead],...base];
+  const old=hints(story,'v115'), now=hints(story);
+  assert.equal(old.suggestions[0].path,lead);
+  assert.deepEqual(now.suggestions,[old.suggestions[1],old.suggestions[0]]);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'test-pair',exactPairs:2,priorPairs:2,separateEdits:0,priorSeparateEdits:1});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now,hints(story.map(e=>[...e].reverse())));
+  for (const log of [base,[[test],...story],[[focus,lead],...story],
+    story.map(e=>e.map(p=>p===test?'lib/render.ts':p))]) assert.deepEqual(hints(log),hints(log,'v115'));
+});
+
+test('1.16 a hidden third path, deletion or move never creates an exact test pair',()=>{
+  const focus='src/meter.ts', lead='src/engine.ts', test='tests/render.ts';
+  for(const tail of [['M','private.ts'],['D','gone.ts'],['R100','old.ts','new.ts']]){
+    const log=[['M',lead],...Array(2).fill(['M',focus,'M',lead]),...Array(2).fill(['M',focus,'M',test,...tail])];
+    const git=(...args)=>args.includes('log')?log.flatMap((e,i)=>['\x01'+(2000-i),...e]):['false\n'+'1'.repeat(40)];
+    const hints=forecast=>historyHints(git,[focus,lead,test].map(path=>({path})),new Set([focus]),undefined,{forecast});
+    assert.equal(hints(true).suggestions[0].path,lead);
+    assert.deepEqual(hints(true),hints('v115'));
+    assert.doesNotMatch(JSON.stringify(hints(true)),/private|gone|old\.ts|new\.ts/);
+  }
+});
+
+test('1.16 requires supporting activity before a word breaks a tie from larger groups',()=>{
+  const focus='src/cartPrice.ts', lead='src/a.ts', peer='src/z-cart.ts';
+  const group=[focus,lead,peer,...Array.from({length:10},(_,i)=>'util/f'+i+'.js')];
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const base=[group,group], edits=[...base,[peer]];
+  const old=hints(edits,'v115'), now=hints(edits);
+  assert.equal(old.suggestions[0].path,lead);
+  assert.equal(now.suggestions[0].path,peer);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'backed-word',jointEdits:2,priorEdits:2});
+  assert.deepEqual(now.matches,old.matches);
+  for (const log of [base,[...edits,[focus,lead]],edits.map(e=>e.map(p=>p===peer?'src/z-cartridge.ts':p))]) {
+    assert.deepEqual(hints(log),hints(log,'v115'));
+  }
+});
+
+test('1.16 fills only vacancies across packages after a sweep with independent short edits',()=>{
+  const focus='packages/ui/src/cart.ts', peer='packages/api/view/title.ts', anchor='lib/mod.ts';
+  const big=[focus,peer,...Array.from({length:210},(_,i)=>'other/p'+i+'.js')];
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  for (const [events,n] of [[[big],3],[[big,big],2]]) {
+    const edits=[...events,...Array(n).fill([peer])];
+    const old=hints(edits,'v115'), now=hints(edits);
+    assert.deepEqual(old.suggestions,[]);
+    assert.deepEqual(now.suggestions,[{kind:'cross-sweep',path:peer,count:0,support:n,sweeps:events.length}]);
+    assert.deepEqual(now.matches,old.matches);
+    const short=edits.slice(0,-1);
+    assert.deepEqual(hints(short).suggestions,[]);
+    assert.deepEqual(hints([...short,[peer,...big.slice(2,14)]]).suggestions,[]);
+    const more=[...edits,[focus,anchor],[focus,anchor]];
+    assert.deepEqual(hints(more).suggestions,[...hints(more,'v115').suggestions,...now.suggestions]);
+  }
+});

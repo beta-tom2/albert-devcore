@@ -1,5 +1,15 @@
 # Albert DevCore roadmap
 
+## 1.16 · Source and test pairs
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_116.md) · [Ranking](docs/HISTORY.md)
+
+DevCore led on three of four pooled estimates against Repowise. Neither
+cohort met the parity threshold. The 24 single projects lost three first
+hits against 1.15 overall, including a loss of 16 on 2–5 files. The 24
+monorepos gained ten overall. All 30 new top-three hits came from
+monorepos. Two of the 33 earlier first hits lost on 2–5 files returned.
+
 ## 1.15 · Short co-edits and the first suggestion
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_115.md) · [Ranking](docs/HISTORY.md)
@@ -142,7 +152,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.13 · Group edits | Shipped. Retain prior hints and check evidence from different edit sizes | 1,203 first hits for 3–5 files vs 1,196 for 1.12 and 1,190 for Repowise. Overall lead remains unproven |
 | 1.14 · Mass changes | Shipped. Use repeated sweeps, keep earlier choices and measure filtered queries separately | 3,212 first hits vs 3,115 in 1.13 and 2,600 for Repowise on 97+ files. Lost 19 vs 1.13 on 2–5 files |
 | 1.15 · Short edits | Shipped. Check short co-edits and sweep evidence independently, record gains and losses | 2,054 first hits on 2–5 files against 2,050 for 1.14 and 2,308 for Repowise. No earlier top-three hit lost |
-| Next | Improve first hits on pairs and top-three accuracy per commit | Separate protected misses from ranking errors. Revisit the 33 individual AC and AD losses. Keep defaults and 97+ evidence, then confirm on two new groups |
+| 1.16 · Source and test pairs | Shipped. Check exact pairs before filtering and separate open and excluded queries by project structure | 8,537 first hits, up seven on 1.15. No prior top-three hits lost. Single projects still trail on four measures |
+| Next | Improve first hits and top-three accuracy per commit on 2–5 files in single projects | Audit the 29 new first-hit losses on small edits, recover missing candidates inside the privacy boundary and check two fresh groups. Require gains to survive omission of the largest contributor |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

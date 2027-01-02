@@ -10,6 +10,37 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a test can come first in 1.16
+
+Suppose you edited `src/meter.ts` twice with `src/engine.ts` and twice
+with `tests/render.ts`. If the engine also changes on its own, the test
+can be a better clue. Run `history --explain --json` and look for
+`test-pair` in `diagnostics.firstChoice`. The output compares the new
+and previous leaders on two counts.
+
+- `exactPairs` and `priorPairs` count changes to just these two paths.
+  A filtered third path, a third deletion or a rename prevents an exact
+  pair. Test names and directories indicate a possible counterpart.
+  Running a test is the way to check actual behavior.
+- `separateEdits` and `priorSeparateEdits` count changes of up to 96
+  paths in which the focus did not participate.
+
+Within the direct shortlist the test/source pair gets twice the weight
+when it has at least one exact pair, at least as many as the same
+original leader, and fewer separate edits. Both directions work. A
+second signal, `backed-word`, multiplies weight by 1.5 when the names
+share a distinctive word, the candidate has positive direct history
+at least as frequent as the leader and there is a short joint edit,
+a shared sweep or an independent ordinary edit. The two signals can
+combine. A tie keeps the prior order.
+
+Only vacancies can receive a `cross-sweep` lead. Across package scopes
+one shared sweep needs three independent changes of up to 12 paths.
+With two or more shared sweeps, two independent changes suffice.
+`support` counts those separate changes and `sweeps` counts shared
+changes of 97–4096 paths. The ordinary evidence list, default path
+filters, classic mode and planning behavior are unchanged.
+
 ### Why a filename can break a tie in 1.15
 
 Suppose `cartPrice.ts` has two short changes with `a.ts` and two with

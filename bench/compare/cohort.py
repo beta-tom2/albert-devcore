@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 import history as h
 
 WINDOW = 200
-TIMED = ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113", "review114", "review115")
+TIMED = ("review17", "review18", "review19", "review110", "review111", "final111", "review112", "final112", "review113", "review114", "review115", "review116")
 HERE = Path(__file__).resolve().parent
 
 
@@ -185,11 +185,11 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
                 if (previous["commits"] != [c for c,_ in events] or
                         previous["scores"][baseline] != per_commit(events,paths,ranks["baseline"])):
                     raise ValueError("Changed baseline or held-out sequence")
-            if not extra or confirm in ("review114", "review115"):
+            if not extra or confirm in ("review114", "review115", "review116"):
                 ranks["repowise"], timing["reference"] = isolated(git_only)
             scores = {k: per_commit(events, paths, v) for k,v in ranks.items()}
             if extra:
-                if confirm in ("review114", "review115") and scores["repowise"] != previous["scores"]["repowise"]:
+                if confirm in ("review114", "review115", "review116") and scores["repowise"] != previous["scores"]["repowise"]:
                     raise ValueError("Reference recheck changed")
                 scores["repowise"] = previous["scores"]["repowise"]
             # Use the same focus subset and full target sets for all modes.
@@ -208,20 +208,20 @@ def measure(project, group, train, tip, window=WINDOW, extra=False, forecast=Fal
             if extra and confirm in TIMED and confirm != "review17":
                 if limited["baseline"] != previous["rare"][baseline]:
                     raise ValueError("Changed rare subset")
-                if confirm in ("review114", "review115") and limited["repowise"] != previous["rare"]["repowise"]:
+                if confirm in ("review114", "review115", "review116") and limited["repowise"] != previous["rare"]["repowise"]:
                     raise ValueError("Reference rare subset changed")
                 limited["repowise"] = previous["rare"]["repowise"]
             extra_counts = {}
-            if confirm in ("review114", "review115"):
+            if confirm in ("review114", "review115", "review116"):
                 parts = eligibility(events, paths, states, ranks["repowise"])
-                if extra and confirm == "review115" and parts != previous["eligibility"]:
+                if extra and confirm in ("review115", "review116") and parts != previous["eligibility"]:
                     raise ValueError("Eligibility partition changed")
                 extra_counts["eligibility"] = parts
-            if confirm == "review115":
+            if confirm in ("review115", "review116"):
                 extra_counts["triple_switches"] = hit_switches(events, ranks, 3)
                 if any(lost for gained, lost in extra_counts["triple_switches"]):
                     raise ValueError("A previous top-three hit was lost")
-            if confirm in ("review112", "final112", "review113", "review114", "review115"):
+            if confirm in ("review112", "final112", "review113", "review114", "review115", "review116"):
                 extra_counts["switches"] = first_switches(events, ranks)
             return dict(project=project, group=group, train=train, tip=tip, window=window,
                         commits=[cid for cid, _ in events], diagnostics=diagnostics(events,ranks,states),
@@ -241,6 +241,9 @@ if __name__ == "__main__":
     parser.add_argument("--extra", action="store_true", help="Replay optional 1.3 module tests or 1.4 public settings")
     parser.add_argument("--forecast", action="store_true", help="Compare 1.4 predictions with 1.3 and Repowise")
     parser.add_argument("--index-only", action="store_true", help="Use the installed Repowise Git indexer directly")
+    parser.add_argument("--review116", action="store_true", help="Compare new AG and AH histories")
+    parser.add_argument("--replay116", choices=("AEAF", "ACAD", "MEGA", "AABB", "XY", "VW", "TU", "RS", "PQ", "MASS"),
+                        help="Recheck 1.15 and Repowise against archived results")
     parser.add_argument("--review115", action="store_true", help="Compare new AE and AF histories")
     parser.add_argument("--replay115", choices=("ACAD", "MEGA", "AABB", "XY", "VW", "TU", "RS", "PQ", "MASS"),
                         help="Recheck 1.14 against frozen reference scores and eligibility counts")
@@ -283,11 +286,15 @@ if __name__ == "__main__":
     compact = args.review113 or args.replay113
     mass = args.review114 or args.mega114 or args.replay114
     small = args.review115 or args.replay115
-    if small or mass or compact or last or args.review112 or args.replay112:
+    structure = args.review116 or args.replay116
+    if structure or small or mass or compact or last or args.review112 or args.replay112:
         if sum(bool(v) for k,v in vars(args).items() if k != "indices") != 1 or not args.indices:
             parser.error("Choose one benchmark mode with project indices")
         archive = None
-        if args.replay115:
+        if args.replay116:
+            archive = (["group-ae-results.jsonl", "group-af-results.jsonl"] if args.replay116 == "AEAF"
+                       else [f"replay-{args.replay116.lower()}115.jsonl"])
+        elif args.replay115:
             archive = {"ACAD": ["group-ac-results.jsonl", "group-ad-results.jsonl"],
                        "MEGA": ["mega114.jsonl"]}.get(args.replay115, [f"replay-{args.replay115.lower()}114.jsonl"])
         elif args.replay114:
@@ -306,7 +313,9 @@ if __name__ == "__main__":
             entries = [json.loads(line) for name in archive for line in
                        (HERE / name).read_text(encoding="utf-8").splitlines()]
         else:
-            if small:
+            if structure:
+                manifest = "review-git116.json"
+            elif small:
                 manifest = "review-git115.json"
             elif mass:
                 manifest = "mass-git114.json" if args.mega114 else "review-git114.json"
@@ -317,7 +326,7 @@ if __name__ == "__main__":
             parser.error("Expected unique, valid indices")
         for i in args.indices:
             entry = {k: entries[i][k] for k in ("project", "train", "tip", "group", "window")}
-            profile = "review115" if small else "review114" if mass else "review113" if compact else "final112" if last else "review112"
+            profile = "review116" if structure else "review115" if small else "review114" if mass else "review113" if compact else "final112" if last else "review112"
             row = measure(**entry, extra=bool(archive), confirm=profile, archive=archive)
             print("ROW " + json.dumps(row,separators=(",",":")), flush=True)
         sys.exit(0)

@@ -14,20 +14,21 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.15 · Why did this file come first?
+## New in 1.16 · Which test changed with this file?
 
-[Run history with `--explain`](docs/HISTORY.md) to see when a word
-like `cart` in two filenames helped pick the first suggestion. This
-step requires at least as much evidence from both short edits and
-large changes as the previous leader. Separate edits can fill a free
-slot. All earlier suggestions and privacy filters stay in place.
+[Run history with `--explain --json`](docs/HISTORY.md) to see whether
+a source file and a test changed as a pair. A hidden third path rules
+out an exact pair. Shared filename words need support from Git history.
+Suggestions from other packages can fill vacancies. The previous
+shortlist and privacy filters stay in place.
 
-Across 48 fresh JS/TS projects, DevCore got the first suggestion right
-**9,367 times in 17,870 queries**, up from 9,359 in 1.14. Repowise
-0.66.0 got 9,403 right. DevCore led on top-three hits per query and
-coverage. Repowise led on first hits and top-three hits per commit.
-Neither cohort established parity under the predefined interval test.
-[Read the comparison](bench/compare/RELEASE_115.md) or
+On 48 new projects, DevCore got **8,537 first suggestions right in
+16,883 queries**. Version 1.15 got 8,530 right and Repowise 0.66.0
+got 8,265. DevCore led on three pooled estimates. Repowise led on
+top-three hits per commit and all four measures in single projects.
+Neither cohort established parity. Compared with 1.15, first hits
+fell by 17 on changes to 2–5 files and rose by 17 on 97+ files.
+[Read the comparison](bench/compare/RELEASE_116.md) or
 [explore the 48 projects](https://beta-tom2.github.io/albert-devcore/roadmap/).
 
 Follow a [four-hop chain through Vue and Svelte](docs/GRAPH.md) or
@@ -150,7 +151,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/devcore-portable-1.15.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/devcore-portable-1.16.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -198,8 +199,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/devcore-skills-1.15.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/devcore-skills-1.15.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/devcore-skills-1.16.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/devcore-skills-1.16.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -224,7 +225,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.15.0/albert-devcore-1.15.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/albert-devcore-1.16.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |

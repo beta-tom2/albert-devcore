@@ -77,6 +77,15 @@ but counts as one commit. Repowise 0.66.0 scored 9,403 first hits against
 while 2–5 files favored Repowise on all four. Neither cohort cleared
 parity. The comparison includes every filtered query.
 
+[Version 1.16](../bench/compare/RELEASE_116.md) adds two independent
+groups of 24 projects each. DevCore led Repowise 0.66.0 by 272 first
+hits in 16,883 queries. The margin was +486 in monorepos and −214 in
+single projects. In single projects DevCore led by 95 when the focus
+and at least one correct peer passed its filters. Repowise got 309
+additional first hits on the excluded cases. All queries count.
+Repowise led on the primary top-three rate per commit by 0.43 points.
+Both cohorts missed the parity threshold.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
