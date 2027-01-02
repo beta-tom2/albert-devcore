@@ -10,6 +10,35 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a regular partner can beat a busy file in 1.18
+
+Suppose `core.ts` changed with `a.ts` four times and with `z.ts` three
+times. The older history also contains many unrelated group edits to
+`a.ts`. When most changes involving `core.ts` touch at most five paths,
+the more dedicated partner `z.ts` can move up. For a file typically
+edited in batches, recent activity and repeated joint work carry
+more weight. Run `history --explain --json` to see the counts.
+
+```json
+{"firstChoice":{"reason":"pair-history","ordinary":3,"priorOrdinary":4,"compact":7,"total":7}}
+```
+
+Here `compact` counts changes touching at most five paths and `total`
+counts changes touching at most 96, both involving the focus. Sizes
+include excluded paths. A visible pair can be part of a larger commit.
+The blend uses the share `(compact / total) ** 1.5`. Changes to a candidate
+without the focus count separately. Shared words, location and test roles
+help distinguish candidates with different histories.
+
+After the 1.17 pass, only a member of its top three can move to first.
+A file among the first 14 direct votes can take one lower place.
+`diagnostics.pairReplacement` records that position, ordinary co-edits
+and how many touched up to 12 paths. Both the old and new leaders stay.
+A challenger needs two ordinary co-edits, at least one of them short,
+and at least as much shared sweep support as the path it replaces.
+The pass needs 70 commits and two direct candidates. It shares the
+previous pass's Git walk and never reopens a filtered file.
+
 ### Why recent changes can move a suggestion up in 1.17
 
 Suppose `core.ts` and `plain.ts` changed together four times last year.

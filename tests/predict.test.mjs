@@ -771,3 +771,27 @@ test('1.18 can replace one lower vote without evicting either leader',()=>{
   assert.equal(hints(13).suggestions[2].path,peer);
   assert.deepEqual(hints(14),hints(14,'v117'));
 });
+
+test('1.18 counts hidden paths in change size without listing them or reading extra history',()=>{
+  const focus='src/core.ts', popular='src/a.ts', partner='src/z.ts';
+  const events=[...Array(4).fill([focus,popular]),...Array(3).fill([focus,partner]),
+    ...Array(350).fill(['src/noise.ts']),
+    ...Array(80).fill([popular,...Array.from({length:6},(_,i)=>'util/helper'+i+'.ts')])];
+  const records=[...new Set(events.flat())].map(path=>({path}));
+  function hint(hidden,forecast) {
+    const calls=[];
+    const git=(...args)=>{
+      calls.push(args);
+      return args.includes('log') ? events.flatMap((files,i)=>['\x01'+(2000-i),
+        ...[...files,...(i<7?hidden:[])].flatMap(p=>['M',p])]) : ['false\n'+'1'.repeat(40)];
+    };
+    return {calls,result:historyHints(git,records,new Set([focus]),undefined,{forecast})};
+  }
+  const compact=hint(['private/a.ts'],true);
+  assert.equal(compact.result.diagnostics.firstChoice.compact,7);
+  const hidden=['private/a.ts','private/b.ts','private/c.ts','private/d.ts'];
+  const large=hint(hidden,true), previous=hint(hidden,'v117');
+  assert.equal(large.result.suggestions[0].path,popular);
+  assert.deepEqual(large.calls,previous.calls);
+  for (const {result} of [compact,large]) assert.ok(!JSON.stringify(result).includes('private/'));
+});

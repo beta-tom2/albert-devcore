@@ -1,5 +1,7 @@
 # Comparing file discovery on the same small Git project
 
+[1.18 pairs and single projects](RELEASE_118.md) · [Frozen rules](PROTOCOL_118.md) · [Offline analysis](review118.py)
+
 [1.17 recent co-edits and the top three](RELEASE_117.md) · [Frozen rules](PROTOCOL_117.md) · [Offline analysis](review117.py)
 
 [1.16 single projects and exact test pairs](RELEASE_116.md) · [Frozen rules](PROTOCOL_116.md) · [Offline analysis](review116.py)

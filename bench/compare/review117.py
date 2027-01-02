@@ -104,13 +104,13 @@ def check_rows(rows, seen):
         check_rare(row, first, three)
 
 
-def holdout(groups, pins, seen):
-    size = 2*PER_GROUP
+def holdout(groups, pins, seen, *, names=FRESH, per_group=PER_GROUP):
+    size = 2*per_group
     reserves = {g: iter([p for p in pins[2*size:] if p["group"] == g]) for g in STRUCTURES}
     boundaries = {p[k] for p in pins for k in ("train", "tip")}
     require(len(boundaries) == 2*len(pins), "Repeated window boundary")
     replacements = {}
-    for i, sample in enumerate(FRESH[:2]):
+    for i, sample in enumerate(names[:2]):
         rows = read(f"group-{sample.lower()}-results.jsonl")
         check_rows(rows, seen)
         present = {row["project"]: row for row in rows}
@@ -128,15 +128,15 @@ def holdout(groups, pins, seen):
                     "Test commit overlaps a window boundary")
         audit.review18.check_sizes(rows, pins)
         groups[sample] = rows
-    a, b, pooled = FRESH
+    a, b, pooled = names
     groups[pooled] = sorted(groups[a] + groups[b], key=lambda row: row["project"].casefold())
     return replacements
 
 
-def as_baseline(row):
+def as_baseline(row, *, version="1.17"):
     """Check release invariants and return a comparison-independent view for later replays."""
     for before, after in zip(row["scores"]["baseline"], row["scores"]["regular"], strict=True):
-        require(before[1] == after[1], "Different answer count in 1.17")
+        require(before[1] == after[1], f"Different answer count in {version}")
     require(row["rare"]["baseline"][1] == row["rare"]["regular"][1], "Different rare answer count")
     counts = dict(row["diagnostics"]["regular"])
     # The historical collector labels an answered miss differently when
@@ -168,7 +168,7 @@ def datasets(*, replays_only=False):
 
 
 def commit_changes(rows, omissions, full):
-    """Use the same paired project and commit draws as audit.intervals, comparing directly to 1.16."""
+    """Use the same paired project and commit draws as audit.intervals, comparing directly to the baseline."""
     if not rows:
         return None
     projects = []
@@ -224,12 +224,13 @@ def open_top3(rows, label, mode):
     return dict(hit=hit, answered_miss=miss, unanswered=empty)
 
 
-def structure(rows):
+def structure(rows, *, baseline="116", cuts=("All", "2–5", "97+")):
     """Descriptive summaries. Omissions remove one eligible project within the same stratum."""
     detail = breakdown(rows)
     parts = audit.split_sizes(rows)
     result = {}
-    for label, subset in (("All", rows), ("2–5", parts["2–5"]), ("97+", parts["97+"])):
+    for label in cuts:
+        subset = rows if label == "All" else parts[label]
         if not subset:
             result[label] = None
             continue
@@ -246,16 +247,17 @@ def structure(rows):
             entry["open_first_gain"] = counts["open_first_gain"] - contribution["open_first_gain"]
             entry["reference_first_excluded"] = excluded(counts) - excluded(contribution)
             n = entry["queries"]
-            entry["delta_vs_116_pp"] = dict(top3_commit=entry["top3_commit_gain_pp"],
+            entry[f"delta_vs_{baseline}_pp"] = dict(top3_commit=entry["top3_commit_gain_pp"],
                                              top3_query=100*entry["triple_gain"]/n,
                                              top1_query=100*entry["first_gain"]/n,
                                              answered_query=100*(total-answer_gains[project])/n)
         summary.update(eligibility=counts, reference_first_excluded=excluded(counts),
                        open_top3={mode: open_top3(rows, label, mode) for mode in ("baseline", "regular")},
-                       first_vs_116=audit.first_gain(subset, summary, False),
-                       top3_commit_vs_116=change, leave_one_out=omitted,
-                       delta_vs_116_pp={k: modes["regular"]["rates_pct"][k] - modes["baseline"]["rates_pct"][k]
-                                        for k in audit.METRICS})
+                       leave_one_out=omitted)
+        summary[f"first_vs_{baseline}"] = audit.first_gain(subset, summary, False)
+        summary[f"top3_commit_vs_{baseline}"] = change
+        summary[f"delta_vs_{baseline}_pp"] = {k: modes["regular"]["rates_pct"][k] - modes["baseline"]["rates_pct"][k]
+                                        for k in audit.METRICS}
         result[label] = summary
     return result
 
@@ -287,7 +289,7 @@ def privacy_ceiling(rows):
 
 
 def check_trace(earlier, replay, trace):
-    """Reconcile the 1.15/1.16/1.17 hit bits with both sets of measured transitions."""
+    """Reconcile three successive versions’ hit bits with both sets of measured transitions."""
     projects = {row["project"]: row["patterns"] for row in trace}
     require(len(projects) == len(trace) == len(earlier) == len(replay) and
             set(projects) == {r["project"] for r in earlier} == {r["project"] for r in replay},
@@ -329,24 +331,29 @@ def decision(groups):
 
 def analyze(rows, sample, full=True):
     data = comparison(rows, sample, full)
-    data.update(replay=sample in REPLAYS, stress=sample in ("MEGA", "MASS"), **breakdown(rows))
-    data["strata"] = {group: structure([r for r in rows if r["group"] == group]) for group in data["groups"]}
+    return details(rows, data, full, sample in REPLAYS, "116", ("All", "2–5", "97+"))
+
+
+def details(rows, data, full, replay, baseline, cuts):
+    data.update(replay=replay, stress=data["sample"] in ("MEGA", "MASS"), **breakdown(rows))
+    data["strata"] = {group: structure([r for r in rows if r["group"] == group], baseline=baseline, cuts=cuts)
+                      for group in data["groups"]}
     triples = breakdown([dict(row, switches=row["triple_switches"]) for row in rows])
     data["triple_switches"] = triples["switches"]
     data["triple_project_changes"] = triples["project_changes"]
-    data["top3_commit_vs_116"] = {}
+    data[f"top3_commit_vs_{baseline}"] = {}
     parts = audit.split_sizes(rows)
     for label, prefix in zip(LABELS, ("", "two_", "three_five_", "small_", "mass_"), strict=True):
         subset = rows if label == "All" else parts[label]
         if label != "All":
             summary = data["slices" if label == "2–5" else "by_size"].get(label)
             if label != "2–5":
-                data[prefix + "first_vs_116"] = audit.first_gain(subset, summary, full)
+                data[prefix + f"first_vs_{baseline}"] = audit.first_gain(subset, summary, full)
             if full and subset:
                 for mode, bounds in audit.intervals(subset).items():
                     summary["modes"][mode]["ci95_pp"] = bounds
             data[prefix + "leave_one_out"] = audit.leave_one_out(subset)
-        data["top3_commit_vs_116"][label] = commit_changes(subset, data[prefix + "leave_one_out"], full)
+        data[f"top3_commit_vs_{baseline}"][label] = commit_changes(subset, data[prefix + "leave_one_out"], full)
     return data
 
 
