@@ -31,19 +31,19 @@ def exclusions(pins):
     return seen
 
 
-def validate(rows):
+def validate(rows, version="1.19"):
     for row in rows:
-        checks.as_baseline(row, version="1.19")
+        checks.as_baseline(row, version=version)
         require(all(change == [0, 0] for change in row["switches"]), "Changed first suggestion hits")
         require(row["rare"]["regular"][:3] == row["rare"]["baseline"][:3], "Changed rare coverage or first hits")
 
 
-def verify_replay(rows, originals, seen):
-    audit.check_replay(rows, [checks.as_baseline(r, version="1.18") for r in originals], version="1.18")
+def verify_replay(rows, originals, seen, *, version="1.19", baseline="1.18"):
+    audit.check_replay(rows, [checks.as_baseline(r, version=baseline) for r in originals], version=baseline)
     for row, original in zip(rows, originals, strict=True):
-        require(row.get("eligibility") == original["eligibility"], "Changed 1.18 eligibility counts")
+        require(row.get("eligibility") == original["eligibility"], f"Changed {baseline} eligibility counts")
     checks.check_rows(rows, seen)
-    validate(rows)
+    validate(rows, version)
 
 
 def trace(before, after):
@@ -76,7 +76,11 @@ def decision(groups):
 
 def analyze(rows, sample, full=True):
     data = comparison(rows, sample, full)
-    data = checks.details(rows, data, full, sample in REPLAYS, "118", LABELS)
+    return details(rows, data, full, sample in REPLAYS, "118")
+
+
+def details(rows, data, full, replay, baseline):
+    data = checks.details(rows, data, full, replay, baseline, LABELS)
     for group, parts in data["strata"].items():
         subset = [r for r in rows if r["group"] == group]
         changes = checks.breakdown([dict(r, switches=r["triple_switches"]) for r in subset])
@@ -86,11 +90,12 @@ def analyze(rows, sample, full=True):
     return data
 
 
-def markdown(data, sizes):
-    lines = [audit.markdown(data, sizes, version="1.19", baseline="1.18", cohorts=FRESH[:2])]
-    if "stable_on_cohort" in data and data["sample"] in FRESH[:2]:
+def markdown(data, sizes, *, version="1.19", baseline="1.18", fresh=FRESH):
+    gain = "top3_commit_vs_" + baseline.replace(".", "")
+    lines = [audit.markdown(data, sizes, version=version, baseline=baseline, cohorts=fresh[:2])]
+    if "stable_on_cohort" in data and data["sample"] in fresh[:2]:
         lines.append("Stable lead after each omission " + ("passed" if data["stable_on_cohort"] else "failed"))
-    lines.extend(["", "Top-three changes against 1.18. All queries count, including exclusions.", "",
+    lines.extend(["", f"Top-three changes against {baseline}. All queries count, including exclusions.", "",
                   "| Structure | Files | Queries | Open | Gained | Lost | Top 3 / commit gain (pp) |",
                   "| --- | --- | ---: | ---: | ---: | ---: | ---: |"])
     for group, parts in data["strata"].items():
@@ -98,7 +103,7 @@ def markdown(data, sizes):
             if part:
                 moves = part["triple_switches"]
                 lines.append(f"| {group} | {label} | {part['queries']} | {part['eligibility']['open_queries']} | "
-                             f"{moves['gained']} | {moves['lost']} | {part['top3_commit_vs_118']['delta_pp']:+.3f} |")
+                             f"{moves['gained']} | {moves['lost']} | {part[gain]['delta_pp']:+.3f} |")
     return "\n".join(lines)
 
 
