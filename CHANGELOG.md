@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.18.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.18.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.18.0/bench/compare/RELEASE_118.md)
+
+- Use `history --explain` to see how often a file changes in small commits. DevCore can move a regular companion ahead of a file often changed in unrelated batches. The previous leader stays listed. No additional Git reads or broader path permissions are needed.
+- On 96 new JS/TS projects the first suggestion was right on 15,844 of 33,124 queries. That is 104 more hits than 1.17, including 72 in single projects. Answer counts stayed the same.
+- On two-file edits DevCore got 1,226 first hits, 1.17 got 1,208 and Repowise 0.66.0 got 1,188. In single projects Repowise still led on pairs by 125 first hits.
+- DevCore led on three of four pooled measures. Repowise led top three per commit by 0.14 percentage points. Neither independent cohort passed the stability check. All 384 old windows were rechecked. None of the 23 first hits lost in 1.17 on small AI and AJ edits returned.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.18.0/devcore-portable-1.18.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.18.0/albert-devcore-1.18.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.18.0/devcore-skills-1.18.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.18.0/SHA256SUMS.txt)
+
 ## 1.17.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.17.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.17.0/bench/compare/RELEASE_117.md)

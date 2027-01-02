@@ -94,6 +94,13 @@ overall but trailed by 102 in single projects. Repowise scored 195 first
 hits on queries in that subset where DevCore excluded the focus or all
 correct peers. The comparison keeps those misses.
 
+[Version 1.18](../bench/compare/RELEASE_118.md) added 104 first hits
+over 1.17 on 33,124 new queries. It led Repowise on the three per-query
+measures. With equal weight per commit, Repowise led the top-three
+metric by 0.14 points. AK and AL both missed the parity gate. On pairs,
+DevCore led by 38 first hits overall and trailed by 125 in single
+projects. These gaps include all requests blocked by the filters.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
