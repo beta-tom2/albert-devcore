@@ -10,6 +10,39 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a new neighbor can appear in 1.20
+
+Suppose `core.ts` used to change with the same three files. Recently,
+`core-panel.ts` in that folder has changed with other UI files while
+`core.ts` stayed untouched. You may want to inspect the panel next.
+Run `history --explain --json` and check `diagnostics`.
+
+```json
+{"activeContext":{"position":3,"independent":12,"linked":0,"local":12}}
+```
+
+The panel entered third place. Twelve small edits involved the panel and
+another admitted file, without the focus or any of the old suggestions.
+None involved an old suggestion. All twelve touched the focus folder.
+The folder count can overlap both categories. The suggestion has
+`kind: "active-context"`, `support: 12` and `count: 0`. Zero means
+there is no direct co-edit in the counted history. This is a tentative
+lead for review. It adds nothing to recurring matches or the reading plan.
+
+Only a full list with at least 70 commits qualifies. DevCore looks for
+two or more separate changes with other admitted files. Each can touch
+at most 12 paths before filtering. Recent activity outside the old list is
+required. A candidate needs a prior ordinary co-edit, a link to the old
+list, or activity in or alongside the focus folder. A file with a short
+direct co-edit has already had its chance in the previous pass.
+
+DevCore weighs recent and longer-term activity, independent co-edits,
+names and folder distance. The candidate must beat the existing score by
+more than one point and preserve support from broad changes. Relative to
+1.19, only slot two or three can change. Path exclusions, Git reads, the
+first pick and list length stay fixed. All evidence comes from the same
+filtered history already in memory.
+
 ### Why a different group can enter the top three in 1.19
 
 Suppose `core.ts` changed six times alongside `a.ts`, `b.ts` and `c.ts`.

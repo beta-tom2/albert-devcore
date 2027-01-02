@@ -1,5 +1,7 @@
 # Comparing file discovery on the same small Git project
 
+[1.20 recent work outside the list](RELEASE_120.md) · [Frozen rules](PROTOCOL_120.md) · [Offline analysis](review120.py)
+
 [1.19 alternatives in the top three](RELEASE_119.md) · [Frozen rules](PROTOCOL_119.md) · [Offline analysis](review119.py)
 
 [1.18 pairs and single projects](RELEASE_118.md) · [Frozen rules](PROTOCOL_118.md) · [Offline analysis](review118.py)

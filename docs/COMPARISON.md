@@ -108,6 +108,13 @@ Repowise 0.66.0. On changes to 3–5 files in single projects Repowise
 led 56.07% to 51.23%. Both fresh cohorts passed parity. A stable lead
 on all four measures remains unproven.
 
+[The 1.20 Git study](../bench/compare/RELEASE_120.md) compares 512 fresh
+projects and rechecks 672 earlier histories. DevCore gained 1,215 top-three
+hits over 1.19 while keeping the first suggestion and list length. It led
+Repowise 0.66.0 on all four estimates in both fresh cohorts. The 95% intervals
+for top three per commit still include zero. On 3–5 files in single projects
+Repowise led by 2.28 percentage points per commit.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

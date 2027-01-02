@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.20.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.20.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.20.0/bench/compare/RELEASE_120.md)
+
+- Use `history --explain` to see recent activity outside the previous top three. A neighbor with independent edits can take the second or third slot. The first pick, list length, path filters and Git reads stay the same.
+- On 512 new JS/TS projects, DevCore gained 1,215 top-three hits over 1.19. With equal weight per commit, accuracy rose from 52.16% to 52.56%. Repowise 0.66.0 scored 51.17%.
+- For changes to 3–5 files in single projects, DevCore gained 102 hits and lost 41. The per-commit rate rose from 52.82% to 53.19%. Repowise led with 55.46%.
+- Both cohorts passed parity and all four leads survived each project omission. Three measures had positive 95% lower bounds in both cohorts. The per-commit intervals still include zero. We also rechecked 672 earlier histories.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/devcore-portable-1.20.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/albert-devcore-1.20.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/devcore-skills-1.20.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/SHA256SUMS.txt)
+
 ## 1.19.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.19.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.19.0/bench/compare/RELEASE_119.md)

@@ -14,23 +14,25 @@ in your terminal, or ask your coding assistant for it over MCP.
 
 **[Interactive demo](https://beta-tom2.github.io/albert-devcore/)** · [VS Code extension](vscode/README.md) · [MCP setup](docs/MCP.md) · [Comparison with Repowise](docs/COMPARISON.md)
 
-## New in 1.19 · A second lead for your review
+## New in 1.20 · See what changed nearby
 
-If three files usually change together, all three suggestions can point
-to the same kind of edit. DevCore now looks for a companion that also
-changes with your file on other occasions. It can replace one lower
-suggestion while keeping the first pick and the same privacy filters.
-[See the evidence with `history --explain`](docs/HISTORY.md).
+Suppose a checkout test has started changing with a new payment panel.
+Your price calculation has been quiet. Its old companions may still fill
+all three slots. DevCore now checks recent small edits for a neighbor
+worth reading. It can replace one lower suggestion. The first suggestion,
+list length and privacy filters stay fixed.
+[Read the evidence with `history --explain`](docs/HISTORY.md).
 
-On **192 new JS/TS projects**, the top three found a related file on
-44,500 of 68,602 queries, up 221 from 1.18. Giving each commit equal
-weight, DevCore scored 54.50% against 51.97% for Repowise 0.66.0.
-Both cohorts led on all four estimates. The confidence intervals still
-leave a stable lead unproven.
+Across **512 new JS/TS projects** DevCore found a related file in the
+top three on 123,558 of 187,236 queries, up 1,215 from 1.19. Giving each
+commit equal weight, DevCore scored 52.56% against 51.17% for Repowise
+0.66.0. DevCore led all four point estimates in both cohorts. Three
+measures had positive 95% lower bounds in both. The per-commit intervals
+still include zero.
 
-For changes to 3–5 files in single projects DevCore gained 28 hits,
-but Repowise still led 56.07% to 51.23% per commit.
-[Read the comparison](bench/compare/RELEASE_119.md) or
+For changes to 3–5 files in single projects DevCore gained 61 hits.
+Repowise still led 55.46% to 53.19% per commit.
+[Read the comparison](bench/compare/RELEASE_120.md) or
 [explore the results](https://beta-tom2.github.io/albert-devcore/roadmap/).
 
 Follow a [four-hop chain through Vue and Svelte](docs/GRAPH.md) or
@@ -153,7 +155,7 @@ that miss and a reproducible offline replay.
 
 ## Try it in a terminal
 
-With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/devcore-portable-1.19.0.zip) or clone the repo.
+With Node.js 20+ installed, unpack [the portable CLI](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/devcore-portable-1.20.0.zip) or clone the repo.
 From its root, run the in-memory example. No install step, account or API key.
 
 ```sh
@@ -201,8 +203,8 @@ The [Russian starter guide](docs/START_RU.md) includes a short block to
 paste into a ChatGPT project and an example for testing it. It adapts the
 review principles for chat. It does not install software or grant file access.
 
-For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/devcore-skills-1.19.0.zip)
-([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/devcore-skills-1.19.0.sha256)).
+For local Codex, [download the three skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/devcore-skills-1.20.0.zip)
+([SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/devcore-skills-1.20.0.sha256)).
 Review the three folders in `skills/` before copying them into
 `.agents/skills/` in a trusted checkout. Preserve any existing customizations.
 The [router](skills/albert-skill-router/SKILL.md), [architecture reviewer](skills/albert-architecture-review/SKILL.md)
@@ -227,7 +229,7 @@ paths before sharing. Check the suggested tests for actual coverage.
 
 | Goal | Start here |
 | --- | --- |
-| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.19.0/albert-devcore-1.19.0.vsix) · [Commands and requirements](vscode/README.md) |
+| Install in VS Code | [Download VSIX](https://github.com/beta-tom2/albert-devcore/releases/download/v1.20.0/albert-devcore-1.20.0.vsix) · [Commands and requirements](vscode/README.md) |
 | Use one read-only tool in an assistant | [Local MCP](docs/MCP.md) |
 | Help improve the planner | [Share a real review outcome](https://github.com/beta-tom2/albert-devcore/issues/new?template=field-report.md) |
 | Review a change on Linux, macOS or Windows | [Portable CLI](docs/PORTABLE.md) · [Русский](docs/PORTABLE_RU.md) |

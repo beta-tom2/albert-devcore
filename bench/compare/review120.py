@@ -54,17 +54,29 @@ def trace(before, after):
     return totals
 
 
+def by_structure(name):
+    """Combine the two independently reviewable files in the original audit order."""
+    rows = []
+    for group in checks.STRUCTURES:
+        part = read(f"{name.removesuffix('.jsonl')}-{group}.jsonl")
+        require(all(row["group"] == group for row in part), "Wrong project structure")
+        rows.extend(part)
+    return sorted(rows, key=lambda row: row["project"].casefold())
+
+
 def datasets(*, replays_only=False):
     prior, _ = previous.datasets()
     groups, replacements, seen = {}, {}, set()
     for key in REPLAYS:
-        rows = read(f"replay-{key.lower()}120.jsonl")
+        reader = by_structure if key == "AMAN" else read
+        rows = reader(f"replay-{key.lower()}120.jsonl")
         previous.verify_replay(rows, prior[key], seen, version="1.20", baseline="1.19")
         groups[key] = rows
     trace(prior["AMAN"], groups["AMAN"])
     if not replays_only:
         pins = manifest()
-        replacements = checks.holdout(groups, pins, seen | exclusions(pins), names=FRESH, per_group=PER_GROUP)
+        replacements = checks.holdout(groups, pins, seen | exclusions(pins), names=FRESH,
+                                      per_group=PER_GROUP, reader=by_structure)
         validate(groups[FRESH[-1]])
     return groups, replacements
 
