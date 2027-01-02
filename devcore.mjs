@@ -169,7 +169,11 @@ async function main([command, ...args]) {
       if (d.firstChoice) {
         const {reason,support,priorSupport,jointEdits,priorEdits,groupEdits,shortEdits,priorShortEdits} = d.firstChoice;
         const {exactPairs,priorPairs,separateEdits,priorSeparateEdits} = d.firstChoice;
-        const evidence = reason === 'recent-support' ?
+        const evidence = reason === 'pair-history' ?
+          'companion history, '+d.firstChoice.compact+' of '+d.firstChoice.total+
+          ' ordinary focus edits touched up to five paths, '+d.firstChoice.ordinary+
+          ' co-edits vs '+d.firstChoice.priorOrdinary+' for the previous lead' :
+          reason === 'recent-support' ?
           'recent history and local evidence, '+d.firstChoice.ordinary+' ordinary co-edits vs '+
           d.firstChoice.priorOrdinary+' for the previous lead' :
           reason === 'test-pair' ?
@@ -189,8 +193,7 @@ async function main([command, ...args]) {
           (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
         console.log('First suggestion · '+evidence);
       }
-      if (d.shortlistChange) {
-        const {position,ordinary,shortEdits}=d.shortlistChange;
+      for (const {position,ordinary,shortEdits} of [d.shortlistChange,d.pairReplacement].filter(Boolean)) {
         console.log('New suggestion at position '+position+' · '+ordinary+' ordinary co-edits, '+
           shortEdits+' with up to 12 paths');
       }

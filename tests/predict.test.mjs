@@ -705,10 +705,10 @@ test('1.17 never admits the eleventh direct vote, even with repeated recent supp
   const focus='src/core.ts';
   const stale=Array.from({length:10},(_,i)=>'src/older'+i+'.ts');
   const replay=(peers,forecast)=>run(focus,timeline(6,70,peers,1450),[],{forecast});
-  const ten=replay(stale.slice(0,9),true);
+  const ten=replay(stale.slice(0,9),'v117');
   assert.equal(ten.diagnostics.shortlistChange?.position,3);
   assert.equal(ten.suggestions[2].path,'src/d.ts');
-  const eleven=replay(stale,true);
+  const eleven=replay(stale,'v117');
   assert.equal(eleven.suggestions.length,3);
   assert.deepEqual(eleven,replay(stale,'v116'));
   assert.ok(!eleven.suggestions.some(item=>item.path==='src/d.ts'));
@@ -740,4 +740,34 @@ test('1.17 a repeated challenger can replace one non-leading suggestion with an 
   for (const log of [events.slice(5),events.map(e=>e.includes('src/d.ts')?[...e,...wide.slice(0,11)]:e)]) {
     assert.deepEqual(hint(true,log).suggestions,hint('v116',log).suggestions);
   }
+});
+
+test('1.18 favors a dedicated companion when the focus normally changes in small edits',()=>{
+  const focus='src/core.ts', popular='src/a.ts', partner='src/z.ts';
+  const bulk=[popular,...Array.from({length:6},(_,i)=>'util/helper'+i+'.ts')];
+  const events=[...Array(4).fill([focus,popular]),...Array(3).fill([focus,partner]),
+    ...Array(350).fill(['src/noise.ts']),...Array(80).fill(bulk)];
+  const old=run(focus,events,[],{forecast:'v117'});
+  const now=run(focus,events,[],{forecast:true});
+  assert.equal(old.suggestions[0].path,popular);
+  assert.equal(now.suggestions[0].path,partner);
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'pair-history',ordinary:3,priorOrdinary:4,
+    compact:7,total:7});
+  assert.deepEqual(now.suggestions[1],old.suggestions[0]);
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now.leads,old.leads);
+  assert.deepEqual(now,run(focus,events.map(e=>[...e].reverse()),[],{forecast:true}));
+});
+
+test('1.18 can replace one lower vote without evicting either leader',()=>{
+  const focus='src/core.ts', peer='src/d.ts';
+  const hints=(size,forecast=true)=>run(focus,timeline(6,85,
+    Array.from({length:size},(_,i)=>'src/older'+i+'.ts'),1450),[],{forecast});
+  const old=hints(10,'v117'), now=hints(10);
+  assert.deepEqual(now.suggestions.slice(0,2),old.suggestions.slice(0,2));
+  assert.equal(now.suggestions[2].path,peer);
+  assert.deepEqual(now.diagnostics.pairReplacement,{position:3,ordinary:6,shortEdits:6});
+  assert.deepEqual(now.matches,old.matches);
+  assert.equal(hints(13).suggestions[2].path,peer);
+  assert.deepEqual(hints(14),hints(14,'v117'));
 });
