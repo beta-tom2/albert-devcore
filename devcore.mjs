@@ -169,7 +169,10 @@ async function main([command, ...args]) {
       if (d.firstChoice) {
         const {reason,support,priorSupport,jointEdits,priorEdits,groupEdits,shortEdits,priorShortEdits} = d.firstChoice;
         const {exactPairs,priorPairs,separateEdits,priorSeparateEdits} = d.firstChoice;
-        const evidence = reason === 'test-pair' ?
+        const evidence = reason === 'recent-support' ?
+          'recent history and local evidence, '+d.firstChoice.ordinary+' ordinary co-edits vs '+
+          d.firstChoice.priorOrdinary+' for the previous lead' :
+          reason === 'test-pair' ?
           exactPairs+' exact source/test pair'+(exactPairs===1?'':'s')+' vs '+priorPairs+
           ', '+separateEdits+' separate edit'+(separateEdits===1?'':'s')+' vs '+priorSeparateEdits+' for the previous lead' :
           reason === 'backed-word' ?
@@ -185,6 +188,11 @@ async function main([command, ...args]) {
           reason === 'shared-sweep' ? 'recent shared sweep ('+support+' in history)' :
           (reason === 'file-type' ? 'same extension' : 'matching module name')+' and '+jointEdits+' shared edit(s)';
         console.log('First suggestion · '+evidence);
+      }
+      if (d.shortlistChange) {
+        const {position,ordinary,shortEdits}=d.shortlistChange;
+        console.log('New suggestion at position '+position+' · '+ordinary+' ordinary co-edits, '+
+          shortEdits+' with up to 12 paths');
       }
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }

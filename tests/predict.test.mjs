@@ -679,3 +679,37 @@ test('1.16 fills only vacancies across packages after a sweep with independent s
     assert.deepEqual(hints(more).suggestions,[...hints(more,'v115').suggestions,...now.suggestions]);
   }
 });
+
+const timeline = (recent, frequency, paths) => [
+  ...Array(recent).fill(['src/core.ts','src/d.ts']),
+  ...Array(1600).fill(['src/other.ts']),
+  ...paths.flatMap((p,i)=>Array(frequency-i).fill(['src/core.ts',p]))
+];
+
+test('1.17 recent repeated edits can put an established companion first',()=>{
+  const focus='src/core.ts', events=timeline(4,36,['src/a.ts']);
+  const hint=forecast=>run(focus,events,[],{forecast});
+  const old=hint('v116'), now=hint(true);
+  assert.equal(old.suggestions[0].path,'src/a.ts');
+  assert.equal(now.suggestions[0].path,'src/d.ts');
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'recent-support',ordinary:4,priorOrdinary:36});
+  assert.deepEqual(old.matches,now.matches);
+  assert.deepEqual(old.leads,now.leads);
+});
+
+test('1.17 a repeated challenger can replace one non-leading suggestion with an explanation',()=>{
+  const focus='src/core.ts', events=timeline(6,60,['src/a.ts','src/b.ts','src/c.ts']);
+  const hint=(forecast,log=events)=>run(focus,log,[],{forecast});
+  const old=hint('v116'), now=hint(true);
+  assert.deepEqual(old.suggestions.map(x=>x.path),['src/a.ts','src/b.ts','src/c.ts']);
+  assert.deepEqual(now.suggestions.map(x=>x.path),['src/a.ts','src/b.ts','src/d.ts']);
+  assert.deepEqual(now.diagnostics.shortlistChange,{position:3,ordinary:6,shortEdits:6});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now,hint(true,events.map(e=>[...e].reverse())));
+  const wide=Array.from({length:201},(_,i)=>'src/p'+i+'.js');
+  const swept=[...events,[focus,'src/a.ts','src/b.ts','src/c.ts',...wide]];
+  assert.deepEqual(hint(true,swept).suggestions,hint('v116',swept).suggestions);
+  for (const log of [events.slice(5),events.map(e=>e.includes('src/d.ts')?[...e,...wide.slice(0,11)]:e)]) {
+    assert.deepEqual(hint(true,log).suggestions,hint('v116',log).suggestions);
+  }
+});

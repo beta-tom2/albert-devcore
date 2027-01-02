@@ -825,3 +825,37 @@ test('1.16 explains exact test pairs on disk and honors default and explicit exc
   assert.ok(!filtered.includes(peer));
   assert.doesNotMatch(filtered+cli()+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
 });
+
+test('1.17 explains recent support on disk and respects exclusions before ranking',t=>{
+  const f=fixture(t);
+  const focus='src/core.ts', peer='src/core-b.ts', prior='src/plain.ts', noise='src/other.ts';
+  const lines=[];
+  function change(...names) {
+    const id=lines.length+1;
+    lines.push('commit refs/heads/example','committer HiddenName <hidden@example.invalid> '+(1700000000+id)+' +0000',
+      'data 14','hidden-message');
+    for (const p of names) {
+      const content='hidden-content '+id;
+      lines.push('M 100644 inline '+p,'data '+content.length,content);
+    }
+    lines.push('');
+  }
+  change(focus,peer,prior,noise,'src/auth.ts');
+  for(let i=0;i<4;i++) change(focus,prior);
+  for(let i=0;i<67;i++) change(noise);
+  for(let i=0;i<3;i++) change(focus,peer);
+  f.git('symbolic-ref','HEAD','refs/heads/example');
+  execFileSync('git',['-C',f.root,'fast-import','--quiet'],{env:f.env,input:lines.join('\n')+'\n'});
+  f.git('read-tree','HEAD');
+  const cli=(...extra)=>execFileSync(process.execPath,[fileURLToPath(new URL('../devcore.mjs',import.meta.url)),
+    'history','--project',f.root,'--focus',focus,'--explain',...extra],{encoding:'utf8'});
+  const data=JSON.parse(cli('--json'));
+  assert.equal(data.suggestions[0].path,peer);
+  assert.deepEqual(data.diagnostics.firstChoice,{reason:'recent-support',ordinary:3,priorOrdinary:4});
+  const filtered=cli('--json','--exclude',peer);
+  assert.equal(JSON.parse(filtered).suggestions[0].path,prior);
+  assert.ok(!filtered.includes(peer));
+  const text=cli();
+  assert.doesNotMatch(filtered+text+JSON.stringify(data),/auth\.ts|hidden-message|hidden-content|HiddenName/);
+  assert.match(text,/First suggestion · recent history and local evidence.*3 ordinary co-edits vs 4/);
+});
