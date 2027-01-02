@@ -5,7 +5,7 @@ import { historyHints } from '../lib/history.mjs';
 function run(focus, events, extra = [], options = {}) {
   const paths = new Set([focus,...events.flat(),...extra]);
   const git = (...args) => args.includes('log')
-    ? events.flatMap((files, i) => ['\x01' + (2000 - i), ...files.flatMap(path=>['M',path])])
+    ? events.flatMap((files, i) => ['\x01' + (Math.max(2000,events.length) - i), ...files.flatMap(path=>['M',path])])
     : ['false\n' + '1'.repeat(40)];
   return historyHints(git, [...paths].map(path=>({path})), new Set([focus]), undefined, options);
 }
@@ -680,11 +680,39 @@ test('1.16 fills only vacancies across packages after a sweep with independent s
   }
 });
 
-const timeline = (recent, frequency, paths) => [
+const timeline = (recent, frequency, paths, gap=1600) => [
   ...Array(recent).fill(['src/core.ts','src/d.ts']),
-  ...Array(1600).fill(['src/other.ts']),
+  ...Array(gap).fill(['src/other.ts']),
   ...paths.flatMap((p,i)=>Array(frequency-i).fill(['src/core.ts',p]))
 ];
+
+test('1.17 keeps the full 1.16 result for short histories and protects indistinguishable edits',()=>{
+  const focus='src/core.ts', peer='src/core-b.ts', prior='src/plain.ts';
+  const history=n=>[
+    ...Array(3).fill([focus,peer]),
+    ...Array(n-7).fill(['src/noise.ts']),
+    ...Array(4).fill([focus,prior])
+  ];
+  const before=events=>run(focus,events,[],{forecast:'v116'});
+  const after=events=>run(focus,events,[],{forecast:true});
+  assert.deepEqual(after(history(69)),before(history(69)));
+  assert.equal(after(history(70)).diagnostics.firstChoice?.reason,'recent-support');
+  const tied=Array(70).fill([focus,'src/cart.ts','src/core.test.ts','src/other.ts','src/b.ts']);
+  assert.deepEqual(after(tied),before(tied));
+});
+
+test('1.17 never admits the eleventh direct vote, even with repeated recent support',()=>{
+  const focus='src/core.ts';
+  const stale=Array.from({length:10},(_,i)=>'src/older'+i+'.ts');
+  const replay=(peers,forecast)=>run(focus,timeline(6,70,peers,1450),[],{forecast});
+  const ten=replay(stale.slice(0,9),true);
+  assert.equal(ten.diagnostics.shortlistChange?.position,3);
+  assert.equal(ten.suggestions[2].path,'src/d.ts');
+  const eleven=replay(stale,true);
+  assert.equal(eleven.suggestions.length,3);
+  assert.deepEqual(eleven,replay(stale,'v116'));
+  assert.ok(!eleven.suggestions.some(item=>item.path==='src/d.ts'));
+});
 
 test('1.17 recent repeated edits can put an established companion first',()=>{
   const focus='src/core.ts', events=timeline(4,36,['src/a.ts']);

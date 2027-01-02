@@ -7,8 +7,8 @@ in the current window.
 
 ## Install
 
-1. Download `albert-devcore-1.16.0.vsix` from the
-   [GitHub release](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.16.0).
+1. Download `albert-devcore-1.17.0.vsix` from the
+   [GitHub release](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.17.0).
 2. In VS Code desktop 1.96 or later, open **Extensions → … → Install from VSIX…**.
    Select the downloaded file. Only install extensions from sources you trust.
 3. Open a trusted local Git checkout at its root. Git must be on PATH.
@@ -83,14 +83,14 @@ The planner reads eligible files on disk. It never uploads files or runs
 project scripts. The command prompt may contain your
 selection, so avoid secrets. File filters cannot guarantee that a repository
 is safe to open. Remote and virtual workspaces are outside this release.
-See the [portable guide](https://github.com/beta-tom2/albert-devcore/blob/v1.16.0/docs/PORTABLE.md)
+See the [portable guide](https://github.com/beta-tom2/albert-devcore/blob/v1.17.0/docs/PORTABLE.md)
 for scan limits and the
 [issue form](https://github.com/beta-tom2/albert-devcore/issues/new/choose)
 to report missed files using a small synthetic example.
 
 ## По-русски
 
-Скачайте файл `.vsix` из [релиза](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.16.0).
+Скачайте файл `.vsix` из [релиза](https://github.com/beta-tom2/albert-devcore/releases/tag/v1.17.0).
 В VS Code перейдите в **Расширения → … → Установить из VSIX…**.
 Откройте корень доверенного локального репозитория Git и сохраните изменения.
 Выделите имя функции, нажмите **Ctrl+Shift+P** (на Mac **⇧⌘P**), введите

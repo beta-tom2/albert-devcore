@@ -1,5 +1,16 @@
 # Albert DevCore roadmap
 
+## 1.17 · Recent co-edits and the first three suggestions
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_117.md) · [Ranking](docs/HISTORY.md)
+
+On 48 new projects, DevCore led Repowise on all four pooled estimates.
+AJ passed the stability test, AI missed parity. Compared with 1.16,
+small edits in single projects gained 22 top-three hits and four first
+hits. The top-three rate per commit improved after every single-project
+omission. The first-hit gain disappeared without one contributor.
+The earlier AG and AH windows recovered 26 of 29 lost first hits.
+
 ## 1.16 · Source and test pairs
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Comparison](bench/compare/RELEASE_116.md) · [Ranking](docs/HISTORY.md)
@@ -153,7 +164,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.14 · Mass changes | Shipped. Use repeated sweeps, keep earlier choices and measure filtered queries separately | 3,212 first hits vs 3,115 in 1.13 and 2,600 for Repowise on 97+ files. Lost 19 vs 1.13 on 2–5 files |
 | 1.15 · Short edits | Shipped. Check short co-edits and sweep evidence independently, record gains and losses | 2,054 first hits on 2–5 files against 2,050 for 1.14 and 2,308 for Repowise. No earlier top-three hit lost |
 | 1.16 · Source and test pairs | Shipped. Check exact pairs before filtering and separate open and excluded queries by project structure | 8,537 first hits, up seven on 1.15. No prior top-three hits lost. Single projects still trail on four measures |
-| Next | Improve first hits and top-three accuracy per commit on 2–5 files in single projects | Audit the 29 new first-hit losses on small edits, recover missing candidates inside the privacy boundary and check two fresh groups. Require gains to survive omission of the largest contributor |
+| 1.17 · Recent co-edits | Shipped. Reconsider one lower position while retaining the former leader | 15 more first hits and 26 more top-three hits on 2–5 files. Only AJ cleared all four stability checks |
+| Next | Improve two-file suggestions in single projects under the same exclusions | Separate the maximum possible coverage from ranking errors, examine the 23 first hits lost on 2–5 files and repeat the independent check on two new groups |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

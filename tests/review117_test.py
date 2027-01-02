@@ -13,6 +13,34 @@ from review115_test import example, screened
 
 
 class Review(unittest.TestCase):
+    def test_ceiling_keeps_every_query_and_does_not_change_measured_scores(self):
+        row = example(0, [2, 4])
+        row["eligibility"] = [[1, 1, 1, 0], [1, 0, 0, 0]]
+        for mode in ("regular", "baseline"):
+            row["scores"][mode] = [[2, 0, 0, 0], [4, 2, 1, 2]]
+        before = deepcopy(row)
+        limit = review.privacy_ceiling([row])
+        self.assertEqual(row, before)
+        self.assertEqual((limit["answered"], limit["hit_at_1"], limit["hit_at_3"]), (4, 3, 3))
+        self.assertEqual(limit["rates_pct"]["top3_commit"], 37.5)
+        self.assertEqual(limit["rates_pct"]["top3_query"], 50)
+        self.assertLessEqual(limit["ci95_pp"]["answered_query"][0], 0)
+
+    def test_same_query_trace_matches_both_releases_and_rejects_mislabelled_hits(self):
+        earlier = review.read("group-ag-results.jsonl") + review.read("group-ah-results.jsonl")
+        replay = review.read("replay-agah117.jsonl")
+        trace = review.read("trace-agah117.jsonl")
+        result = review.check_trace(earlier, replay, trace)
+        self.assertEqual(result["2"], dict(lost=13, recovered=13))
+        self.assertEqual(result["3–5"], dict(lost=16, recovered=13))
+        with self.assertRaisesRegex(ValueError, "trace"):
+            review.check_trace(earlier, replay, trace[:-1] + [trace[0]])
+        counts = next(item["patterns"]["2"] for item in trace if "101" in item["patterns"].get("2", {}))
+        counts["101"] -= 1
+        counts["100"] = counts.get("100", 0) + 1
+        with self.assertRaisesRegex(ValueError, "trace"):
+            review.check_trace(earlier, replay, trace)
+
     def test_earlier_holdout_splits_open_misses_without_counting_excluded_answers(self):
         rows = review.read("group-ag-results.jsonl") + review.read("group-ah-results.jsonl")
         result = review.analyze(rows, "AGAH", False)

@@ -1,5 +1,6 @@
 """Audit 1.17 Git suggestions offline. Judge AI and AJ independently."""
 import argparse
+from collections import Counter
 import json
 from math import ceil, fsum
 import random
@@ -270,6 +271,48 @@ def comparison(rows, sample, full):
     return data
 
 
+def privacy_ceiling(rows):
+    """Optimistic diagnostic only. No ranking can answer a filtered focus or hit a hidden peer."""
+    optimistic = []
+    for row in rows:
+        best = []
+        for (n, *_), (focus, targets, *_) in zip(row["scores"]["regular"], row["eligibility"], strict=True):
+            admitted = n - focus
+            possible = admitted - targets
+            best.append([n, admitted, possible, possible])
+        optimistic.append(dict(row, scores=dict(row["scores"], regular=best)))
+    limit = audit.describe(optimistic)["modes"]["regular"]
+    limit["ci95_pp"] = audit.intervals(optimistic)["regular"]
+    return limit
+
+
+def check_trace(earlier, replay, trace):
+    """Reconcile the 1.15/1.16/1.17 hit bits with both sets of measured transitions."""
+    projects = {row["project"]: row["patterns"] for row in trace}
+    require(len(projects) == len(trace) == len(earlier) == len(replay) and
+            set(projects) == {r["project"] for r in earlier} == {r["project"] for r in replay},
+            "Incomplete trace or repeated project")
+    totals = {k: Counter() for k in ("2", "3–5", "6-96", "97+")}
+    for project, parts in projects.items():
+        require(isinstance(parts, dict) and parts.keys() <= totals.keys(), "Invalid trace size")
+        for size, counts in parts.items():
+            require(isinstance(counts, dict) and all(len(bits) == 3 and set(bits) <= {"0", "1"}
+                    and type(n) is int and n > 0 for bits, n in counts.items()), "Invalid trace counts")
+            totals[size].update(counts)
+    for offset, rows in enumerate((earlier, replay)):
+        for row in rows:
+            expected = {k: Counter() for k in totals}
+            for (n, _, first, _), (gained, lost) in zip(row["scores"]["regular"], row["switches"], strict=True):
+                size = "2" if n == 2 else "3–5" if n <= 5 else "6-96" if n <= 96 else "97+"
+                expected[size].update({"11": first - gained, "01": gained, "10": lost, "00": n - first - lost})
+            for size, pairs in expected.items():
+                actual = Counter()
+                for bits, count in projects[row["project"]].get(size, {}).items():
+                    actual[bits[offset:offset+2]] += count
+                require(actual == pairs, "First-hit trace disagrees with archived switches")
+    return {size: dict(lost=c["100"] + c["101"], recovered=c["101"]) for size, c in totals.items()}
+
+
 def decision(groups):
     """Use only the two independent cohorts from the validated dataset."""
     results = {}
@@ -366,16 +409,22 @@ if __name__ == "__main__":
     parser.add_argument("--by-size", action="store_true", help="Group by eligible change size, skip bootstrap")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--decision", action="store_true", help="Report both full cohorts and every omission test as JSON")
+    parser.add_argument("--ceiling", action="store_true", help="Diagnostic upper bounds with unchanged exclusions")
     args = parser.parse_args()
-    if args.decision and any((args.sample, args.group, args.summary, args.by_size)):
-        parser.error("--decision requires both complete cohorts with bootstrap")
+    if (args.decision or args.ceiling) and any((args.sample, args.group, args.summary, args.by_size,
+                                                args.decision and args.ceiling)):
+        parser.error("Use --decision or --ceiling alone for both complete cohorts with bootstrap")
     key = args.sample or FRESH[-1]
     groups, substitutions = datasets(replays_only=key in REPLAYS)
-    if args.decision:
+    if args.ceiling:
+        print(json.dumps({k: privacy_ceiling(groups[k]) for k in FRESH[:2]}, indent=2))
+    elif args.decision:
         print(json.dumps(decision(groups), indent=2))
     elif not any(vars(args).values()):
         count = sum(len(groups[k]) for k in REPLAYS)
         print(f"Verified {len(groups[key])} fresh histories and {count} 1.16 replays.", substitutions)
+        earlier = read("group-ag-results.jsonl") + read("group-ah-results.jsonl")
+        print("AG/AH first hits:", check_trace(earlier, groups["AGAH"], read("trace-agah117.jsonl")))
     else:
         selected = [r for r in groups[key] if not args.group or r["group"] == args.group]
         data = analyze(selected, key, not (args.summary or args.by_size))
