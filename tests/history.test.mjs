@@ -899,3 +899,22 @@ test('1.19 shows alternative evidence and honors hidden paths before measuring g
   assert.equal(JSON.parse(large).diagnostics.alternative,undefined);
   assert.doesNotMatch(large+filtered+visible+report,/auth[./]|hidden-message|hidden-content|HiddenName/);
 });
+
+test('1.20 explains indirect context only when independent activity stays visible',t=>{
+  const focus='src/core.ts', peer='src/core-panel.ts';
+  const hints=hidden=>companionHistory(t,focus,change=>{
+    for (let i=0;i<3;i++) change(focus,'src/a.ts','src/b.ts','src/c.ts');
+    for (let i=0;i<950;i++) change('other/noise.ts');
+    for (let i=0;i<12;i++) change(peer,'ui/view'+i+'.ts','ui/icon'+i+'.ts',...hidden);
+  });
+  const cli=hints(['auth/part.ts']);
+  const visible=cli('--json'), report=cli(), filtered=cli('--json','--exclude',peer);
+  assert.deepEqual(JSON.parse(visible).diagnostics.activeContext,
+    {position:3,independent:12,linked:0,local:12});
+  assert.match(report,/Active context at position 3 · 12 small co-edits outside the previous list/);
+  assert.match(report,/12 small co-edits away from the focus, 0 direct co-edit/);
+  assert.ok(!filtered.includes(peer));
+  const large=hints(Array.from({length:10},(_,i)=>'auth/part'+i+'.ts'))('--json');
+  assert.equal(JSON.parse(large).diagnostics.activeContext,undefined);
+  assert.doesNotMatch(large+filtered+visible+report,/auth\/part|HiddenName|hidden-content|hidden-message/);
+});

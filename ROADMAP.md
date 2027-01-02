@@ -1,5 +1,20 @@
 # Albert DevCore roadmap
 
+## 1.20 · Recent work outside the shortlist
+
+[Русская дорожная карта](docs/ROADMAP_RU.md) · [Study](bench/compare/RELEASE_120.md) · [Ranking](docs/HISTORY.md)
+
+On AM and AN, 1.20 corrected 62 of the 1,834 answered misses
+on 3–5 files in single projects. It also lost 12 old hits, leaving
+1,784 misses. The 512 fresh projects gave 1,215 additional top-three
+hits over 1.19 overall. Both fresh cohorts passed parity against Repowise.
+The per-commit intervals in both groups still include zero.
+
+The new single projects gained 61 hits on 3–5 files. Repowise stayed
+ahead by 2.28 points per commit. With the current focus filter, even
+perfect answer coverage on eligible inputs would leave a gap of 213
+answers on this slice. Keep that limit visible when evaluating ranking.
+
 ## 1.19 · Top three per commit
 
 [Русская дорожная карта](docs/ROADMAP_RU.md) · [Study](bench/compare/RELEASE_119.md) · [Ranking](docs/HISTORY.md)
@@ -194,7 +209,8 @@ public profile reached 55.89% and Repowise 56.12%. The Git comparison remains op
 | 1.17 · Recent co-edits | Shipped. Reconsider one lower position while retaining the former leader | 15 more first hits and 26 more top-three hits on 2–5 files. Only AJ cleared all four stability checks |
 | 1.18 · File pairs | Shipped. Weight small edits by the focus file's own history | 18 additional first hits on pairs, three more top-three hits. Repowise led the overall per-commit metric by 0.14 points |
 | 1.19 · Top three | Shipped. Vary one lower suggestion using earlier co-edits | 221 more hits, including 28 on changes to 3–5 files in single projects |
-| Next | Recover missed targets on 3–5 files in single projects | Track wins and losses by project, preserve path filters and repeat both independent checks |
+| 1.20 · Recent neighbors | Shipped. Check activity outside the previous group | +1,215 top-three hits overall and +61 in the target subgroup on 512 new projects |
+| Next | Investigate 5,377 answered misses with eligible targets in the new single projects on 3–5 files | Separate unseen pairs from displaced candidates. Check both fresh cohorts with the same exclusions |
 
 For each higher-is-better metric, the lower bound of a paired 95% interval
 must stay within two percentage points of Repowise or above. Resample projects

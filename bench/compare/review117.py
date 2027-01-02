@@ -104,14 +104,14 @@ def check_rows(rows, seen):
         check_rare(row, first, three)
 
 
-def holdout(groups, pins, seen, *, names=FRESH, per_group=PER_GROUP):
+def holdout(groups, pins, seen, *, names=FRESH, per_group=PER_GROUP, reader=None):
     size = 2*per_group
     reserves = {g: iter([p for p in pins[2*size:] if p["group"] == g]) for g in STRUCTURES}
     boundaries = {p[k] for p in pins for k in ("train", "tip")}
     require(len(boundaries) == 2*len(pins), "Repeated window boundary")
     replacements = {}
     for i, sample in enumerate(names[:2]):
-        rows = read(f"group-{sample.lower()}-results.jsonl")
+        rows = (reader or read)(f"group-{sample.lower()}-results.jsonl")
         check_rows(rows, seen)
         present = {row["project"]: row for row in rows}
         require(len(present) == size, "Incomplete cohort")

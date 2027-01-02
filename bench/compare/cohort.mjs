@@ -8,7 +8,8 @@ const regular = trackedNames(process.cwd());
 const scanMs=performance.now()-startScan;
 const final = process.argv.includes('--final111');
 const confirmed = process.argv.includes('--final112');
-const coverage = process.argv.includes('--review119');
+const context = process.argv.includes('--review120');
+const coverage = context || process.argv.includes('--review119');
 const paired = coverage || process.argv.includes('--review118');
 const challenge = paired || process.argv.includes('--review117');
 const structure = challenge || process.argv.includes('--review116');
@@ -37,15 +38,24 @@ function rank(path) {
   }
   if (defaults || release || latest || current || process.argv.includes('--review17')) {
     const start=performance.now();
-    const forecast=coverage ? true : paired ? 'v118' : challenge ? 'v117' : structure ? 'v116' : small ? 'v115' : mass ? 'v114' : compact ? 'v113' : confirmed ? 'v112' : pairs ? 'v112rc1' : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
+    const forecast=context ? true : coverage ? 'v119' : paired ? 'v118' : challenge ? 'v117' : structure ? 'v116' : small ? 'v115' : mass ? 'v114' : compact ? 'v113' : confirmed ? 'v112' : pairs ? 'v112rc1' : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
     const normal=run(regular.records,{forecast});
     const elapsed=performance.now()-start;
     const options={forecast,followEdits:true};
     const {state,seedCommits}=normal.diagnostics;
-    const baseline=paths(run(regular.records,{forecast:coverage ? 'v118' : paired ? 'v117' : challenge ? 'v116' : structure ? 'v115' : small ? 'v114' : mass ? 'v113' : compact ? 'v112' : pairs ? 'v111' : defaults ? 'v110' : release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
+    const baseline=paths(run(regular.records,{forecast:context ? 'v119' : coverage ? 'v118' : paired ? 'v117' : challenge ? 'v116' : structure ? 'v115' : small ? 'v114' : mass ? 'v113' : compact ? 'v112' : pairs ? 'v111' : defaults ? 'v110' : release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
     const regularPaths=paths(normal.suggestions);
     if (defaults) {
-      if (coverage) {
+      if (context) {
+        const change=normal.diagnostics.activeContext;
+        const changed=regularPaths.flatMap((p,i)=>p===baseline[i]?[]:[i+1]);
+        if (regularPaths.length!==baseline.length ||
+            (change ? baseline.length!==3 || changed.length!==1 || changed[0]!==change.position ||
+                      change.position<2 || change.independent<1 || change.independent+change.linked<2
+                    : changed.length!==0)) {
+          throw Error('Invalid 1.20 context change');
+        }
+      } else if (coverage) {
         const entered=regularPaths.filter(p=>!baseline.includes(p));
         if (regularPaths.length!==baseline.length || entered.length>1 ||
             regularPaths[0]!==baseline[0] || entered.length!==Number(!!normal.diagnostics.alternative)) {
@@ -80,7 +90,9 @@ function rank(path) {
         }
       }
       const scores={regular:regularPaths,baseline};
-      if (coverage && process.argv.includes('--trace117')) {
+      if (context && process.argv.includes('--trace118')) {
+        scores.older=paths(run(regular.records,{forecast:'v118'}).suggestions);
+      } else if (coverage && process.argv.includes('--trace117')) {
         scores.older=paths(run(regular.records,{forecast:'v117'}).suggestions);
       } else if (paired && process.argv.includes('--trace116')) {
         scores.older=paths(run(regular.records,{forecast:'v116'}).suggestions);

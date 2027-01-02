@@ -823,3 +823,36 @@ test('1.19 keeps broad-only and identical histories out of the alternative pass'
     assert.deepEqual(run(focus,events,[],{forecast:true}),run(focus,events,[],{forecast:'v118'}));
   }
 });
+
+test('1.20 finds a recently active neighbor beyond a repeated three-file group',()=>{
+  const focus='src/core.ts', peer='src/core-panel.ts', base=[focus,'src/a.ts','src/b.ts','src/c.ts'];
+  const activity=Array.from({length:12},(_,i)=>[peer,'ui/widget'+i+'.ts','views/group'+i+'.ts']);
+  const edits=[...activity,...Array(950).fill(['other/noise.ts']),...Array(3).fill(base)];
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const old=hints(edits,'v119'), now=hints(edits);
+  assert.deepEqual(old.suggestions.map(x=>x.path),base.slice(1));
+  assert.deepEqual(now.suggestions.slice(0,2),old.suggestions.slice(0,2));
+  assert.deepEqual(now.suggestions[2],{path:peer,kind:'active-context',count:0,support:12});
+  assert.deepEqual(now.diagnostics.activeContext,{position:3,independent:12,linked:0,local:12});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now.leads,old.leads);
+  assert.deepEqual(now,hints(edits.map(paths=>paths.slice().reverse())));
+});
+
+test('1.20 needs recent independent co-edits of admitted paths with a connection',()=>{
+  const focus='src/core.ts', peer='src/core-panel.ts';
+  const base=[focus,'src/a.ts','src/b.ts','src/c.ts'];
+  const noise=Array(70).fill(['other/plain.ts']), joint=Array(3).fill(base);
+  const old=log=>run(focus,log,[],{forecast:'v119'});
+  const hint=log=>run(focus,log,[],{forecast:true});
+  for(const sample of [[peer],[peer,'other/x.ts'],['unrelated/core-panel.ts','other/noise.ts'],
+    [peer,'other/x.ts',...Array.from({length:11},(_,i)=>'other/f'+i+'.ts')]]){
+    const repeat=sample.length===2&&sample[0]===peer?1:24;
+    const edits=[...Array(repeat).fill(sample),...noise,...joint];
+    assert.deepEqual(hint(edits),old(edits));
+  }
+  const short=[...Array(12).fill([peer,'ui/label.ts']),...joint];
+  assert.deepEqual(hint(short),old(short));
+  const stale=[...joint,...Array(750).fill(['other/plain.ts']),...Array(12).fill([peer,'ui/label.ts'])];
+  assert.deepEqual(hint(stale),old(stale));
+});

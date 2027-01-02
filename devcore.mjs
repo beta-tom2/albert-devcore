@@ -202,6 +202,11 @@ async function main([command, ...args]) {
         console.log('Alternative at position '+position+' · '+ordinary+' ordinary co-edits, '+
           distinct+' without the other two suggestions vs '+priorDistinct+' for the previous path');
       }
+      if (d.activeContext) {
+        const {position,independent,linked,local}=d.activeContext;
+        console.log('Active context at position '+position+' · '+independent+' small co-edits outside the previous list, '+
+          linked+' with a listed file, '+local+' in or alongside this folder');
+      }
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
     if (data.suggestions.length) console.log('Check first');
@@ -227,6 +232,7 @@ async function main([command, ...args]) {
         'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
         'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
         'folder-history':'indirect, '+item.support+' edits alongside other files in this folder',
+        'active-context':'tentative, '+item.support+' small co-edits away from the focus, '+item.count+' direct co-edit(s)',
         'alternative-pair':'tentative, '+item.count+' co-edit(s) including a short change',
         'broad-pair':'weak evidence including broad changes', 'module-test':'possible test counterpart in this folder',
         'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
