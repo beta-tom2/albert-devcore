@@ -111,6 +111,27 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "answers"):
             review.check_rows([row], set())
 
+    def test_displaced_hits_are_counted_once_and_the_replay_view_is_isolated(self):
+        row = example(0, [4])
+        row["scores"]["regular"][0][3] = 3
+        row["diagnostics"]["regular"] = {"hit": 3, "recurring-outside-top3": 1}
+        row["triple_switches"] = [[0, 1]]
+        snapshot = deepcopy(row)
+        review.check_rows([row], set())
+        reference = review.as_baseline(row)
+        self.assertEqual(reference["diagnostics"]["regular"], {"hit": 3, "no-listed-match": 1})
+        self.assertEqual(row, snapshot)
+        self.assertEqual(reference["scores"], snapshot["scores"])
+        with patch.dict(row["diagnostics"]["regular"], {"hit": 3, "no-listed-match": 1}, clear=True), \
+                self.assertRaisesRegex(ValueError, "displaced"):
+            review.as_baseline(row)
+        row["rare"]["regular"][1] = 1
+        with self.assertRaisesRegex(ValueError, "answer"):
+            review.as_baseline(row)
+        row["scores"]["regular"][0][1] = 3
+        with self.assertRaisesRegex(ValueError, "answer"):
+            review.as_baseline(row)
+
     def test_strict_decision_requires_both_cohorts_and_positive_gaps_after_all_omissions(self):
         rows, _ = screened()
         a, b = review.FRESH[:2]

@@ -132,6 +132,21 @@ def holdout(groups, pins, seen):
     return replacements
 
 
+def as_baseline(row):
+    """Check release invariants and return a comparison-independent view for later replays."""
+    for before, after in zip(row["scores"]["baseline"], row["scores"]["regular"], strict=True):
+        require(before[1] == after[1], "Different answer count in 1.17")
+    require(row["rare"]["baseline"][1] == row["rare"]["regular"][1], "Different rare answer count")
+    counts = dict(row["diagnostics"]["regular"])
+    # The historical collector labels an answered miss differently when
+    # the previous version got it right. As a baseline it has no predecessor.
+    lost = counts.pop("recurring-outside-top3", 0)
+    require(lost == sum(pair[1] for pair in row["triple_switches"]), "Inconsistent displaced hits")
+    if lost:
+        counts["no-listed-match"] = counts.get("no-listed-match", 0) + lost
+    return dict(row, diagnostics=dict(row["diagnostics"], regular=counts))
+
+
 def datasets(*, replays_only=False):
     prior, _ = previous.datasets()
     groups, replacements, seen = {}, {}, set()
@@ -145,6 +160,9 @@ def datasets(*, replays_only=False):
     if not replays_only:
         pins = manifest()
         replacements = holdout(groups, pins, seen | exclusions(pins))
+    for sample in (*REPLAYS, FRESH[-1]):
+        for row in groups.get(sample, []):
+            as_baseline(row)  # Validate the frozen counts without changing the saved rows.
     return groups, replacements
 
 
