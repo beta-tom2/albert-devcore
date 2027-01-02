@@ -761,7 +761,7 @@ test('1.18 favors a dedicated companion when the focus normally changes in small
 
 test('1.18 can replace one lower vote without evicting either leader',()=>{
   const focus='src/core.ts', peer='src/d.ts';
-  const hints=(size,forecast=true)=>run(focus,timeline(6,85,
+  const hints=(size,forecast='v118')=>run(focus,timeline(6,85,
     Array.from({length:size},(_,i)=>'src/older'+i+'.ts'),1450),[],{forecast});
   const old=hints(10,'v117'), now=hints(10);
   assert.deepEqual(now.suggestions.slice(0,2),old.suggestions.slice(0,2));
@@ -770,6 +770,10 @@ test('1.18 can replace one lower vote without evicting either leader',()=>{
   assert.deepEqual(now.matches,old.matches);
   assert.equal(hints(13).suggestions[2].path,peer);
   assert.deepEqual(hints(14),hints(14,'v117'));
+  const expanded=hints(14,true);
+  assert.equal(expanded.suggestions[0].path,hints(14).suggestions[0].path);
+  assert.equal(expanded.suggestions[2].path,peer);
+  assert.equal(expanded.diagnostics.alternative.position,3);
 });
 
 test('1.18 counts hidden paths in change size without listing them or reading extra history',()=>{
@@ -794,4 +798,28 @@ test('1.18 counts hidden paths in change size without listing them or reading ex
   assert.equal(large.result.suggestions[0].path,popular);
   assert.deepEqual(large.calls,previous.calls);
   for (const {result} of [compact,large]) assert.ok(!JSON.stringify(result).includes('private/'));
+});
+
+test('1.19 reserves a lower slot for a different recurring group without changing the lead',()=>{
+  const focus='src/core.ts', group=[focus,'src/a.ts','src/b.ts','src/c.ts'];
+  const second=[focus,'src/z.ts','src/q.ts'];
+  const events=[...Array(6).fill(group),...Array(4).fill(second),...Array(70).fill(['src/noise.ts'])];
+  const hints=(log,forecast=true)=>run(focus,log,[],{forecast});
+  const old=hints(events,'v118'), now=hints(events);
+  assert.deepEqual(old.suggestions.map(x=>x.path),group.slice(1));
+  assert.deepEqual(now.suggestions.map(x=>x.path),['src/a.ts','src/b.ts','src/q.ts']);
+  assert.deepEqual(now.diagnostics.alternative,{position:3,ordinary:4,distinct:4,priorDistinct:0});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now.leads,old.leads);
+  assert.deepEqual(now,hints(events.map(paths=>paths.slice().reverse())));
+  assert.deepEqual(hints(events.slice(0,69)),hints(events.slice(0,69),'v118'));
+});
+
+test('1.19 keeps broad-only and identical histories out of the alternative pass',()=>{
+  const focus='src/core.ts', group=[focus,'src/a.ts','src/b.ts','src/c.ts'];
+  const sweep=[focus,...Array.from({length:110},(_,i)=>'other/f'+i+'.ts')];
+  for (const events of [Array(80).fill([...group,'src/d.ts']),
+    [...Array(80).fill(group),sweep,sweep],Array(80).fill(group.slice(0,3))]) {
+    assert.deepEqual(run(focus,events,[],{forecast:true}),run(focus,events,[],{forecast:'v118'}));
+  }
 });

@@ -882,3 +882,20 @@ test('1.18 explains a dedicated partner in Git without exposing excluded paths',
   assert.doesNotMatch(filtered+result+report,/auth\.ts|hidden-message|hidden-content|HiddenName/);
   assert.match(report,/companion history, 7 of 7 ordinary focus edits touched up to five paths, 3 co-edits vs 4/);
 });
+
+test('1.19 shows alternative evidence and honors hidden paths before measuring group size',t=>{
+  const focus='src/core.ts', peer='src/q.ts', other='src/z.ts';
+  const hints=hidden=>companionHistory(t,focus,change=>{
+    for (let i=0;i<70;i++) change('src/noise.ts');
+    for (let i=0;i<4;i++) change(focus,peer,other,...hidden);
+    for (let i=0;i<6;i++) change(focus,'src/a.ts','src/b.ts','src/c.ts');
+  });
+  const cli=hints(['src/auth.ts']);
+  const visible=cli('--json'), report=cli(), filtered=cli('--json','--exclude',peer);
+  assert.equal(JSON.parse(visible).suggestions[2].path,peer);
+  assert.match(report,/Alternative at position 3 · 4 ordinary co-edits, 4 without the other two suggestions vs 0/);
+  assert.ok(!filtered.includes(peer));
+  const large=hints(Array.from({length:10},(_,i)=>'auth/part'+i+'.ts'))('--json');
+  assert.equal(JSON.parse(large).diagnostics.alternative,undefined);
+  assert.doesNotMatch(large+filtered+visible+report,/auth[./]|hidden-message|hidden-content|HiddenName/);
+});

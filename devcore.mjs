@@ -197,6 +197,11 @@ async function main([command, ...args]) {
         console.log('New suggestion at position '+position+' · '+ordinary+' ordinary co-edits, '+
           shortEdits+' with up to 12 paths');
       }
+      if (d.alternative) {
+        const {position,ordinary,distinct,priorDistinct}=d.alternative;
+        console.log('Alternative at position '+position+' · '+ordinary+' ordinary co-edits, '+
+          distinct+' without the other two suggestions vs '+priorDistinct+' for the previous path');
+      }
       if (d.limits.length) console.log('Limits · '+d.limits.join(', '));
     }
     if (data.suggestions.length) console.log('Check first');
@@ -222,6 +227,7 @@ async function main([command, ...args]) {
         'active-sibling':'indirect, '+item.support+' separate edits in a small folder',
         'folder-prior':'indirect, '+item.support+' changes with neighbors, no ordinary focus edit',
         'folder-history':'indirect, '+item.support+' edits alongside other files in this folder',
+        'alternative-pair':'tentative, '+item.count+' co-edit(s) including a short change',
         'broad-pair':'weak evidence including broad changes', 'module-test':'possible test counterpart in this folder',
         'shared-neighbor':'indirect via '+item.via, 'single-pair':'tentative, one joint edit' };
       console.log('  '+item.path+' · '+label[item.kind]);
