@@ -1,0 +1,75 @@
+name: Recheck 480 windows with DevCore and Repowise
+on:
+  push:
+    branches: [bench/replay119]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recheck 480 windows with DevCore and Repowise
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+
+
+          evaluate() {
+            local dest=$1
+            shift
+            echo "PROJECT $*"
+            python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              python -B bench/compare/cohort.py "$@" >> "$dest" ||
+              { echo "FAILED $*"; failed=1; }
+          }
+          lane() {
+            local lane=$1 failed=0 file="results-$1.txt"
+
+            for i in $((BATCH+lane*24)) $((BATCH+lane*24+48)); do
+              evaluate "$file" --replay119 AKAL "$i"
+            done
+            for sample in AIAJ AGAH AEAF ACAD AABB; do
+              evaluate "$file" --replay119 "$sample" $((BATCH+lane*24))
+            done
+            if [ "$lane" = 0 ]; then
+              for sample in XY TU PQ; do evaluate "$file" --replay119 "$sample" "$BATCH"; done
+            else
+              for sample in VW RS; do evaluate "$file" --replay119 "$sample" "$BATCH"; done
+              if [ "$BATCH" -lt 12 ]; then
+                evaluate "$file" --replay119 MASS "$BATCH"
+              else
+                evaluate "$file" --replay119 MEGA $((BATCH-12))
+              fi
+            fi
+            return "$failed"
+          }
+          rc=0
+          lane 0 &
+          worker=$!
+          lane 1 || rc=1
+          wait "$worker" || rc=1
+          cat results-0.txt results-1.txt > results.jsonl
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results.jsonl
+          name: results-${{ matrix.batch }}
+          retention-days: 3
+          if-no-files-found: error
