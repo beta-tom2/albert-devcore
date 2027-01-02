@@ -8,7 +8,8 @@ const regular = trackedNames(process.cwd());
 const scanMs=performance.now()-startScan;
 const final = process.argv.includes('--final111');
 const confirmed = process.argv.includes('--final112');
-const paired = process.argv.includes('--review118');
+const coverage = process.argv.includes('--review119');
+const paired = coverage || process.argv.includes('--review118');
 const challenge = paired || process.argv.includes('--review117');
 const structure = challenge || process.argv.includes('--review116');
 const small = structure || process.argv.includes('--review115');
@@ -36,15 +37,21 @@ function rank(path) {
   }
   if (defaults || release || latest || current || process.argv.includes('--review17')) {
     const start=performance.now();
-    const forecast=paired ? true : challenge ? 'v117' : structure ? 'v116' : small ? 'v115' : mass ? 'v114' : compact ? 'v113' : confirmed ? 'v112' : pairs ? 'v112rc1' : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
+    const forecast=coverage ? true : paired ? 'v118' : challenge ? 'v117' : structure ? 'v116' : small ? 'v115' : mass ? 'v114' : compact ? 'v113' : confirmed ? 'v112' : pairs ? 'v112rc1' : final ? 'v111' : defaults ? 'v111rc1' : release ? 'v110' : latest ? 'v19' : current ? 'v18' : 'v17';
     const normal=run(regular.records,{forecast});
     const elapsed=performance.now()-start;
     const options={forecast,followEdits:true};
     const {state,seedCommits}=normal.diagnostics;
-    const baseline=paths(run(regular.records,{forecast:paired ? 'v117' : challenge ? 'v116' : structure ? 'v115' : small ? 'v114' : mass ? 'v113' : compact ? 'v112' : pairs ? 'v111' : defaults ? 'v110' : release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
+    const baseline=paths(run(regular.records,{forecast:coverage ? 'v118' : paired ? 'v117' : challenge ? 'v116' : structure ? 'v115' : small ? 'v114' : mass ? 'v113' : compact ? 'v112' : pairs ? 'v111' : defaults ? 'v110' : release ? 'v19' : latest ? 'v18' : current ? 'v17' : 'v16'}).suggestions);
     const regularPaths=paths(normal.suggestions);
     if (defaults) {
-      if (paired) {
+      if (coverage) {
+        const entered=regularPaths.filter(p=>!baseline.includes(p));
+        if (regularPaths.length!==baseline.length || entered.length>1 ||
+            regularPaths[0]!==baseline[0] || entered.length!==Number(!!normal.diagnostics.alternative)) {
+          throw Error('Invalid 1.19 coverage or first suggestion');
+        }
+      } else if (paired) {
         const entered=regularPaths.filter(p=>!baseline.includes(p));
         if (regularPaths.length!==baseline.length || entered.length>1 ||
             (baseline.length && (!regularPaths.includes(baseline[0]) || !baseline.includes(regularPaths[0]))) ||
@@ -73,7 +80,9 @@ function rank(path) {
         }
       }
       const scores={regular:regularPaths,baseline};
-      if (paired && process.argv.includes('--trace116')) {
+      if (coverage && process.argv.includes('--trace117')) {
+        scores.older=paths(run(regular.records,{forecast:'v117'}).suggestions);
+      } else if (paired && process.argv.includes('--trace116')) {
         scores.older=paths(run(regular.records,{forecast:'v116'}).suggestions);
       }
       return {state,seedCommits,elapsed,scores};

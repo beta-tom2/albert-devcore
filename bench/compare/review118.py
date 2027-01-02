@@ -66,22 +66,22 @@ def datasets(*, replays_only=False):
     return groups, replacements
 
 
-def comparison(rows, sample, full):
-    require(sample in SAMPLES, "Unknown sample")
-    data = audit.analyze(rows, sample, full, cohorts=FRESH[:2], baseline="117", per_group=PER_GROUP)
+def comparison(rows, sample, full, *, fresh=FRESH, samples=SAMPLES, per_group=PER_GROUP, baseline="117"):
+    require(sample in samples, "Unknown sample")
+    data = audit.analyze(rows, sample, full, cohorts=fresh[:2], baseline=baseline, per_group=per_group)
     if full:
         omissions = data["leave_one_out"]
-        data["stable_on_cohort"] = (data["superior_on_cohort"] and len(omissions) == 2*PER_GROUP
+        data["stable_on_cohort"] = (data["superior_on_cohort"] and len(omissions) == 2*per_group
                                      and all(entry["delta_pp"][k] > 0
                                              for entry in omissions.values() for k in audit.METRICS))
     return data
 
 
-def decision(groups):
+def decision(groups, *, fresh=FRESH, compare=comparison):
     """Use only the two independent cohorts from the validated dataset."""
     results = {}
-    for sample in FRESH[:2]:
-        data = comparison(groups[sample], sample, True)
+    for sample in fresh[:2]:
+        data = compare(groups[sample], sample, True)
         omitted = list(data["leave_one_out"].values())
         results[sample] = dict(parity=data["gate"]["passed"], superior_on_cohort=data["superior_on_cohort"],
                                stable_on_cohort=data["stable_on_cohort"],
@@ -111,9 +111,9 @@ def markdown(data, sizes):
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample", choices=SAMPLES)
+def arguments(description, samples):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--sample", choices=samples)
     parser.add_argument("--group", choices=STRUCTURES)
     parser.add_argument("--summary", action="store_true", help="Skip bootstrap")
     parser.add_argument("--by-size", action="store_true", help="Group by eligible change size, skip bootstrap")
@@ -124,6 +124,11 @@ if __name__ == "__main__":
     if (args.decision or args.ceiling) and any((args.sample, args.group, args.summary, args.by_size,
                                                 args.decision and args.ceiling)):
         parser.error("Use --decision or --ceiling alone for both complete cohorts with bootstrap")
+    return args
+
+
+if __name__ == "__main__":
+    args = arguments(__doc__, SAMPLES)
     key = args.sample or FRESH[-1]
     groups, substitutions = datasets(replays_only=key in REPLAYS)
     if args.ceiling:

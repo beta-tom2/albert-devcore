@@ -288,7 +288,7 @@ def privacy_ceiling(rows):
     return limit
 
 
-def check_trace(earlier, replay, trace):
+def check_trace(earlier, replay, trace, *, top_three=False):
     """Reconcile three successive versions’ hit bits with both sets of measured transitions."""
     projects = {row["project"]: row["patterns"] for row in trace}
     require(len(projects) == len(trace) == len(earlier) == len(replay) and
@@ -304,14 +304,16 @@ def check_trace(earlier, replay, trace):
     for offset, rows in enumerate((earlier, replay)):
         for row in rows:
             expected = {k: Counter() for k in totals}
-            for (n, _, first, _), (gained, lost) in zip(row["scores"]["regular"], row["switches"], strict=True):
+            switches = row["triple_switches" if top_three else "switches"]
+            for (n, _, first, three), (gained, lost) in zip(row["scores"]["regular"], switches, strict=True):
+                hits = three if top_three else first
                 size = "2" if n == 2 else "3–5" if n <= 5 else "6-96" if n <= 96 else "97+"
-                expected[size].update({"11": first - gained, "01": gained, "10": lost, "00": n - first - lost})
+                expected[size].update({"11": hits - gained, "01": gained, "10": lost, "00": n - hits - lost})
             for size, pairs in expected.items():
                 actual = Counter()
                 for bits, count in projects[row["project"]].get(size, {}).items():
                     actual[bits[offset:offset+2]] += count
-                require(actual == pairs, "First-hit trace disagrees with archived switches")
+                require(actual == pairs, ("Top-three" if top_three else "First-hit") + " trace disagrees with archived switches")
     return {size: dict(lost=c["100"] + c["101"], recovered=c["101"]) for size, c in totals.items()}
 
 

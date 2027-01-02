@@ -101,6 +101,13 @@ metric by 0.14 points. AK and AL both missed the parity gate. On pairs,
 DevCore led by 38 first hits overall and trailed by 125 in single
 projects. These gaps include all requests blocked by the filters.
 
+[The 1.19 Git study](../bench/compare/RELEASE_119.md) tests 192 new
+projects and replays 480 earlier windows. Giving each commit equal
+weight, DevCore scored 54.50% in the top three against 51.97% for
+Repowise 0.66.0. On changes to 3–5 files in single projects Repowise
+led 56.07% to 51.23%. Both fresh cohorts passed parity. A stable lead
+on all four measures remains unproven.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called

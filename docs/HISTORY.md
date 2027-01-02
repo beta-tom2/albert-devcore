@@ -10,6 +10,37 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why a different group can enter the top three in 1.19
+
+Suppose `core.ts` changed six times alongside `a.ts`, `b.ts` and `c.ts`.
+Four other edits paired it with `q.ts` and `z.ts`. Listing only the first
+group leaves no clue about the second one. DevCore can keep `a.ts` and
+`b.ts`, then put `q.ts` in third place. Run `history --explain --json`
+and look for the following entry inside `diagnostics`.
+
+```json
+{"alternative":{"position":3,"ordinary":4,"distinct":4,"priorDistinct":0}}
+```
+
+Here `q.ts` has four ordinary co-edits with the focus. All four happened
+without either retained suggestion. The previous third choice had zero
+such edits. These counts describe the history. They cannot predict which
+change you will make next.
+
+The pass starts with a full list and at least 70 commits. It compares
+the second and third slots separately, always keeping the other two
+fixed. Standalone support, short changes, recency, shared words, test
+roles and directory distance all contribute. The counts above explain
+one part of that comparison. Names alone cannot break identical histories.
+
+At most one lower slot changes. The first suggestion, list length,
+recurring matches and eligibility filters stay as in 1.18. Candidates
+come from up to 16 direct votes plus up to four strong and three
+similarly named co-edits. A challenger needs a shared change touching
+at most 12 paths before filtering and at least as much sweep support
+as the displaced file. A single joint edit is tentative. The extra
+comparison uses the same in-memory history and never opens source files.
+
 ### Why a regular partner can beat a busy file in 1.18
 
 Suppose `core.ts` changed with `a.ts` four times and with `z.ts` three
