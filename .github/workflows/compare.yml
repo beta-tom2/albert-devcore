@@ -1,0 +1,37 @@
+name: Compare frozen defaults with Repowise on AI and AJ
+on:
+  push:
+    branches: [bench/cohort117]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        batch: ["0 12","1 13","2 14","3 15","4 16","5 17","6 18","7 19","8 20","9 21","10 22","11 23"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare frozen defaults with Repowise on AI and AJ
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+          failed=0
+          set -- $BATCH
+          for i in $BATCH $(($1+24)) $(($1+36)); do
+            echo "PROJECT $i"
+            python -B bench/compare/cohort.py --review117 "$i" || python -B bench/compare/cohort.py --review117 "$i" || failed=1
+          done
+          exit "$failed"
