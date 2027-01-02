@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.16.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.16.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.16.0/bench/compare/RELEASE_116.md)
+
+- Use `history --explain --json` to see why a test moved up. An exact pair must have changed together with no third path, even a filtered one. Filename words require supporting history. Cross-package suggestions fill vacancies only. Privacy defaults and existing shortlist members stay intact.
+- In 48 new projects, DevCore gained 30 top-three hits with none lost, answered 30 more queries and gained seven first hits over 1.15. First hits fell by 17 on 2–5 files and rose by 17 on 97+ files. The overall first-hit gain depends on one project.
+- Across 16,883 queries, DevCore got 8,537 first suggestions right against 8,265 for Repowise 0.66.0. DevCore also led on top-three hits per query and coverage. Repowise led on top-three hits per commit and all four estimates for single projects. Neither cohort established parity.
+- The offline audit separates filtering from ranking, checks each sample by repository structure and verifies 288 historical replays.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/devcore-portable-1.16.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/albert-devcore-1.16.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/devcore-skills-1.16.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.16.0/SHA256SUMS.txt)
+
 ## 1.15.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.15.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.15.0/bench/compare/RELEASE_115.md)
