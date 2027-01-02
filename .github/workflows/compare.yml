@@ -1,0 +1,50 @@
+name: Compare frozen defaults with Repowise on AK and AL
+on:
+  push:
+    branches: [bench/cohort118]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare frozen defaults with Repowise on AK and AL
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          python -m pip install -q repowise==0.66.0
+
+          failed=0
+          evaluate() {
+            echo "PROJECT $*"
+            python -B bench/compare/cohort.py "$@" >> results.jsonl ||
+              python -B bench/compare/cohort.py "$@" >> results.jsonl ||
+              { echo "FAILED $*"; failed=1; }
+          }
+
+          for i in "$BATCH" $((BATCH+24)) $((BATCH+48)) $((BATCH+72)); do
+            evaluate --review118 "$i"
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: results.jsonl
+          name: results-${{ matrix.batch }}
+          retention-days: 3
+          if-no-files-found: error
