@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.17.0 · 2027-01-02
+
+[Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.17.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.17.0/bench/compare/RELEASE_117.md)
+
+- Run `history --explain` to see when recent co-edits change the first suggestion or bring a new file into position two or three. The previous leader stays on the list. Privacy filters, list length and planning stay unchanged.
+- On 48 new JS/TS projects the first suggestion was correct 9,584 times in 18,791 queries. That is 26 more hits than 1.16 and 1,018 more than Repowise 0.66.0. DevCore led all four pooled estimates. Only AJ passed the stability check. AI missed parity.
+- On 2–5 files, DevCore gained 15 first hits and 26 top-three hits over 1.16. First hits in single projects rose from 910 to 914 on this slice, behind Repowise at 1,016. On 97+ files DevCore lost one first hit overall.
+- The offline audit checks 336 historical windows and traces 26 of 29 previous first-hit losses to recoveries on the same small edits. It also estimates the best possible coverage under the current filters.
+
+[Portable ZIP](https://github.com/beta-tom2/albert-devcore/releases/download/v1.17.0/devcore-portable-1.17.0.zip) · [VS Code extension](https://github.com/beta-tom2/albert-devcore/releases/download/v1.17.0/albert-devcore-1.17.0.vsix) · [Optional Codex skills](https://github.com/beta-tom2/albert-devcore/releases/download/v1.17.0/devcore-skills-1.17.0.zip) · [SHA-256](https://github.com/beta-tom2/albert-devcore/releases/download/v1.17.0/SHA256SUMS.txt)
+
 ## 1.16.0 · 2027-01-02
 
 [Дорожная карта](https://beta-tom2.github.io/albert-devcore/roadmap/#ru) · [Инструкция на русском](https://github.com/beta-tom2/albert-devcore/blob/v1.16.0/docs/PORTABLE_RU.md) · [Git study and limits](https://github.com/beta-tom2/albert-devcore/blob/v1.16.0/bench/compare/RELEASE_116.md)

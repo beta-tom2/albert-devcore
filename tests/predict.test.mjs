@@ -5,7 +5,7 @@ import { historyHints } from '../lib/history.mjs';
 function run(focus, events, extra = [], options = {}) {
   const paths = new Set([focus,...events.flat(),...extra]);
   const git = (...args) => args.includes('log')
-    ? events.flatMap((files, i) => ['\x01' + (2000 - i), ...files.flatMap(path=>['M',path])])
+    ? events.flatMap((files, i) => ['\x01' + (Math.max(2000,events.length) - i), ...files.flatMap(path=>['M',path])])
     : ['false\n' + '1'.repeat(40)];
   return historyHints(git, [...paths].map(path=>({path})), new Set([focus]), undefined, options);
 }
@@ -677,5 +677,67 @@ test('1.16 fills only vacancies across packages after a sweep with independent s
     assert.deepEqual(hints([...short,[peer,...big.slice(2,14)]]).suggestions,[]);
     const more=[...edits,[focus,anchor],[focus,anchor]];
     assert.deepEqual(hints(more).suggestions,[...hints(more,'v115').suggestions,...now.suggestions]);
+  }
+});
+
+const timeline = (recent, frequency, paths, gap=1600) => [
+  ...Array(recent).fill(['src/core.ts','src/d.ts']),
+  ...Array(gap).fill(['src/other.ts']),
+  ...paths.flatMap((p,i)=>Array(frequency-i).fill(['src/core.ts',p]))
+];
+
+test('1.17 keeps the full 1.16 result for short histories and protects indistinguishable edits',()=>{
+  const focus='src/core.ts', peer='src/core-b.ts', prior='src/plain.ts';
+  const history=n=>[
+    ...Array(3).fill([focus,peer]),
+    ...Array(n-7).fill(['src/noise.ts']),
+    ...Array(4).fill([focus,prior])
+  ];
+  const before=events=>run(focus,events,[],{forecast:'v116'});
+  const after=events=>run(focus,events,[],{forecast:true});
+  assert.deepEqual(after(history(69)),before(history(69)));
+  assert.equal(after(history(70)).diagnostics.firstChoice?.reason,'recent-support');
+  const tied=Array(70).fill([focus,'src/cart.ts','src/core.test.ts','src/other.ts','src/b.ts']);
+  assert.deepEqual(after(tied),before(tied));
+});
+
+test('1.17 never admits the eleventh direct vote, even with repeated recent support',()=>{
+  const focus='src/core.ts';
+  const stale=Array.from({length:10},(_,i)=>'src/older'+i+'.ts');
+  const replay=(peers,forecast)=>run(focus,timeline(6,70,peers,1450),[],{forecast});
+  const ten=replay(stale.slice(0,9),true);
+  assert.equal(ten.diagnostics.shortlistChange?.position,3);
+  assert.equal(ten.suggestions[2].path,'src/d.ts');
+  const eleven=replay(stale,true);
+  assert.equal(eleven.suggestions.length,3);
+  assert.deepEqual(eleven,replay(stale,'v116'));
+  assert.ok(!eleven.suggestions.some(item=>item.path==='src/d.ts'));
+});
+
+test('1.17 recent repeated edits can put an established companion first',()=>{
+  const focus='src/core.ts', events=timeline(4,36,['src/a.ts']);
+  const hint=forecast=>run(focus,events,[],{forecast});
+  const old=hint('v116'), now=hint(true);
+  assert.equal(old.suggestions[0].path,'src/a.ts');
+  assert.equal(now.suggestions[0].path,'src/d.ts');
+  assert.deepEqual(now.diagnostics.firstChoice,{reason:'recent-support',ordinary:4,priorOrdinary:36});
+  assert.deepEqual(old.matches,now.matches);
+  assert.deepEqual(old.leads,now.leads);
+});
+
+test('1.17 a repeated challenger can replace one non-leading suggestion with an explanation',()=>{
+  const focus='src/core.ts', events=timeline(6,60,['src/a.ts','src/b.ts','src/c.ts']);
+  const hint=(forecast,log=events)=>run(focus,log,[],{forecast});
+  const old=hint('v116'), now=hint(true);
+  assert.deepEqual(old.suggestions.map(x=>x.path),['src/a.ts','src/b.ts','src/c.ts']);
+  assert.deepEqual(now.suggestions.map(x=>x.path),['src/a.ts','src/b.ts','src/d.ts']);
+  assert.deepEqual(now.diagnostics.shortlistChange,{position:3,ordinary:6,shortEdits:6});
+  assert.deepEqual(now.matches,old.matches);
+  assert.deepEqual(now,hint(true,events.map(e=>[...e].reverse())));
+  const wide=Array.from({length:201},(_,i)=>'src/p'+i+'.js');
+  const swept=[...events,[focus,'src/a.ts','src/b.ts','src/c.ts',...wide]];
+  assert.deepEqual(hint(true,swept).suggestions,hint('v116',swept).suggestions);
+  for (const log of [events.slice(5),events.map(e=>e.includes('src/d.ts')?[...e,...wide.slice(0,11)]:e)]) {
+    assert.deepEqual(hint(true,log).suggestions,hint('v116',log).suggestions);
   }
 });

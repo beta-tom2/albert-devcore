@@ -10,6 +10,31 @@ node devcore.mjs history --project ../shop --focus src/pricing.ts --explain --js
 
 Read `suggestions` first. The standalone command returns up to three paths.
 
+### Why recent changes can move a suggestion up in 1.17
+
+Suppose `core.ts` and `plain.ts` changed together four times last year.
+The last three fixes touched `core.ts` and `core-b.ts` together. Run
+`history --explain --json`. You might see this inside `diagnostics`.
+
+```json
+{"firstChoice":{"reason":"recent-support","ordinary":3,"priorOrdinary":4}}
+```
+
+An ordinary change touches up to 96 paths. The two counts refer to
+the new and previous leaders. The order of commits in the Git walk
+determines recency. File names, package scope and the number of admitted
+neighbors supply context. A filtered third path still rules out an
+exact pair. A small number of visible neighbors cannot override that rule.
+
+After at least 70 commits and with two or more direct candidates, the
+first three can exchange places. Only a member of that original list can
+become first. At most one candidate from ranks 4–10 can enter position
+two or three. The original leader stays. Look for `shortlistChange`
+to see the position, ordinary co-edits and `shortEdits` (up to 12 paths).
+Both decisions require two ordinary joint changes, including at least
+one short one. The list length, recurring matches, planning and path
+filters stay the same. Run the tests to confirm coverage.
+
 ### Why a test can come first in 1.16
 
 Suppose you edited `src/meter.ts` twice with `src/engine.ts` and twice

@@ -86,6 +86,14 @@ additional first hits on the excluded cases. All queries count.
 Repowise led on the primary top-three rate per commit by 0.43 points.
 Both cohorts missed the parity threshold.
 
+[Version 1.17](../bench/compare/RELEASE_117.md) led on all four pooled
+estimates over 18,791 queries. AJ passed the stability check. In AI the
+top-three rate per commit trailed by 2.95 percentage points and all four
+intervals included zero. On 2–5 files, DevCore led by 76 first hits
+overall but trailed by 102 in single projects. Repowise scored 195 first
+hits on queries in that subset where DevCore excluded the focus or all
+correct peers. The comparison keeps those misses.
+
 ## One change, two questions
 
 Suppose you edit `src/pricing.ts`. An unchanged file called
